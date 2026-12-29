@@ -7,7 +7,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `report.pdf` | 書面報告（A4，ACM 雙欄） |
-| `figures/` | 報告每張圖的單張輸出：PDF、PNG（220 dpi），子系統圖另有 SVG |
+| `figures/` | 報告每張圖的單張輸出：PDF、PNG（400 dpi），子系統圖另有 SVG。照片與截圖以報告裡的尺寸計算都在 360 ppi 以上 |
 | `originals/` | 沒有加標籤的照片與兩張截圖；照片是手機原檔，截圖已裁去參與者代號。附錄 D 的面板截圖在 `report/figures/captures/` |
 | `report/` | LaTeX 原始檔、資料、產生圖與資料的程式，可以重新建置（見 `report/README.md`） |
 | `presentation/` | 畫子系統圖用的引擎與圖示，和 `report/` 保持相對位置，程式才能執行 |
