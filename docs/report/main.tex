@@ -1,6 +1,7 @@
 % 期末書面報告。建置：latexmk -xelatex main.tex（套件與字型見 README.md）
-% 圖表和主要敘述排在同一頁，所以有些圖表的原始碼放在前一節；改動文字後要重新檢查每張圖表落在哪一頁。
-\documentclass[sigconf,nonacm,screen]{acmart}
+% 圖表要比說明先出現：排在說明的同一頁或前一頁，不能晚一頁，所以原始碼多半放在前一節。跨欄圖表盡量疊在頁首，不要上下夾住短短的文字。
+% 改動文字或版面後要重新檢查每張圖表落在哪一頁。
+\documentclass[sigconf,nonacm,screen,10pt]{acmart} % 課程要求內文 10 或 12 pt，sigconf 預設是 9 pt
 \XeTeXgenerateactualtext=1 % 標點在 PDF 文字層保留原字元，才能搜尋與複製
 
 \geometry{a4paper,twoside=false,includeheadfoot=false,top=19mm,bottom=21mm,left=17mm,right=17mm,columnsep=6.5mm,footskip=10mm}
@@ -14,8 +15,8 @@
 \setCJKmonofont{PingFang TC}
 \xeCJKsetup{CheckSingle=true}
 \xeCJKDeclareCharClass{CJK}{"2460->"2473} % 圈號用中文字型
-\makeatletter % 中文行距比 sigconf 預設的 9/11 稍寬；類別不准改 \baselinestretch
-\g@addto@macro\normalsize{\@setfontsize\normalsize{9}{12.1}}
+\makeatletter % 中文行距比類別預設的 10/12 稍寬；類別不准改 \baselinestretch
+\g@addto@macro\normalsize{\@setfontsize\normalsize{10}{13.4}}
 \makeatother
 
 \usepackage{booktabs,tabularx,array,multirow,enumitem,balance}
@@ -57,7 +58,7 @@
 \newcommand{\evlist}[1]{\def\evsep{}\@for\@evid:=#1\do{\evsep\evlink{\@evid}\gdef\evsep{,}}}
 \newcommand{\ev}[1]{\unskip\nobreak\textsuperscript{\textsf{[\evlist{#1}]}}}
 \makeatother
-\newcommand{\tablefont}{\fontsize{7.6}{9.6}\selectfont\renewcommand{\arraystretch}{1.26}}
+\newcommand{\tablefont}{\fontsize{8.2}{10.3}\selectfont\renewcommand{\arraystretch}{1.24}}
 \newcommand{\nitrogen}{NO\textsubscript{2}}
 \newcommand{\dev}[1]{\mbox{\texttt{uno-#1}}}
 \DeclareRobustCommand{\capnote}[1]{{\normalfont #1}} % 圖說只有第一句用粗體
@@ -125,23 +126,12 @@ RHR 是手錶每天都能量測的心血管指標，Garmin 取 24 小時內最�
 \subsection{現有做法的問題}
 \textbf{測站無法代表個人所在的環境。}陳醫師團隊的兩項研究以離住家最近的測站代表每個人接觸到的溫度與空氣品質，平均距離 1.69 與 1.74 公里，並將測站與實際環境的落差列為研究限制~\cite{chen2024,chen2025}。受試者有 72\% 在熱天待在室內~\cite{chen2025}，90\% 在暖季開冷氣~\cite{chen2024}。本專題兩組裝置一週的紀錄也有相同的落差：逐時溫度與參考測站的相關係數，固定在室內的裝置只有 0.10，隨身攜帶的裝置是 0.61（見~\ref{sec:station} 節）。
 
-\textbf{資料來源分散。}手錶資料存放在廠商雲端，氣象與空品資料在其他網站，研究人員須分別下載再對齊時間。常用的研究平台 Labfront 可以手動匯出資料。若要以程式自動取得，須另購 Developer Access，起價 US\$4,000，每 6 小時更新一次~\cite{labfront,labfrontdev}。
-
-\textbf{缺少隔日預測。}手錶 App 只提供歷史紀錄。若能辨識預期之外的 RHR 偏離，可以讓研究人員聚焦在值得追問的日子，並了解睡眠、活動與壓力等因子的影響；目前須自行建立模型。
-
-前兩個問題使每個研究案重複花費時間與費用，本專題優先處理。解決第三個問題後，研究人員可以聚焦在 RHR 超出預期的日子。
-
-% =====================================================================
-\section{解方（Approach）}
-
-\subsection{系統概觀}
-圖~\ref{fig:overview} 有兩條資料路徑。\textbf{環境資料}由 Arduino UNO 每 5 秒採集一次，包括溫度、濕度、光線、PM2.5、一氧化碳與聲音，經 USB 傳給 Raspberry Pi。Pi 先寫入本機的 SQLite，再每 60 秒以雙向驗證的 TLS（mTLS）批次上傳。採集頻率由韌體設定，傳送頻率可以從雲端調整。\textbf{生理資料}由 Garmin Vivosmart 5 經手機同步到 Garmin 雲端，再由官方 Health API 推送到本系統，每小時入庫。研究人員以瀏覽器登入 Grafana，即可將兩種資料疊圖比較。
-
-\begin{table}[t]
+\begin{table*}[t]
 \caption{NABCDPRV 對照}
 \label{tab:nabc}
 \tablefont
-\begin{tabularx}{\columnwidth}{@{}P{0.1\columnwidth}Lr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}P{0.07\textwidth}Lr@{}}
 \toprule
 面向 & 本專題的內容 & 節 \\
 \midrule
@@ -155,18 +145,14 @@ RHR 是手錶每天都能量測的心血管指標，Garmin 取 24 小時內最�
 估值 V & 需要自動取得手錶資料時，兩個百人研究案共用本系統的資料平台，三年比購買 Labfront 省 NT\$13.3~萬。設備另計：研究案沿用既有的手錶，每人 NT\$7,038；產品包含手錶，每人 NT\$11,728 & 9 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
-系統每天 07:00 讀取手錶資料，預測當天的 RHR 並寫回資料庫。隨身環境資料目前用於比較與分析，累積足夠天數後，再檢驗能否改善預測（見~\ref{sec:next} 節）。
-
-\subsection{系統特點}
-\textbf{隨身量測所在環境。}裝置可以固定在室內，也可以用行動電源供電隨身攜帶，量測參與者實際所在的環境。20,000~mAh 的行動電源至少可用 16 小時，涵蓋 8:00 至 24:00 的外出時間（見~\ref{sec:things} 節）。
-
-\begin{table*}[b]
+\begin{table*}[t]
 \caption{與現有方案比較。\capnote{售價與規格為 2026-12-25 至 12-27 查得。}}
 \label{tab:compete}
 \tablefont
-\begin{tabularx}{\textwidth}{@{}P{0.118\textwidth}P{0.172\textwidth}P{0.118\textwidth}P{0.075\textwidth}P{0.082\textwidth}P{0.118\textwidth}L@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}P{0.108\textwidth}P{0.19\textwidth}P{0.118\textwidth}P{0.075\textwidth}P{0.082\textwidth}P{0.122\textwidth}L@{}}
 \toprule
 方案 & 環境量測 & 生理資料 & 兩者整合 & 隔日預測 & 感測器規格 & 取得方式與費用 \\
 \midrule
@@ -181,6 +167,23 @@ Labfront~\cite{labfront} & 無 & Garmin 等 & 只有生理 & 無 & 不適用 & �
 \end{tabularx}
 \end{table*}
 
+\textbf{資料來源分散。}手錶資料存放在廠商雲端，氣象與空品資料在其他網站，研究人員須分別下載再對齊時間。常用的研究平台 Labfront 可以手動匯出資料。若要以程式自動取得，須另購 Developer Access，起價 US\$4,000，每 6 小時更新一次~\cite{labfront,labfrontdev}。
+
+\textbf{缺少隔日預測。}手錶 App 只提供歷史紀錄。若能辨識預期之外的 RHR 偏離，可以讓研究人員聚焦在值得追問的日子，並了解睡眠、活動與壓力等因子的影響；目前須自行建立模型。
+
+前兩個問題使每個研究案重複花費時間與費用，本專題優先處理。解決第三個問題後，研究人員可以聚焦在 RHR 超出預期的日子。
+
+% =====================================================================
+\section{解方（Approach）}
+
+\subsection{系統概觀}
+圖~\ref{fig:overview} 有兩條資料路徑。\textbf{環境資料}由 Arduino UNO 每 5 秒採集一次，包括溫度、濕度、光線、PM2.5、一氧化碳與聲音，經 USB 傳給 Raspberry Pi。Pi 先寫入本機的 SQLite，再每 60 秒以雙向驗證的 TLS（mTLS）批次上傳。採集頻率由韌體設定，傳送頻率可以從雲端調整。\textbf{生理資料}由 Garmin Vivosmart 5 經手機同步到 Garmin 雲端，再由官方 Health API 推送到本系統，每小時入庫。研究人員以瀏覽器登入 Grafana，即可將兩種資料疊圖比較。
+
+系統每天 07:00 讀取手錶資料，預測當天的 RHR 並寫回資料庫。隨身環境資料目前用於比較與分析，累積足夠天數後，再檢驗能否改善預測（見~\ref{sec:next} 節）。
+
+\subsection{系統特點}
+\textbf{隨身量測所在環境。}裝置可以固定在室內，也可以用行動電源供電隨身攜帶，量測參與者實際所在的環境。20,000~mAh 的行動電源至少可用 16 小時，涵蓋 8:00 至 24:00 的外出時間（見~\ref{sec:things} 節）。
+
 \textbf{離線暫存與自動恢復。}網路中斷時，Pi 繼續採集並將資料存在本機，恢復連線後自動補傳。停電或更換電源後，Pi 開機即自動啟動採集、上傳與狀態回報，不需要人工操作。兩組裝置安裝後共經歷 83 次非正常重新啟動，都自動恢復\ev{E1}（E 開頭是證據編號，見附錄~\ref{app:evidence}）。
 
 \textbf{標記資料品質與裝置狀態。}缺值、超出範圍與時鐘未同步的樣本都保留並加上標記，不補值。Pi 的連線、USB 的連接與 UNO 最後一筆樣本的時間分開回報，可以判斷中斷發生在網路、USB 或 UNO。Pi 失聯約 5 分鐘後就會觸發告警\ev{E1}。
@@ -192,24 +195,12 @@ Labfront~\cite{labfront} & 無 & Garmin 等 & 只有生理 & 無 & 不適用 & �
 表~\ref{tab:nabc} 依課程的 NABCDPRV 架構整理各節重點。
 
 % =====================================================================
-\section{效益與競爭（Benefit, Competition）}
-
-\subsection{效益}
-\begin{itemize}
-  \item \textbf{醫師與研究人員}取得每位參與者每 5 秒一筆的環境紀錄，並已與手錶資料對齊時間。缺測與時鐘未同步的時段有標記，可以直接作為排除條件；每日預測給出預期範圍，研究人員可以針對超出範圍的日子，向參與者細問生活細節，確認當天是否有近期手錶紀錄未涵蓋的情況，並參考模型依據的因子貢獻。
-  \item \textbf{高齡者與照護者}不需要操作網站。未來可用 Grafana 告警，在 RHR 預期偏高或環境異常時通知照護者（見~\ref{sec:next} 節）。
-  \item \textbf{長照與公衛單位}可以用同一套裝置找出悶熱的住處，感測器校正後也能比較空氣品質。\textbf{感測器廠商}可以依同一個協定連接新模組，資料庫只需在指標目錄新增一列，不必修改資料表。
-\end{itemize}
-
-\subsection{與現有方案的比較}
-
-表~\ref{tab:compete} 中，環境結合手錶的方案以 \mbox{HeatSuite} 最接近，已在 21 位高齡者家中使用 28 天，但參與者須改戴開源手錶。資料平台以 RADAR-base 最接近，支援 Garmin，也能連接環境感測器，但需要規模較大的伺服器。市售的隨身空品計（如 Atmotube PRO 2）體積較小、續航較長，也有 NO\textsubscript{x} 指數與 GPS，但沒有量測聲音，也須自行與手錶資料整合。環境部的微型感測器約有 1 萬點，每 1 到 3 分鐘一筆，但設置在工業區、交通要道等室外地點~\cite{moenv}。
-
 \begin{table*}[t]
 \caption{四層的硬體、系統、語言與協定}
 \label{tab:layers}
 \tablefont
-\begin{tabularx}{\textwidth}{@{}P{0.115\textwidth}P{0.245\textwidth}P{0.225\textwidth}LL@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}P{0.1\textwidth}P{0.255\textwidth}P{0.22\textwidth}P{0.205\textwidth}L@{}}
 \toprule
 層 & 硬體或平台 & 作業系統、語言、軟體 & 協定與介面 & 功能 \\
 \midrule
@@ -240,9 +231,40 @@ Grafana 13.3；儀表板以 JSON 與 SQL 撰寫，預測頁的圖使用 JavaScri
 \end{tabularx}
 \end{table*}
 
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{figures/diagram-endpoint.pdf}
+  \caption{端點子系統：感測器、腳位與韌體流程}
+  \label{fig:endpoint}
+\end{figure}
+
+\begin{figure}[t]
+  \input{figures/fig-photo.tex}\unskip
+  \caption{兩組實機，2026-12-15 拍攝。\capnote{左邊使用開放支架；右邊與 Pi、行動電源同裝在紙盒內，盒蓋有散熱風扇。}}
+  \label{fig:photo}
+\end{figure}
+
+\section{效益與競爭（Benefit, Competition）}
+
+\subsection{效益}
+\begin{itemize}
+  \item \textbf{醫師與研究人員}取得每位參與者每 5 秒一筆的環境紀錄，並已與手錶資料對齊時間。缺測與時鐘未同步的時段有標記，可以直接作為排除條件；每日預測給出預期範圍，研究人員可以針對超出範圍的日子，向參與者細問生活細節，確認當天是否有近期手錶紀錄未涵蓋的情況，並參考模型依據的因子貢獻。
+  \item \textbf{高齡者與照護者}不需要操作網站。未來可用 Grafana 告警，在 RHR 預期偏高或環境異常時通知照護者（見~\ref{sec:next} 節）。
+  \item \textbf{長照與公衛單位}可以用同一套裝置找出悶熱的住處，感測器校正後也能比較空氣品質。\textbf{感測器廠商}可以依同一個協定連接新模組，資料庫只需在指標目錄新增一列，不必修改資料表。
+\end{itemize}
+
+\subsection{與現有方案的比較}
+
+表~\ref{tab:compete} 中，環境結合手錶的方案以 \mbox{HeatSuite} 最接近，已在 21 位高齡者家中使用 28 天，但參與者須改戴開源手錶。資料平台以 RADAR-base 最接近，支援 Garmin，也能連接環境感測器，但需要規模較大的伺服器。市售的隨身空品計（如 Atmotube PRO 2）體積較小、續航較長，也有 NO\textsubscript{x} 指數與 GPS，但沒有量測聲音，也須自行與手錶資料整合。環境部的微型感測器約有 1 萬點，每 1 到 3 分鐘一筆，但設置在工業區、交通要道等室外地點~\cite{moenv}。
+
 本專題與這些方案的差異有三點：沿用研究既有的 Garmin 手錶，每位參與者只增加一組隨身裝置；環境資料、生理資料與隔日預測整合在同一個網站；雲端資源以 Terraform 管理，每天約 US\$5.8，每月維護估計 10 小時。本團隊已有陳醫師團隊提供的 87 位台北高齡者去識別手錶資料，可用於訓練模型，也已取得 Garmin 開發者資格並完成官方推送的串接。
 
 % =====================================================================
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{figures/diagram-network.pdf}
+  \caption{網路拓樸與閘道子系統。\capnote{Pi 只主動對外連線，路由器不必開放連接埠。}}
+  \label{fig:network}
+\end{figure*}
+
 \section{設計與實作（Design）}
 \label{sec:design}
 
@@ -253,27 +275,21 @@ Grafana 13.3；儀表板以 JSON 與 SQL 撰寫，預測頁的圖使用 JavaScri
 
 UNO 以 \texttt{millis()} 累加排程，每 5 秒採集一次，輸出一行 JSON（圖~\ref{fig:endpoint}，實機見圖~\ref{fig:photo}）。
 
-\begin{figure}[t]
-  \includegraphics[width=\columnwidth]{figures/diagram-endpoint.pdf}
-  \caption{端點子系統：感測器、腳位與韌體流程}
-  \label{fig:endpoint}
-\end{figure}
-
 \textbf{感測器選擇。}溫濕度、光線與 PM2.5 感測器由課程提供，我們另外加購 MQ-7 一氧化碳感測器~\cite{mq7} 與 MAX4466 麥克風~\cite{max4466}。陳醫師團隊分析六種空氣污染物，與 RHR 關聯最大的是一氧化碳，其次是 \nitrogen~\cite{chen2024}。\nitrogen{} 感測模組每個 US\$152.9（約 NT\$5,000）~\cite{dfrobotno2}，超過本期 NT\$1,000 的採購預算，因此選用一氧化碳。麥克風是與陳醫師討論後加入的，因為噪音也可能影響心率~\cite{kraus2013}。
 
-\textbf{板上前處理。}PM2.5 感測器的 LED 依 GP2Y1010 資料手冊每次只能亮 0.32~ms，並在第 0.28~ms 取樣~\cite{gp2y}。\texttt{analogRead()} 約需 0.1~ms~\cite{analogread}，會使 LED 亮太久，所以韌體直接啟動 ADC，不等轉換結束就關閉 LED，每次採集取 10 次平均。麥克風取 256 點，計算交流成分的均方根，只傳送這一個數值，不錄音，也不傳送音訊。UNO 沒有 I\textsuperscript{2}S 介面，因此選用類比輸出的 MAX4466。
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{figures/diagram-backend.pdf}
+  \caption{雲端後端。\capnote{Garmin 只接受標準連接埠的 HTTPS~\cite{garmin}，所以手錶資料另由 API Gateway 接收。}}
+  \label{fig:backend}
+\end{figure*}
 
-\begin{figure}[t]
-  \input{figures/fig-photo.tex}\unskip
-  \caption{兩組實機，2026-12-15 拍攝。\capnote{左邊使用開放支架；右邊與 Pi、行動電源同裝在紙盒內，盒蓋有散熱風扇。}}
-  \label{fig:photo}
-\end{figure}
+\textbf{板上前處理。}PM2.5 感測器的 LED 依 GP2Y1010 資料手冊每次只能亮 0.32~ms，並在第 0.28~ms 取樣~\cite{gp2y}。\texttt{analogRead()} 約需 0.1~ms~\cite{analogread}，會使 LED 亮太久，所以韌體直接啟動 ADC，不等轉換結束就關閉 LED，每次採集取 10 次平均。麥克風取 256 點，計算交流成分的均方根，只傳送這一個數值，不錄音，也不傳送音訊。UNO 沒有 I\textsuperscript{2}S 介面，因此選用類比輸出的 MAX4466。
 
 \textbf{供電與能耗。}UNO 由 Pi 的 USB 埠供電，整組裝置只需要一個 5~V、3~A 的電源~\cite{rpi4}，主要耗電來自 Pi 4。平時固定在室內的裝置，12 月 24 日帶到課堂展示，10,000~mAh 的行動電源從早上用到傍晚，約可運作 9 小時，換算平均功耗約 4~W。隨身攜帶的裝置使用 20,000~mAh，至少可用 16 小時，涵蓋 8:00 至 24:00 的外出時間。
 
 \noindent\begin{minipage}[t]{\columnwidth}
 \hspace*{10pt}一行樣本的格式如下（範例為 DHT22 讀取失敗的情況）：
-{\fontsize{7.2}{8.6}\selectfont
+{\fontsize{8}{9.6}\selectfont
 \begin{verbatim}
 {"type":"sample","seq":812,"uptime_ms":4065123,
  "temp_c":null,"rh_pct":null,"light_raw":107,
@@ -285,60 +301,17 @@ UNO 以 \texttt{millis()} 累加排程，每 5 秒採集一次，輸出一行 JS
 \subsection{Conversion：閘道與傳輸}
 \label{sec:gateway}
 
-\begin{figure*}[t]
-  \includegraphics[width=\textwidth]{figures/diagram-network.pdf}
-  \caption{網路拓樸與閘道子系統。\capnote{Pi 只主動對外連線，路由器不必開放連接埠。}}
-  \label{fig:network}
-\end{figure*}
-
 Pi 以 mTLS 上傳，每台都要有自己的憑證：自行產生私鑰，再以一次性配對碼向本專題自建的憑證機構（CA）取得憑證，效期 7 天，過半就自動更新。停用一台 Pi 後，雲端在 60.9 秒內開始拒收（在開發電腦上實測）\ev{E4}。
-
-\begin{figure*}[b]
-  \includegraphics[width=\textwidth]{figures/diagram-backend.pdf}
-  \caption{雲端後端。\capnote{Garmin 只接受標準連接埠的 HTTPS~\cite{garmin}，所以手錶資料另由 API Gateway 接收。}}
-  \label{fig:backend}
-\end{figure*}
 
 Pi 上有三個由 systemd 管理、開機自動啟動的服務，彼此只透過 SQLite 交換資料。\texttt{collect} 讀取序列埠、驗證欄位，並標記接收時間與時鐘狀態；\texttt{uplink} 每 60 秒批次上傳；\mbox{\texttt{heartbeat}} 每 60 秒回報 Pi 與 USB 的狀態、各編號段已送達的筆數，並取回遠端設定（圖~\ref{fig:network}）。三個服務分開執行，上傳受阻時，採集與狀態回報仍會繼續。重新供電後，三個服務自動啟動，並補傳尚未送達的資料。
 
-\begin{algorithm}[t]
-\caption{Pi 與雲端的交付協定}
-\label{alg:uplink}
-\fontsize{7.8}{10}\selectfont
-\begin{algorithmic}[1]
-\Statex \textbf{Raspberry Pi}
-\State \textbf{transaction} \{ 寫入 sample；寫入 outbox（待傳佇列） \}
-\State 每 60 秒：將 outbox 的新項目建立為 batch，連同其 SHA-256 hash 加入佇列 $Q$
-\For{每個 $(x, h) \in Q$}\Comment{$x$ 是 batch，$h$ 是 hash}
-  \State $r \gets \mathrm{POST}(x, h)$，使用 mTLS
-  \If{$r$ 是 receipt 且 $r.\mathit{hash} = h$} 刪除 outbox 的項目，保留 receipt
-  \ElsIf{$r$ 是 429、5xx 或 timeout}
-    \State exponential backoff 加隨機延遲~\cite{awsbackoff}，重送 $x$
-  \Else{} quarantine $x$（保留，不再重送），等待人工檢查
-  \EndIf
-\EndFor
-\Statex \textbf{雲端}
-\State 以 client certificate 識別 Pi，確認它可以代表這台 UNO
-\State lock tuple $(\mathit{device}, \mathit{deployment}, \mathit{batch})$
-\If{已有 receipt} hash 相同則回傳原 receipt，不同則回傳 409
-\Else{} \textbf{transaction} \{ 寫入 samples、receipt、各段筆數\ \}
-  \State commit 後回傳 receipt
-\EndIf
-\end{algorithmic}
-\end{algorithm}
+Pi 與雲端的交付協定見附錄~\ref{app:uplink} 的演算法~\ref{alg:uplink}。批次建立後內容固定，並計算 \mbox{SHA-256} hash。雲端先 lock 由裝置、安裝編號（deployment）與批次編號組成的 tuple，再比對 hash，判斷是重送或衝突，因此重送不會重複入庫。雲端將資料寫入資料庫後才回傳 receipt，Pi 取得 receipt 後才刪除 outbox 裡的待傳資料。heartbeat 使用另一條連線，雲端的回應可以帶回新的上傳週期，或要求 Pi 重送某一段序號的樣本（回補）。
 
-演算法~\ref{alg:uplink} 是交付協定。批次建立後內容固定，並計算 \mbox{SHA-256} hash。雲端先 lock 由裝置、安裝編號（deployment）與批次編號組成的 tuple，再比對 hash，判斷是重送或衝突，因此重送不會重複入庫。雲端將資料寫入資料庫後才回傳 receipt，Pi 取得 receipt 後才刪除 outbox 裡的待傳資料。heartbeat 使用另一條連線，雲端的回應可以帶回新的上傳週期，或要求 Pi 重送某一段序號的樣本（回補）。
-
-\subsection{Cyber：雲端}
-\label{sec:cloud}
-
-收件與裝置管理的服務各使用一個 Fargate 容器（圖~\ref{fig:backend}）。\texttt{ingest} 不保存狀態，在同一個 transaction 將樣本、receipt 與各段筆數寫入 TimescaleDB。裝置註冊、憑證序號、連線狀態與設定存放在另一個控制資料庫。手錶資料寫入 S3 之前先比對授權名冊，沒有授權的紀錄直接捨棄。寫入成功才回應 200，否則 Garmin 會每小時重送，最多 7 天~\cite{garmin}。
-
-\begin{table}[t]
+\begin{table*}[t]
 \caption{設計取捨}
 \label{tab:choices}
 \tablefont
-\begin{tabularx}{\columnwidth}{@{}P{0.21\columnwidth}P{0.2\columnwidth}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{0.17\textwidth}P{0.19\textwidth}L@{}}
 \toprule
 採用 & 沒有採用 & 理由 \\
 \midrule
@@ -351,30 +324,40 @@ LightGBM & GRU 序列模型~\cite{cho2014} & 先前一次實驗中 GRU 較準確
 Grafana & 自製網頁 & 內建時序圖表、帳號與告警，開發時間可以用在資料品質與預測 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
+
+\subsection{Cyber：雲端}
+\label{sec:cloud}
+
+收件與裝置管理的服務各使用一個 Fargate 容器（圖~\ref{fig:backend}）。\texttt{ingest} 不保存狀態，在同一個 transaction 將樣本、receipt 與各段筆數寫入 TimescaleDB。裝置註冊、憑證序號、連線狀態與設定存放在另一個控制資料庫。手錶資料寫入 S3 之前先比對授權名冊，沒有授權的紀錄直接捨棄。寫入成功才回應 200，否則 Garmin 會每小時重送，最多 7 天~\cite{garmin}。
 
 \textbf{效能。}實際推廣時裝置數量會增加，而系統的瓶頸是資料庫，因此從三處降低負載。Pi 以 SQLite 緩衝，將 60 秒的樣本合併成一批上傳，寫入速度約為逐筆上傳的 5 倍\ev{E5}。遙測表使用 TimescaleDB~\cite{timescaledb}，按日分割成 chunk，10 天後壓縮，30~天後整塊刪除。正式環境第一個滿 10 天的 chunk 由 20.5~MB 壓縮為 0.78~MB。每 5 分鐘的彙總由資料庫預先計算，「自由比較」的面板在 1.1 秒內回傳\ev{E1}。
 
-\textbf{容量與擴充。}以每 5 秒採集、每 60 秒傳送計算，正式環境的資料庫規格（2 核、2~GB）在開發電腦上每秒可寫入 6,268 至 6,891 筆樣本，足以應付約 3 萬台裝置\ev{E5}。目前先達到上限的是磁碟：20~GiB 保存 30 天的原始資料，約可支援 40 台；改為每分鐘採集一次，約可支援 500 台。%
-\begin{figure}[t]
-  \includegraphics[width=\columnwidth]{figures/diagram-logic.pdf}
-  \caption{應用的核心邏輯：比較、預測、告警三條流程}
-  \label{fig:logic}
-\end{figure}%
-\begin{figure*}[b]
+\textbf{容量與擴充。}以每 5 秒採集、每 60 秒傳送計算，正式環境的資料庫規格（2 核、2~GB）在開發電腦上每秒可寫入 6,268 至 6,891 筆樣本，足以應付約 3 萬台裝置\ev{E5}。目前先達到上限的是磁碟：20~GiB 保存 30 天的原始資料，約可支援 40 台；改為每分鐘採集一次，約可支援 500 台。收件服務可以增加份數，但寫入端增加到 4 倍，速度只提升 10\%。資料庫增加到 4 核，速度則提升 54\%，因此應先增加資料庫的磁碟與運算資源。超過負荷時，雲端回應 429，資料留在 Pi 稍後重送。heartbeat 使用獨立的服務與控制資料庫，仍可回報裝置狀態。
+
+\begin{figure*}[t]
   \centering
+  \setcounter{figure}{6}% 跨欄圖要先宣告才能排在頁首，所以手動編號，讓圖 6、圖 7 照提及順序
   \input{figures/fig-compare.tex}\unskip
   \caption{「自由比較」實際畫面，2026-12-22 一整天：\dev{002}（隨身攜帶）的溫度與聲音，以及攜帶者手錶的心率。\capnote{睡眠期間心率降到全天最低，環境的聲音與溫度平穩；01:15 至 01:35、21:10 至 21:50 溫度明顯下降，兩次都與手錶偵測到的活動時段重疊。資料屬於作者本人，本人同意展示。三條曲線各自標準化，用來比較變化的時間。左軸是心率，右軸是溫度與聲音。文字標籤為後製。}}
   \label{fig:compare}
-\end{figure*}%
-收件服務可以增加份數，但寫入端增加到 4 倍，速度只提升 10\%。資料庫增加到 4 核，速度則提升 54\%，因此應先增加資料庫的磁碟與運算資源。超過負荷時，雲端回應 429，資料留在 Pi 稍後重送。heartbeat 使用獨立的服務與控制資料庫，仍可回報裝置狀態。
+\end{figure*}
 
 \textbf{可攜性。}雲端資源以 Terraform 描述。除 Garmin 接收端外，服務都以容器執行，只依賴 PostgreSQL、S3 API 與 HTTP。同一組容器可以用 Docker Compose 在單機執行，也可以移植到 Azure、Google Cloud 或自架的 Kubernetes，例如以 MinIO~\cite{minio} 取代 S3、以 Envoy Gateway~\cite{envoygateway} 取代 ALB。移植時須改寫 Terraform 的資源設定，並替換 Garmin 接收端的 Lambda 與 DynamoDB，資料模型與裝置協定不變。若研究資料依規定須留在醫院或國內，可以改用自架的環境。
 
 \textbf{設計取捨。}表~\ref{tab:choices} 列出主要的選擇、沒有採用的做法與理由。
 
+% 換頁讓 4.4 節和圖 6 到圖 8 同頁；前面的文字變長變短後要重看是否還需要。
+\newpage
 \subsection{Cognition / App：認知與應用}
 \label{sec:app}
+
+\begin{figure}[t]
+  \setcounter{figure}{5}\includegraphics[width=\columnwidth]{figures/diagram-logic.pdf}
+  \caption{應用的核心邏輯：比較、預測、告警三條流程}
+  \label{fig:logic}
+  \setcounter{figure}{7}
+\end{figure}
 
 研究人員以帳號密碼登入，一般帳號為唯讀。圖~\ref{fig:logic} 是三條主要流程。「自由比較」可以選擇裝置、參與者、指標與週期，用原始單位、標準化或相對個人中位數三種尺度疊圖，並標示睡眠與活動時段，缺測處曲線會中斷（實際畫面見圖~\ref{fig:compare}）。
 
@@ -384,15 +367,6 @@ Grafana & 自製網頁 & 內建時序圖表、帳號與告警，開發時間可�
 \section{隔日靜息心率預測（Design）}
 \label{sec:forecast}
 
-\subsection{問題定義}
-隔日預測給每位參與者一個當天的預期範圍。實際的 RHR 超出範圍時，研究人員可以追問當天的生活細節，並參考因子貢獻了解模型的計算依據。每個人的 RHR 差異很大，同一個人短期內則相對穩定~\cite{quer2020}，因此我們預測的是 RHR 與個人基準的差。個人基準取最近 7 天的中位數（至少 5 天有值）：
-\begin{equation}
-  b_t=\operatorname{median}(\mathrm{RHR}_{t-6},\dots,\mathrm{RHR}_{t}),\quad
-  \Delta_{t+1}=\mathrm{RHR}_{t+1}-b_t .
-  \label{eq:target}
-\end{equation}
-$t$ 是最後一個有完整資料的日子。系統每天 07:00 執行，$t$ 是前一天，$t+1$ 是執行當天。例如 12 月 24 日早上以截至 23 日的資料，預測 24 日的 RHR。模型將 $\Delta_{t+1}$ 以 1~bpm 為一格，分成 $-10$ 到 $+9$ 共 20 格，最低與最高兩格分別包含 $\Delta_{t+1}<-9$ 與 $\Delta_{t+1}\ge9$ 的所有機率，輸出每格的機率。隔日 RHR 多半接近基準，機率分布可以呈現每天預測的把握程度。
-
 \begin{figure}[t]
   \centering
   \input{figures/fig-forecast.tex}\unskip
@@ -400,43 +374,31 @@ $t$ 是最後一個有完整資料的日子。系統每天 07:00 執行，$t$ �
   \label{fig:forecast}
 \end{figure}
 
+\subsection{問題定義}
+隔日預測給每位參與者一個當天的預期範圍。實際的 RHR 超出範圍時，研究人員可以追問當天的生活細節，並參考因子貢獻了解模型的計算依據。每個人的 RHR 差異很大，同一個人短期內則相對穩定~\cite{quer2020}，因此我們預測的是 RHR 與個人基準的差。個人基準取最近 7 天的中位數（至少 5 天有值）：
+\begin{equation}
+  \begin{aligned}
+  b_t&=\operatorname{median}(\mathrm{RHR}_{t-6},\dots,\mathrm{RHR}_{t}),\\
+  \Delta_{t+1}&=\mathrm{RHR}_{t+1}-b_t .
+  \end{aligned}
+  \label{eq:target}
+\end{equation}
+
+\noindent $t$ 是最後一個有完整資料的日子。系統每天 07:00 執行，$t$ 是前一天，$t+1$ 是執行當天。例如 12 月 24 日早上以截至 23 日的資料，預測 24 日的 RHR。模型將 $\Delta_{t+1}$ 以 1~bpm 為一格，分成 $-10$ 到 $+9$ 共 20 格，最低與最高兩格分別包含 $\Delta_{t+1}<-9$ 與 $\Delta_{t+1}\ge9$ 的所有機率，輸出每格的機率。隔日 RHR 多半接近基準，機率分布可以呈現每天預測的把握程度。
+
 \subsection{模型與因子貢獻}
 \label{sec:model}
 輸入是 21 個手錶特徵，分成三類：RHR 在第 $t$ 天與前 6 天的偏離、平均與近期波動；睡眠、步數、壓力在第 $t$ 天的值與近 3 天平均，各減去本人前 14 天的中位數；以及預測日是星期幾。模型是 LightGBM 多類別梯度提升樹~\cite{lightgbm}。各因子的貢獻以 Shapley 值~\cite{shap} 計算：將特徵分成 7 組（第 $t$ 天的 RHR、前 6 天的 RHR、RHR 波動、睡眠、步數、壓力、星期），窮舉 $2^7=128$ 種組合求出精確值，
 \begin{equation}
   \phi_g=\sum_{S\subseteq G\setminus\{g\}}\frac{|S|!\,(6-|S|)!}{7!}\bigl[v(S\cup\{g\})-v(S)\bigr].
 \end{equation}
-$G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 內的特徵取第 $t$ 天的值，其餘換成對照日（本人最近的紀錄，最多 28 天）的值，再將各對照日的預測平均。圖~\ref{fig:forecast} 的「平常」是 $v(\varnothing)$，也就是本人近期的平均預測。\footnote{它不是式~(\ref{eq:target}) 的基準 $b_t$（最近 7 天 RHR 的中位數）。}各組貢獻的總和等於預測值減去「平常」，畫面上的長條可以相加。因子貢獻說明模型的計算依據，不代表因果關係。
-
-\subsection{資料與評估方式}
-本專題收集的資料只有兩位組員十餘天的手錶紀錄，不足以訓練與檢驗模型，因此模型使用陳醫師團隊的歷史資料。這有兩個用途：一是證明以手錶資料預測隔日 RHR 可行；二是在歷史資料上先檢驗環境資料能否改善預測，結果顯示測站資料未顯著改善整體 RPS，但在少見的升高事件有小幅改善（\ref{sec:env} 節），留下缺口，待隨身量測的環境資料累積後再檢驗。
-
-資料是陳醫師團隊收集的 87 位台北高齡者 2020 至 2024 年的去識別 Garmin 紀錄，依時間切分：2022 年底以前用於訓練，2023 年上半年用於選擇參數，2023 年 7 月到 2024 年 9 月用於測試。測試期有足夠資料的是 20 人，共 5,802 筆（每人每天一筆）。所有特徵只使用第 $t$ 天以前（含）的資料。主要指標是 ranked probability score（RPS）~\cite{epstein1969}，將 20 格機率累加成 $\hat P(\Delta_{t+1}\ge m)$，在 $-3$ 到 $+6$ bpm 的 10 個門檻（為避免事件太少使分數不穩定，只取測試集中達到或高於門檻、以及低於門檻的日子各至少 150 天者）上與實際結果比較，數值越低越好：
-\begin{equation}
-  \mathrm{RPS}=\frac{1}{10}\sum_{m=-3}^{6}\bigl(\hat P(\Delta_{t+1}\ge m)-\mathbf{1}\{\Delta_{t+1}\ge m\}\bigr)^2 .
-\end{equation}
-相鄰日的誤差相關，因此以 28 天為區塊重抽來計算信賴區間（block bootstrap~\cite{kunsch1989}）。我們設計兩種基準：「個人歷史」不依最近幾天的狀況調整，只用本人近 180 天的偏離分布當預測，紀錄少時向全體的分布靠攏；「單變量回歸」只看第 $t$ 天（前一天）的 RHR 比個人基準高或低多少，據此推算隔天的偏離，再依訓練時的誤差分布與近 7 天的波動，決定分布的形狀與寬度。兩個基準分別驗證使用了前 6 天的 RHR、睡眠、步數、壓力與星期的 LightGBM 模型是否有學到比「個人歷史」以及「前一天趨勢」有意義的序列資訊。
-
-\begin{figure*}[b]
-  \centering
-  \input{figures/chart-timeline.tex}\unskip
-  \caption{兩組實機在正式環境的狀態，每格 5 分鐘，台北時間。\capnote{橘色是斷線期間照常採集、恢復連線後才上傳的時段。}}
-  \label{fig:timeline}
-\end{figure*}
-
-\subsection{部署}
-\label{sec:golive}
-訓練好的樹匯出成 JSON，雲端以 Python 與 NumPy~\cite{numpy} 推論，和 LightGBM 原本輸出的差異不超過 $10^{-9}$。預測工作於 12~月~23~日在正式環境上線，每天 07:00 執行，並重新計算最近 7 天的結果，以納入較晚同步或更正的手錶紀錄\ev{E1}。新參與者配戴滿 5 天後開始預測。
-
-% =====================================================================
-\section{可行性驗證（Design）}
-\label{sec:verify}
+$G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 內的特徵取第 $t$ 天的值，其餘換成對照日（本人最近的紀錄，最多 28 天）的值，再將各對照日的預測平均。圖~\ref{fig:forecast} 的「平常」是 $v(\varnothing)$，也就是本人近期的平均預測。\unskip\nobreak\footnote{它不是式~(\ref{eq:target}) 的基準 $b_t$（最近 7 天 RHR 的中位數）。}各組貢獻的總和等於預測值減去「平常」，畫面上的長條可以相加。因子貢獻說明模型的計算依據，不代表因果關係。
 
 \begin{table}[t]
 \caption{從自動化測試到正式環境}
 \label{tab:verify}
 \tablefont
-\begin{tabularx}{\columnwidth}{@{}P{0.17\columnwidth}Lr@{}}
+\begin{tabularx}{\columnwidth}{@{}P{0.2\columnwidth}Lr@{}}
 \toprule
 方法 & 內容與結果 & 證據 \\
 \midrule
@@ -453,18 +415,20 @@ $G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 
 \end{tabularx}
 \end{table}
 
-本專題的核心主張是資料不遺失、不重複、只收授權裝置的資料。我們以六種方法驗證，依成本由低到高（表~\ref{tab:verify}）。感測器通電以前，採集端先以重播檔與虛擬序列埠測試拔線、重新啟動、損壞資料與時鐘未同步。雲端則在開發電腦上執行真實的服務，在 commit 前後各強制中止一次收件程式，重送後都只有一份紀錄。
+\subsection{資料與評估方式}
+本專題收集的資料只有兩位組員十餘天的手錶紀錄，不足以訓練與檢驗模型，因此模型使用陳醫師團隊的歷史資料。這有兩個用途：一是證明以手錶資料預測隔日 RHR 可行；二是在歷史資料上先檢驗環境資料能否改善預測，結果顯示測站資料未顯著改善整體 RPS，但在少見的升高事件有小幅改善（\ref{sec:env} 節），留下缺口，待隨身量測的環境資料累積後再檢驗。
 
-% =====================================================================
-\section{結果}
-
-\subsection{使用前後比較}
+資料是陳醫師團隊收集的 87 位台北高齡者 2020 至 2024 年的去識別 Garmin 紀錄，依時間切分：2022 年底以前用於訓練，2023 年上半年用於選擇參數，2023 年 7 月到 2024 年 9 月用於測試。測試期有足夠資料的是 20 人，共 5,802 筆（每人每天一筆）。所有特徵只使用第 $t$ 天以前（含）的資料。主要指標是 ranked probability score（RPS）~\cite{epstein1969}，將 20 格機率累加成 $\hat P(\Delta_{t+1}\ge m)$，在 $-3$ 到 $+6$ bpm 的 10 個門檻（為避免事件太少使分數不穩定，只取測試集中達到或高於門檻、以及低於門檻的日子各至少 150 天者）上與實際結果比較，數值越低越好：
+\begin{equation}
+  \mathrm{RPS}=\frac{1}{10}\sum_{m=-3}^{6}\bigl(\hat P(\Delta_{t+1}\ge m)-\mathbf{1}\{\Delta_{t+1}\ge m\}\bigr)^2 .
+\end{equation}
+相鄰日的誤差相關，因此以 28 天為區塊重抽來計算信賴區間（block bootstrap~\cite{kunsch1989}）。我們設計兩種基準：「個人歷史」不依最近幾天的狀況調整，只用本人近 180 天的偏離分布當預測，紀錄少時向全體的分布靠攏；「單變量回歸」只看第 $t$ 天（前一天）的 RHR 比個人基準高或低多少，據此推算隔天的偏離，再依訓練時的誤差分布與近 7 天的波動，決定分布的形狀與寬度。兩個基準分別驗證使用了前 6 天的 RHR、睡眠、步數、壓力與星期的 LightGBM 模型是否有學到比「個人歷史」以及「前一天趨勢」有意義的序列資訊。
 
 \begin{table}[t]
 \caption{使用前後比較。\capnote{RPS 取自高齡者的歷史測試集。}}
 \label{tab:before}
 \tablefont
-\begin{tabularx}{\columnwidth}{@{}P{0.19\columnwidth}P{0.34\columnwidth}L@{}}
+\begin{tabularx}{\columnwidth}{@{}P{0.21\columnwidth}P{0.32\columnwidth}L@{}}
 \toprule
  & 使用前 & 使用後 \\
 \midrule
@@ -483,10 +447,61 @@ $G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 
 \end{tabularx}
 \end{table}
 
+\subsection{部署}
+\label{sec:golive}
+訓練好的樹匯出成 JSON，雲端以 Python 與 NumPy~\cite{numpy} 推論，和 LightGBM 原本輸出的差異不超過 $10^{-9}$。預測工作於 12~月~23~日在正式環境上線，每天 07:00 執行，並重新計算最近 7 天的結果，以納入較晚同步或更正的手錶紀錄\ev{E1}。新參與者配戴滿 5 天後開始預測。
+
+% =====================================================================
+\section{可行性驗證（Design）}
+\label{sec:verify}
+
+本專題的核心主張是資料不遺失、不重複、只收授權裝置的資料。我們以六種方法驗證，依成本由低到高（表~\ref{tab:verify}）。感測器通電以前，採集端先以重播檔與虛擬序列埠測試拔線、重新啟動、損壞資料與時鐘未同步。雲端則在開發電腦上執行真實的服務，在 commit 前後各強制中止一次收件程式，重送後都只有一份紀錄。
+
+% =====================================================================
+
+\section{結果}
+
+\subsection{使用前後比較}
+
 使用後，環境資料由每小時一筆提高為每 5 秒一筆，並涵蓋室內；手錶資料不需要手動下載；隔日預測的 RPS 比對照方法低 6.3\%（表~\ref{tab:before}）\ev{E1,E6}。表中的兩項延遲由兩位組員在 12 月 12 日至 24 日實際使用時量得。
 
-\subsection{正式環境運作紀錄}
-\label{sec:prod}
+\begin{table}[t]
+\caption{測試集結果，20 人、5,802 筆，越低越好}
+\label{tab:forecast}
+\tablefont
+\begin{tabularx}{\columnwidth}{@{}Lrr@{}}
+\toprule
+方法 & RPS & MAE（bpm） \\
+\midrule
+個人歷史 & 0.1367 & 2.19 \\
+單變量回歸（中心只用第 $t$ 天的 RHR） & 0.1329 & 2.11 \\
+\textbf{本專題：LightGBM，21 個手錶特徵} & \textbf{0.1245} & \textbf{2.02} \\
+\midrule
+比較用：再加入測站環境特徵 & 0.1243 & 2.01 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{預測準確度}
+
+上線模型的 RPS 比單變量回歸低 6.3\%（95\% 信賴區間 5.4\% 至 7.2\%），20 人中有 19 人的預測誤差較低（表~\ref{tab:forecast}），以 Holm 法~\cite{holm1979} 校正五項檢定後 $p\le0.005$\ev{E6}。以個人歷史做為背景分布對照，其 RPS 為 0.1367，比單變量回歸（0.1329）更差，表示前一天的狀態對預測隔日 RHR 有資訊量。
+
+改善主要在分布。實際的 RHR 多半接近個人基準，各方法的單點誤差因此相近，平均絕對誤差（MAE，以預測中位數計算）由 2.11 降到 2.02~bpm。分布的價值是反映把握程度：以隨機化 PIT 計算，80\% 區間涵蓋 83.1\%（平均寬 6.8~bpm），90\% 區間涵蓋 92.2\%，超出預期的日子是少數；依預測的離散程度分成三組，MAE（相對期望值計算）依序是 1.40、1.90、3.06~bpm，預測分布越寬，實際誤差越大。對「第 $t$ 天正常、隔天升高」的事件，只用手錶特徵的 AUROC~\cite{hanley1982} 為 0.70（高出基準 3~bpm 以上）與 0.80（5~bpm 以上）。
+
+使用 7 天歷史的 LightGBM，RPS 與 MAE 都低於個人歷史與單變量回歸：它比背景分布準，也不只是沿用前一天的方向，因為只看前一天的單變量回歸已經能抓到這個趨勢，LightGBM 仍再降 6.3\%。新增的手錶特徵與近期多日的紀錄提供了前一天以外的資訊，分布的寬度則告訴使用者哪幾天比較沒有把握。
+
+\begin{figure*}[t]
+  \centering
+  \input{figures/chart-timeline.tex}\unskip
+  \caption{兩組實機在正式環境的狀態，每格 5 分鐘，台北時間。\capnote{橘色是斷線期間照常採集、恢復連線後才上傳的時段。}}
+  \label{fig:timeline}
+\end{figure*}
+
+\subsection{加入測站環境資料的效果}
+\label{sec:env}
+在同一批資料上加入住家附近測站的空氣品質、氣象與溫度事件特徵後，整體 RPS 沒有顯著改善，變動 $-0.18$\%（$-0.53$\% 至 $+0.13$\%，$p=0.280$）。三項檢定的 $p$ 值都以 Holm 法校正\ev{E7}。對於「第 $t$ 天正常、隔天升高」的事件，辨識能力 AUROC~\cite{hanley1982} 小幅提升：高出基準 3~bpm 以上的事件增加 0.79 個百分點（0.19 至 1.33，$p=0.018$）；5~bpm 以上的增加 0.84 個百分點（0.34 至 1.40，$p\le0.003$），從 0.795 升到 0.804。兩項都優於測站資料錯開整年的三組對照。
+
+環境資料未顯著改善整體 RPS，卻略微改善了少見的升高事件，可能表示環境與 RHR 的關聯主要出現在少數天，而不是每一天。這是使用住家附近測站的結果；測站代表一公里以外的戶外環境，隨身量測更接近個人實際接觸的環境，是否有更強的關聯，將於天數足夠後以相同方法檢定（見~\ref{sec:next} 節）。上線模型維持只使用手錶特徵。
 
 \begin{table}[t]
 \caption{正式環境統計，2026-12-13 至 12-24。\capnote{「安裝後」從 12~月~14~日 23:50 起算。資料完整率是收到的樣本數除以每 5 秒一筆的應有筆數，過量取樣不計。}}
@@ -510,38 +525,10 @@ $G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 
 \end{tabularx}
 \end{table}
 
+\subsection{正式環境運作紀錄}
+\label{sec:prod}
+
 圖~\ref{fig:timeline} 是兩組裝置 2026-12-13 到 12-24 的紀錄。\dev{01} 平時固定在室內，作為對照組，12 月 24 日帶到課堂展示。\dev{002} 由組員隨身攜帶，供電與網路隨行程變動，平均每天重新啟動 8 次，17.6\% 的樣本在恢復連線後補傳（延遲超過 5 分鐘）\ev{E1}。安裝後的資料完整率都超過 98\%，缺少的樣本不到 2\%，是 Pi 斷電或 USB 中斷時沒有採集的。斷線期間採集的樣本都已補齊：逐段比對序號後，117 個編號段都沒有缺漏（表~\ref{tab:prod}）。展示結束、關閉裝置約 5 分鐘後，「Pi 失聯」告警就觸發。
-
-\subsection{預測準確度}
-
-\begin{table}[t]
-\caption{測試集結果，20 人、5,802 筆，越低越好}
-\label{tab:forecast}
-\tablefont
-\begin{tabularx}{\columnwidth}{@{}Lrr@{}}
-\toprule
-方法 & RPS & MAE（bpm） \\
-\midrule
-個人歷史 & 0.1367 & 2.19 \\
-單變量回歸（中心只用第 $t$ 天的 RHR） & 0.1329 & 2.11 \\
-\textbf{本專題：LightGBM，21 個手錶特徵} & \textbf{0.1245} & \textbf{2.02} \\
-\midrule
-比較用：再加入測站環境特徵 & 0.1243 & 2.01 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-上線模型的 RPS 比單變量回歸低 6.3\%（95\% 信賴區間 5.4\% 至 7.2\%），20 人中有 19 人的預測誤差較低（表~\ref{tab:forecast}），以 Holm 法~\cite{holm1979} 校正五項檢定後 $p\le0.005$\ev{E6}。以個人歷史做為背景分布對照，其 RPS 為 0.1367，比單變量回歸（0.1329）更差，表示前一天的狀態對預測隔日 RHR 有資訊量。
-
-改善主要在分布。實際的 RHR 多半接近個人基準，各方法的單點誤差因此相近，平均絕對誤差（MAE，以預測中位數計算）由 2.11 降到 2.02~bpm。分布的價值是反映把握程度：以隨機化 PIT 計算，80\% 區間涵蓋 83.1\%（平均寬 6.8~bpm），90\% 區間涵蓋 92.2\%，超出預期的日子是少數；依預測的離散程度分成三組，MAE（相對期望值計算）依序是 1.40、1.90、3.06~bpm，預測分布越寬，實際誤差越大。對「第 $t$ 天正常、隔天升高」的事件，只用手錶特徵的 AUROC~\cite{hanley1982} 為 0.70（高出基準 3~bpm 以上）與 0.80（5~bpm 以上）。
-
-使用 7 天歷史的 LightGBM，RPS 與 MAE 都低於個人歷史與單變量回歸：它比背景分布準，也不只是沿用前一天的方向，因為只看前一天的單變量回歸已經能抓到這個趨勢，LightGBM 仍再降 6.3\%。新增的手錶特徵與近期多日的紀錄提供了前一天以外的資訊，分布的寬度則告訴使用者哪幾天比較沒有把握。
-
-\subsection{加入測站環境資料的效果}
-\label{sec:env}
-在同一批資料上加入住家附近測站的空氣品質、氣象與溫度事件特徵後，整體 RPS 沒有顯著改善，變動 $-0.18$\%（$-0.53$\% 至 $+0.13$\%，$p=0.280$）。三項檢定的 $p$ 值都以 Holm 法校正\ev{E7}。對於「第 $t$ 天正常、隔天升高」的事件，辨識能力 AUROC~\cite{hanley1982} 小幅提升：高出基準 3~bpm 以上的事件增加 0.79 個百分點（0.19 至 1.33，$p=0.018$）；5~bpm 以上的增加 0.84 個百分點（0.34 至 1.40，$p\le0.003$），從 0.795 升到 0.804。兩項都優於測站資料錯開整年的三組對照。
-
-環境資料未顯著改善整體 RPS，卻略微改善了少見的升高事件，可能表示環境與 RHR 的關聯主要出現在少數天，而不是每一天。這是使用住家附近測站的結果；測站代表一公里以外的戶外環境，隨身量測更接近個人實際接觸的環境，是否有更強的關聯，將於天數足夠後以相同方法檢定（見~\ref{sec:next} 節）。上線模型維持只使用手錶特徵。
 
 \subsection{與測站資料的差異}
 \label{sec:station}
@@ -550,6 +537,10 @@ $G$ 是 7 組特徵的集合，$v(S)$ 是 RHR 的預測期望值（bpm）：$S$ 
 DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於上述差距，固定的偏差也不影響相關係數。裝置盒內的發熱會使溫度讀值偏高，將在校正時扣除（見~\ref{sec:next} 節）。發熱不會改變露點（以 Magnus 公式換算~\cite{wmo8}），濕度的規格誤差也只影響露點約 0.6~°C。兩組裝置的露點仍比測站低 3.3 與 3.8~°C\ev{E8}，表示所在環境與測站不同，測站資料無法取代個人所在環境的量測。
 
 % =====================================================================
+
+% 換頁讓第 8 節和它的圖表同頁；前面的文字變長變短後要重看是否還需要。
+\newpage
+\section{計畫與資源（Plan, Resource）}
 
 \begin{figure}[t]
   \centering
@@ -580,18 +571,11 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 \end{tabularx}
 \end{table}
 
-\section{計畫與資源（Plan, Resource）}
-
 雲端原訂分五個階段，在 12 月 10 日到 22 日完成（圖~\ref{fig:gantt} 中②與③的空心框）。我們先確定 Pi 與雲端的介面規格，再以模擬的 Pi 平行開發，五個階段的程式在 10 日全部完成，AWS 在 12~日上線，比原訂的 20 日早 8 天。提早的時間用於串接 Garmin 與 11 天的實測。
 
 兩位組員五週投入約 140 小時，由 Git 提交時間推估~\cite{githours}。自購零件 NT\$280，雲端費用由 AWS 抵免額支付（表~\ref{tab:cost}）\ev{E9}。借用的器材與手錶若改為自購，兩套共約 NT\$2.2~萬。模型以陳醫師團隊的高齡者資料訓練，該團隊 2026 年 1 月起收集的資料保留作後續驗證。
 
 % =====================================================================
-\section{估值與未來工作（Valuation）}
-
-\subsection{自建與購買的比較}
-\label{sec:npv}
-
 \begin{table}[t]
 \caption{購買 Labfront 與自建平台的三年總費用（NT\$ 萬元，換算成今天的金額）。\capnote{淨現值是購買減自建，正值表示自建較省；回收期是省下的費用抵銷自建成本所需的時間；折現率 5\%，各欄四捨五入。}}
 \label{tab:npv}
@@ -611,12 +595,10 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
-{\fontsize{7.2}{9}\selectfont 註：Labfront 官網售價~\cite{labfront}：Advanced 方案每年 US\$1,250，Basic 方案 US\$500，都含 20 人，每多一人分別加 US\$25 與 US\$10；Developer Access 為 US\$4,000 起。假設各案共用一份方案，Developer Access 只付一次。自建成本以本專題全部的 140 小時、每月維護 10 小時、每小時 NT\$500 估算；雲端是實測的每天 US\$5.8，加上每人每月 US\$0.4 的 Garmin 授權 token 保存費，匯率 33；各年費用以年底支付計算。\par}
+{\fontsize{8}{10}\selectfont 註：Labfront 官網售價~\cite{labfront}：Advanced 方案每年 US\$1,250，Basic 方案 US\$500，都含 20 人，每多一人分別加 US\$25 與 US\$10；Developer Access 為 US\$4,000 起。假設各案共用一份方案，Developer Access 只付一次。自建成本以本專題全部的 140 小時、每月維護 10 小時、每小時 NT\$500 估算；雲端是實測的每天 US\$5.8，加上每人每月 US\$0.4 的 Garmin 授權 token 保存費，匯率 33；各年費用以年底支付計算。\par}
 \end{table}
 
-淨現值（net present value，NPV）~\cite{brealey2023} 是將各年的金額換算成今天的價值後，加減得到的結果。若研究需要以程式自動取得手錶資料，一個百人研究案購買 Labfront 較划算，兩案以上共用同一個平台時自建較划算（表~\ref{tab:npv}）\ev{E10}。\footnote{表~\ref{tab:npv} 只比較手錶資料平台，設備（表~\ref{tab:cost}）與 Garmin 商用授權費另計。研究團隊已經有手錶，兩種做法也都會用到，因此研究案不計手錶，每人的設備是 NT\$7,038；若作為產品提供給沒有手錶的客戶，手錶就要計入成本，每人是 NT\$11,728。環境資料與隔日預測的效益沒有折算成金額。}若只需要手動下載，Labfront 可以一次選取多位參與者與日期區間匯出~\cite{labfrontexport}，人工成本低，8 案以內購買 Basic 方案較便宜。兩案共用時，開發工時增加到約 400 小時，或每月維護增加到約 18 小時，淨現值才會降到零。
-
-\begin{table*}[b]
+\begin{table*}[t]
 \caption{未來工作的規劃。\capnote{隨身裝置每套 NT\$17,038：零件 6,239、行動電源 799、\nitrogen{} 感測器約 10,000（報價 US\$250 至 300）。雲端每月約 5,822，第三、四階段分別編 2 與 11 個月。不含研究團隊已有的手錶、借用的標準儀器與 Garmin 商用授權費。}}
 \label{tab:next}
 \tablefont
@@ -634,20 +616,28 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 \end{tabularx}
 \end{table*}
 
+\section{估值與未來工作（Valuation）}
+
+\subsection{自建與購買的比較}
+\label{sec:npv}
+
+淨現值（net present value，NPV）~\cite{brealey2023} 是將各年的金額換算成今天的價值後，加減得到的結果。若研究需要以程式自動取得手錶資料，一個百人研究案購買 Labfront 較划算，兩案以上共用同一個平台時自建較划算（表~\ref{tab:npv}）\ev{E10}。\unskip\nobreak\footnote{表~\ref{tab:npv} 只比較手錶資料平台，設備（表~\ref{tab:cost}）與 Garmin 商用授權費另計。研究團隊已經有手錶，兩種做法也都會用到，因此研究案不計手錶，每人的設備是 NT\$7,038；若作為產品提供給沒有手錶的客戶，手錶就要計入成本，每人是 NT\$11,728。環境資料與隔日預測的效益沒有折算成金額。}若只需要手動下載，Labfront 可以一次選取多位參與者與日期區間匯出~\cite{labfrontexport}，人工成本低，8 案以內購買 Basic 方案較便宜。兩案共用時，開發工時增加到約 400 小時，或每月維護增加到約 18 小時，淨現值才會降到零。
+
 裝置越多，每台分攤的雲端費用越低：40 台時每月 US\$4.8，500 台（每分鐘採集一次）時 US\$0.75，已含 token 保存費。
 
 \subsection{未來工作}
 \label{sec:next}
-未來工作分成四個階段，另有一項硬體改版（表~\ref{tab:next}）\ev{E10}。四個階段的設備與雲端費用合計約 NT\$45.2~萬，人力約 360 小時，是本專題的 2.6 倍。
+未來工作分成四個階段，另有一項硬體改版，工作項目與驗收標準見表~\ref{tab:next}\ev{E10}。四個階段的設備與雲端費用合計約 NT\$45.2~萬，人力約 360 小時，是本專題的 2.6 倍。
 
-人力與時間依本專題的工時等比例估算。本專題約 140 小時完成 16 項工作（圖~\ref{fig:gantt}），平均每項 8.75 小時，兩人每週合計 28 小時。組裝與安裝兩套裝置算一項，10 套就是 5 項。第三與第四階段每月另計維護 10 小時，約為一項工作。各階段的時間是工作項目的時數除以每週 28 小時，再加上收集資料的時間，無條件進位，不含倫理審查與 Garmin 授權的等待。
+人力依本專題約 140 小時完成 16 項工作（圖~\ref{fig:gantt}）估算，每項 8.75 小時；第三與第四階段每月另加 10 小時維護。時間以兩人每週 28 小時換算，加上收集資料的時間後無條件進位，不含倫理審查與 Garmin 授權的等待。
 
+選擇這些工作的理由如下：
 \begin{itemize}
-  \item \textbf{感測。}先校正現有感測器，再新增 \nitrogen{}，因為它與 RHR 的關聯僅次於一氧化碳~\cite{chen2024}。該研究期間台北測站的平均濃度，\nitrogen{} 是 15.5~ppb，一氧化碳是 0.4~ppm，都需要 ppb 級的電化學感測器，例如 Alphasense \mbox{NO2-B43F}~\cite{no2b43f}。一氧化碳也會評估改用同級感測器。\nitrogen{} 感測器約占每套費用的六成，第一階段確認效果後，再決定是否全面加裝。
-  \item \textbf{告警與致動。}Grafana 告警可以串接 Email 或 webhook~\cite{grafanacontact}，並經 webhook 轉發到 LINE~\cite{linemessaging}，在 RHR 預期偏高或環境異常時通知照護者，或啟動風扇、空氣清淨機等致動器。
-  \item \textbf{手錶資料。}目前的 Health API（Starter 方案）和 Labfront 匯出的欄位不一致，也沒有逐次心跳間隔（BBI）與睡眠活動計數（actigraphy）~\cite{garminhealthapi,labfrontsource}。Garmin Health SDK 可以經藍牙取得這兩項，支援 Android 與 iOS，商用須付授權費或達最低訂購量~\cite{garminsdk}。第二階段先由手機接收，再測試由 Pi 直接接收，與環境資料一起上傳，完整取代 Labfront 的匯出。
-  \item \textbf{預測。}先以 2026 年 1 月起收集的高齡者資料驗證模型，再檢驗隨身環境資料能否改善預測。業師題目中的短期（數小時）與中期預測也在此時評估。
-  \item \textbf{硬體。}ESP32~\cite{esp32} 版本體積較小、耗電較低，便於高齡者長時間攜帶。每套零件由 NT\$6,239 降為 NT\$1,870；若在第三階段前完成，20 套共可省約 NT\$8.7~萬。
+  \item \textbf{感測。}\nitrogen{} 與 RHR 的關聯僅次於一氧化碳~\cite{chen2024}。該研究期間台北測站的平均濃度，\nitrogen{} 是 15.5~ppb，一氧化碳是 0.4~ppm，都需要 ppb 級的電化學感測器，例如 Alphasense \mbox{NO2-B43F}~\cite{no2b43f}。\nitrogen{} 感測器約占每套費用的六成，所以先確認效果，再決定是否全面加裝。
+  \item \textbf{告警與致動。}RHR 預期偏高或環境異常時，Grafana 可以用 Email 或 webhook~\cite{grafanacontact} 通知照護者（例如轉發到 LINE~\cite{linemessaging}），或啟動風扇、空氣清淨機。
+  \item \textbf{手錶資料。}目前的 Health API（Starter 方案）沒有逐次心跳間隔（BBI）與睡眠活動計數（actigraphy）~\cite{garminhealthapi,labfrontsource}。Garmin Health SDK 可以經藍牙取得這兩項，補齊後就能取代 Labfront 的匯出，但商用須付授權費或達最低訂購量~\cite{garminsdk}。
+  \item \textbf{預測。}業師題目中的短期（數小時）與中期預測，在第四階段一併評估。
+  \item \textbf{硬體。}ESP32~\cite{esp32} 版本體積較小、耗電較低，便於長時間攜帶。每套零件由 NT\$6,239 降為 NT\$1,870；若在第三階段前完成，20 套共可省約 NT\$8.7~萬。
 \end{itemize}
 
 % =====================================================================
@@ -667,7 +657,11 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 
 研究人員可以用這套系統取代手動下載、對齊時間與檢查缺漏的工作。預測模型目前以歷史資料建立，用來證明預測可行並找出環境資料的缺口；下一步是以新收集的資料與隨身環境資料進行新的研究。後續將校正並擴充感測器、補齊手錶資料、邀請高齡者試用，並檢驗隨身環境資料能否改善預測（表~\ref{tab:next}）。
 
-\suppressfloats % 表 12 排到下一頁，和附錄 A 同頁
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\newpage % 附錄 A 和表 12 同頁
+\appendix
 
 \begin{table*}[b]
 \caption{內文上標 E1 至 E10 的來源。\capnote{路徑以隨附的 ZIP 為準；\texttt{results.json} 是從專案紀錄抄錄的數字，每組註明出處。}}
@@ -690,11 +684,6 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 \bottomrule
 \end{tabularx}
 \end{table*}
-
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{references}
-
-\appendix
 
 \section{證據索引}
 \label{app:evidence}
@@ -731,5 +720,36 @@ DHT22 的規格誤差是 ±0.5~°C 與 ±2 個百分點~\cite{dht22}，遠小於
 \label{app:pages}
 
 圖~\ref{fig:pages} 是另外四個頁面的截圖。「六項指標」顯示單一裝置的感測資料，「Garmin 穿戴」顯示手錶資料，其中 Body Battery 是 Garmin 估計的身體能量。「資料庫與收件」和「艦隊與可靠度」用於監看收件與裝置狀況。
+
+\section{交付協定}
+\label{app:uplink}
+
+演算法~\ref{alg:uplink} 是 Pi 上傳資料與雲端回傳 receipt 的完整步驟，說明見~\ref{sec:gateway} 節。
+
+\begin{algorithm}[H]
+\caption{Pi 與雲端的交付協定}
+\label{alg:uplink}
+\fontsize{8}{10.4}\selectfont
+\begin{algorithmic}[1]
+\Statex \textbf{Raspberry Pi}
+\State \textbf{transaction} \{ 寫入 sample；寫入 outbox（待傳佇列） \}
+\State 每 60 秒：將 outbox 的新項目建立為 batch，連同其 SHA-256 hash 加入佇列 $Q$
+\For{每個 $(x, h) \in Q$}\Comment{$x$ 是 batch，$h$ 是 hash}
+  \State $r \gets \mathrm{POST}(x, h)$，使用 mTLS
+  \If{$r$ 是 receipt 且 $r.\mathit{hash} = h$} 刪除 outbox 的項目，保留 receipt
+  \ElsIf{$r$ 是 429、5xx 或 timeout}
+    \State exponential backoff 加隨機延遲~\cite{awsbackoff}，重送 $x$
+  \Else{} quarantine $x$（保留，不再重送），等待人工檢查
+  \EndIf
+\EndFor
+\Statex \textbf{雲端}
+\State 以 client certificate 識別 Pi，確認它可以代表這台 UNO
+\State lock tuple $(\mathit{device}, \mathit{deployment}, \mathit{batch})$
+\If{已有 receipt} hash 相同則回傳原 receipt，不同則回傳 409
+\Else{} \textbf{transaction} \{ 寫入 samples、receipt、各段筆數\ \}
+  \State commit 後回傳 receipt
+\EndIf
+\end{algorithmic}
+\end{algorithm}
 
 \end{document}

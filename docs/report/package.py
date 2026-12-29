@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DOCS, ROOT = HERE.parent, HERE.parents[1]
 ZIP_NAME = "IoT-final-report_R14922195_R14942090.zip"
+PNG_DPI = 400  # the course asks for at least 300
 DIAGRAMS = ("overview", "endpoint", "network", "backend", "logic")
 TEX_FIGURES = {  # figure file -> width it is drawn for
     "fig-photo": "240pt", "fig-compare": "499pt", "fig-forecast": "240pt", "fig-pages": "499pt",
@@ -55,7 +56,7 @@ def run(*command: str, cwd: Path) -> None:
 
 
 def png(pdf: Path) -> Path:
-    run("pdftoppm", "-r", "220", "-png", "-singlefile", str(pdf), str(pdf.with_suffix("")), cwd=pdf.parent)
+    run("pdftoppm", "-r", str(PNG_DPI), "-png", "-singlefile", str(pdf), str(pdf.with_suffix("")), cwd=pdf.parent)
     return pdf.with_suffix(".png")
 
 
