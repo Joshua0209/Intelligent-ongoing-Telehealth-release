@@ -1,0 +1,17 @@
+[Unit]
+Description=Track A serial collector (UNO to SQLite)
+
+[Service]
+User=telehealth
+Group=telehealth
+# Read access to /dev/ttyACM* and /dev/serial/by-id/*
+SupplementaryGroups=dialout
+EnvironmentFile=/etc/telehealth-edge.env
+StateDirectory=telehealth-edge
+ExecStart=/opt/telehealth-edge/.venv/bin/telehealth-edge collect
+# SIGTERM ends the run cleanly (collector_stop is recorded); a kill -9 or crash restarts it.
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

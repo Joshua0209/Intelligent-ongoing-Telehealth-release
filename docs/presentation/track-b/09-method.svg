@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>方法：特徵設計與預測模型</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">方法：特徵設計與預測模型</text>
+<rect x="32" y="76" width="730" height="276" rx="4" fill="#e6f3e9" stroke="none" stroke-width="1.5"/>
+<path d="M32,122 V80 Q32,76 36,76 H758 Q762,76 762,80 V122 Z" fill="#cbe5d1"/>
+<line x1="32" y1="122" x2="762" y2="122" stroke="#5f9a70" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="32" y="76" width="730" height="276" rx="4" fill="none" stroke="#5f9a70" stroke-width="1.5"/>
+<text x="50" y="108.7" font-size="27" font-weight="700" fill="#17442a" text-anchor="start" >手錶紀錄：21 個，部署模型使用</text>
+<text x="50" y="154.0" font-size="25" font-weight="700" fill="#17442a" text-anchor="start" >今天的 RHR</text>
+<text x="282" y="154.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >相對 7 日基準的偏離</text>
+<line x1="32" y1="168.0" x2="762" y2="168.0" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="50" y="200.0" font-size="25" font-weight="700" fill="#17442a" text-anchor="start" >前幾天的 RHR</text>
+<text x="282" y="200.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >前 6 天各自的偏離、7 天平均的偏離</text>
+<line x1="32" y1="214.0" x2="762" y2="214.0" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="50" y="246.0" font-size="25" font-weight="700" fill="#17442a" text-anchor="start" >RHR 起伏</text>
+<text x="282" y="246.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >近期的波動幅度</text>
+<line x1="32" y1="260.0" x2="762" y2="260.0" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="50" y="292.0" font-size="25" font-weight="700" fill="#17442a" text-anchor="start" >睡眠、步數、壓力</text>
+<text x="282" y="292.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >今天與近 3 天，相對個人平常水準</text>
+<line x1="32" y1="306.0" x2="762" y2="306.0" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="50" y="338.0" font-size="25" font-weight="700" fill="#17442a" text-anchor="start" >星期</text>
+<text x="282" y="338.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >預測的是星期幾</text>
+<rect x="778" y="76" width="470" height="276" rx="4" fill="#fcefdc" stroke="none" stroke-width="1.5"/>
+<path d="M778,122 V80 Q778,76 782,76 H1244 Q1248,76 1248,80 V122 Z" fill="#f6dbb4"/>
+<line x1="778" y1="122" x2="1248" y2="122" stroke="#c4903f" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="778" y="76" width="470" height="276" rx="4" fill="none" stroke="#c4903f" stroke-width="1.5"/>
+<text x="796" y="108.7" font-size="27" font-weight="700" fill="#5a3a08" text-anchor="start" >附近測站：只用於比較</text>
+<text x="796" y="169.3" font-size="25" font-weight="700" fill="#5a3a08" text-anchor="start" >空氣品質</text>
+<text x="932" y="153.3" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >PM2.5、PM10、NO₂、</text>
+<text x="932" y="185.3" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >CO、O₃、SO₂</text>
+<line x1="778" y1="198.66666666666669" x2="1248" y2="198.66666666666669" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="796" y="246.0" font-size="25" font-weight="700" fill="#5a3a08" text-anchor="start" >氣象</text>
+<text x="932" y="230.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >溫度、體感溫度、</text>
+<text x="932" y="262.0" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >濕度、風速、雨量</text>
+<line x1="778" y1="275.33333333333337" x2="1248" y2="275.33333333333337" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="796" y="322.7" font-size="25" font-weight="700" fill="#5a3a08" text-anchor="start" >溫度事件</text>
+<text x="932" y="306.7" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >降溫幅度、日溫差、</text>
+<text x="932" y="338.7" font-size="25" font-weight="400" fill="#111111" text-anchor="start" >連續高溫或低溫天數</text>
+<rect x="32" y="380" width="346" height="92" rx="4" fill="#e6f3e9" stroke="#5f9a70" stroke-width="1.8"/>
+<text x="205.0" y="420.0" font-size="27" font-weight="700" fill="#17442a" text-anchor="middle" >Wearable Features</text>
+<text x="205.0" y="454.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >手錶紀錄</text>
+<rect x="32" y="492" width="346" height="92" rx="4" fill="#fcefdc" stroke="#c4903f" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="205.0" y="532.0" font-size="27" font-weight="700" fill="#5a3a08" text-anchor="middle" >Environmental Features</text>
+<text x="205.0" y="566.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >附近測站</text>
+<rect x="584" y="380" width="246" height="204" rx="4" fill="#eaf1fb" stroke="#2b5c9a" stroke-width="1.8"/>
+<text x="707.0" y="476.0" font-size="27" font-weight="700" fill="#10253f" text-anchor="middle" >LightGBM</text>
+<text x="707.0" y="510.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >輸出機率分布</text>
+<rect x="916" y="380" width="332" height="92" rx="4" fill="#eaf1fb" stroke="#2b5c9a" stroke-width="1.8"/>
+<text x="1082.0" y="420.0" font-size="27" font-weight="700" fill="#10253f" text-anchor="middle" >RHR Distribution</text>
+<text x="1082.0" y="454.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >隔日 RHR 分布</text>
+<rect x="916" y="492" width="332" height="92" rx="4" fill="#eaf1fb" stroke="#2b5c9a" stroke-width="1.8"/>
+<text x="1082.0" y="532.0" font-size="27" font-weight="700" fill="#10253f" text-anchor="middle" >Shapley Attribution</text>
+<text x="1082.0" y="566.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >特徵歸因</text>
+<line x1="384" y1="426.0" x2="578" y2="426.0" stroke="#111111" stroke-width="2.2" stroke-linecap="butt"/>
+<path d="M578.0,426.0 L569.7,429.5 L569.7,422.5 Z" fill="#111111"/>
+<line x1="384" y1="538.0" x2="578" y2="538.0" stroke="#c4903f" stroke-width="2.2" stroke-dasharray="8 6" stroke-linecap="butt"/>
+<path d="M578.0,538.0 L569.7,541.5 L569.7,534.5 Z" fill="#c4903f"/>
+<text x="481" y="524.0" font-size="25" font-weight="700" fill="#5a3a08" text-anchor="middle" >只用於比較實驗</text>
+<line x1="836" y1="426.0" x2="910" y2="426.0" stroke="#111111" stroke-width="2.2" stroke-linecap="butt"/>
+<path d="M910.0,426.0 L901.7,429.5 L901.7,422.5 Z" fill="#111111"/>
+<line x1="836" y1="538.0" x2="910" y2="538.0" stroke="#111111" stroke-width="2.2" stroke-linecap="butt"/>
+<path d="M910.0,538.0 L901.7,541.5 L901.7,534.5 Z" fill="#111111"/>
+<rect x="32" y="606" width="1216" height="92" rx="3" fill="#f4f7fb" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="643.0" font-size="27" font-weight="700" fill="#111111" text-anchor="start" >資料：87 位台北高齡者，2020–2024 年</text>
+<text x="52" y="681.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="start" >依時間切分：訓練至 2022 年底，驗證 2023 上半年，測試 2023-07 至 2024-09</text>
+</svg>

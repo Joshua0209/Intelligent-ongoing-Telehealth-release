@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>結果二：環境資訊的額外預測價值</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">結果二：環境資訊的額外預測價值</text>
+<rect x="32" y="76" width="1216" height="54" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="52" y="113.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="start" >測試指標</text>
+<text x="514" y="113.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >手錶紀錄</text>
+<text x="712" y="113.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >＋環境資訊</text>
+<text x="910" y="113.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >Δ</text>
+<text x="1130" y="113.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >校正後 p</text>
+<rect x="32" y="138" width="1216" height="82" rx="3" fill="#f4f7fb" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="190.0" font-size="32" font-weight="400" fill="#111111" text-anchor="start" >RPS ↓</text>
+<text x="514" y="193.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.1245</text>
+<text x="712" y="193.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.1243</text>
+<text x="910" y="193.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >−0.18%</text>
+<text x="1130" y="193.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.280</text>
+<rect x="32" y="225" width="1216" height="82" rx="3" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="277.0" font-size="32" font-weight="400" fill="#111111" text-anchor="start" >MAE（bpm）↓</text>
+<text x="514" y="280.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >2.016</text>
+<text x="712" y="280.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >2.012</text>
+<text x="910" y="280.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >−0.21%</text>
+<text x="1130" y="280.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >—</text>
+<rect x="32" y="312" width="1216" height="82" rx="3" fill="#fcefdc" stroke="#c4903f" stroke-width="1.4"/>
+<text x="52" y="364.0" font-size="32" font-weight="700" fill="#111111" text-anchor="start" >AUROC（≥5 bpm）↑</text>
+<text x="514" y="367.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.795</text>
+<text x="712" y="367.0" font-size="42" font-weight="700" fill="#5a3a08" text-anchor="middle" >0.804</text>
+<text x="910" y="367.0" font-size="42" font-weight="700" fill="#5a3a08" text-anchor="middle" >+0.84 pp</text>
+<text x="1130" y="367.0" font-size="42" font-weight="700" fill="#5a3a08" text-anchor="middle" >0.003</text>
+<text x="32" y="442.0" font-size="27" font-weight="400" fill="#44566d" text-anchor="start" >AUROC：辨識隔日新偏高事件。只計今天偏離未達門檻的日子，</text>
+<text x="32" y="479.8" font-size="27" font-weight="400" fill="#44566d" text-anchor="start" >事件為隔日 RHR 高於個人基準至少 5 bpm。</text>
+<rect x="32" y="502" width="1216" height="154" rx="4" fill="#fcefdc" stroke="none" stroke-width="1.5"/>
+<path d="M32,548 V506 Q32,502 36,502 H1244 Q1248,502 1248,506 V548 Z" fill="#f6dbb4"/>
+<line x1="32" y1="548" x2="1248" y2="548" stroke="#c4903f" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="32" y="502" width="1216" height="154" rx="4" fill="none" stroke="#c4903f" stroke-width="1.5"/>
+<text x="50" y="535.1" font-size="28" font-weight="700" fill="#5a3a08" text-anchor="start" >加入測站環境資料</text>
+<text x="52" y="591.0" font-size="30" font-weight="700" fill="#111111" text-anchor="start" >整體分布預測誤差未顯著改善；</text>
+<text x="52" y="633.0" font-size="30" font-weight="700" fill="#111111" text-anchor="start" >對隔日新偏高事件的辨識能力有小幅且統計顯著的提升。</text>
+<text x="32" y="690.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >探索性分析。測試集 20 人、5,802 個人日；p 值經 Holm 校正（3 個檢定），MAE 未做檢定。</text>
+</svg>

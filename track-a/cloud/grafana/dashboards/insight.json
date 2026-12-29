@@ -1,0 +1,1246 @@
+{
+  "uid": "telehealth-insight",
+  "title": "RHR 預測",
+  "description": "隔天 RHR（靜息心率）預測：模型給的是整個分布，不只是一個數字。上面兩張卡是平常的 RHR 與預測日的期望值（卡片上標著日期）；中間是預測日的分布、每個因子的貢獻；下面是最近每天的預測與實際。不是診斷。只讀 risk_distribution_attributed（預測，歸屬到參與者）與 wearable_summary_attributed（實際 RHR）；收合的「背景」列是原本的每日脈絡：insight_day、insight_pi_5m、insight_metric、insight_sleep。",
+  "tags": [
+    "track-a",
+    "insight"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "Asia/Taipei",
+  "refresh": "5m",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "links": [
+    {
+      "title": "自由比較",
+      "type": "link",
+      "url": "/d/telehealth-compare",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "總覽",
+      "type": "link",
+      "url": "/d/telehealth-overview",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "六項指標",
+      "type": "link",
+      "url": "/d/telehealth-metrics",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "Garmin 穿戴",
+      "type": "link",
+      "url": "/d/telehealth-garmin",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "裝置時間軸",
+      "type": "link",
+      "url": "/d/telehealth-device",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "participant",
+        "label": "參與者",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT participant_id FROM wearable_sample_attributed ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "origin",
+        "label": "預測日",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT (origin_date + 1)::text AS __text, origin_date::text AS __value\nFROM (\n  SELECT DISTINCT origin_date FROM risk_distribution_attributed\n  WHERE participant_id IN (${participant:sqlstring})\n  ORDER BY origin_date DESC LIMIT 400\n) d\nORDER BY origin_date DESC"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "reference",
+        "label": "對照分布",
+        "type": "custom",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "query": "我自己最近的分佈（最多 28 天） : personal, 全體平均分佈 : population",
+        "options": [
+          {
+            "selected": true,
+            "text": "我自己最近的分佈（最多 28 天）",
+            "value": "personal"
+          },
+          {
+            "selected": false,
+            "text": "全體平均分佈",
+            "value": "population"
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "我自己最近的分佈（最多 28 天）",
+          "value": "personal"
+        }
+      },
+      {
+        "name": "uno",
+        "label": "UNO（Pi）",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT device_id FROM latest_metric ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 10,
+      "type": "volkovlabs-echarts-panel",
+      "title": "平常 RHR",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "S",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT expected_rhr AS expected, (expected_reference ->> ref_key)::float8 AS usual,\n       p10_rhr::int AS p10, p90_rhr::int AS p90, ref_key,\n       ref_key <> ${reference:sqlstring} AS fallback\nFROM chosen"
+        }
+      ],
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "// Panel code of the \"RHR 預測\" page. Frames are read by column name, never by position.\nconst LABELS = {today: '今天的 RHR 偏離', previous: '前 6 天 RHR', variability: 'RHR 變異', weekday: '星期', sleep: '睡眠', steps: '步數', stress: '壓力'};\nconst PALETTE = ['#1f77b4', '#ff7f0e', '#8c564b', '#2ca02c', '#e377c2', '#9467bd', '#2f6fed', '#17becf', '#bcbd22', '#7f7f7f'];\nconst theme = context.grafana.theme;\nconst TEXT = theme.colors.text.primary;\nconst MUTED = theme.colors.text.secondary;\nconst arr = v => Array.isArray(v) ? v : (v && v.toArray ? v.toArray() : Array.from(v || []));\nconst frame = ref => context.panel.data.series.find(s => s.refId === ref);\nconst col = (f, name) => {\n  const field = f.fields.find(x => x.name === name);\n  if (!field) { throw new Error('missing column ' + name); }\n  return arr(field.values);\n};\n// A query with no rows may come back without its fields: that is \"no forecast\", not a missing column.\nconst rows = (f, name) => { const x = f && f.fields.find(c => c.name === name); return x ? arr(x.values).length : 0; };\nconst esc = s => String(s).replace(/[&<>\"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'}[ch]));\nconst label = id => LABELS[id] || id;\nconst factorOrder = ids => {\n  const known = Object.keys(LABELS);\n  const present = Array.from(new Set(ids));\n  return known.filter(k => present.indexOf(k) >= 0).concat(present.filter(k => known.indexOf(k) < 0).sort());\n};\nconst colorOf = (ids => id => PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]);\nconst signed = (v, d, unit) => {\n  const r = Number(v.toFixed(d));\n  return (r > 0 ? '+' : (r < 0 ? '\\u2212' : '')) + Math.abs(r).toFixed(d) + unit;\n};\nconst tip = {\n  confine: true,\n  backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary,\n  borderColor: theme.colors.border.weak,\n  textStyle: {color: TEXT, fontSize: 12},\n  extraCssText: 'box-shadow:0 2px 8px rgba(0,0,0,.25)'\n};\n// Diverging bars with their numbers, one row per factor, the largest push first. The bar half-width is 60 px at `scale`.\nconst BAR_HALF = 60;\nconst bars = (items, perPixel, unit) => items.slice().sort((a, b) => b.value - a.value).map(it => {\n  const w = it.value === 0 ? 0 : Math.max(1, Math.min(BAR_HALF, Math.round(Math.abs(it.value) / perPixel)));\n  const left = it.value >= 0 ? BAR_HALF : BAR_HALF - w;\n  return '<div style=\"display:flex;align-items:center;height:18px;white-space:nowrap\">'\n    + '<span style=\"width:112px;flex:none\">' + esc(it.name) + '</span>'\n    + '<span style=\"position:relative;flex:none;width:' + (2 * BAR_HALF) + 'px;height:18px\">'\n    + '<span style=\"position:absolute;left:' + BAR_HALF + 'px;top:2px;width:1px;height:14px;background:' + MUTED + '\"></span>'\n    + '<span style=\"position:absolute;left:' + left + 'px;top:4px;width:' + w + 'px;height:10px;background:' + it.color + '\"></span></span>'\n    + '<span style=\"width:56px;flex:none;text-align:right\">' + signed(it.value, 1, unit) + '</span></div>';\n}).join('');\nconst line = (name, value) => '<div style=\"display:flex;justify-content:space-between;gap:24px\"><span>' + name + '</span><span>' + value + '</span></div>';\nconst rule = '<div style=\"margin:4px 0;border-top:1px solid ' + theme.colors.border.weak + '\"></div>';\nconst summary = () => {\n  const f = frame('S');\n  if (!f || rows(f, 'expected') === 0) { return null; }\n  const one = n => col(f, n)[0];\n  return {expected: one('expected'), usual: one('usual'), p10: one('p10'), p90: one('p90'), refKey: one('ref_key'), fallback: one('fallback')};\n};\nconst empty = text => ({title: {text: text, left: 8, top: 8, textStyle: {color: MUTED, fontSize: 14, fontWeight: 'normal'}}});\nconst s = summary();\nif (!s) { return empty('還沒有預測'); }\nconst which = s.refKey === 'personal' ? '我自己最近的分佈（最多 28 天）' : '全體平均分佈';\nconst note = s.fallback ? '這一天還沒有個人分布，改用全體平均分佈' : '對照分布（' + which + '）的平均';\nconst AMBER = theme.isDark ? '#fbbf24' : '#b45309', BLUE = theme.isDark ? '#7fb2ff' : '#0b3fae';\nconst card = (accent, tint, text, subtext) => ({\n  backgroundColor: tint,\n  graphic: [{type: 'rect', left: 0, top: 0, silent: true, shape: {width: 6, height: 600}, style: {fill: accent}}],\n  title: {text: text, subtext: subtext, left: 22, top: 10, itemGap: 8,\n    textStyle: {color: accent, fontSize: 52, fontWeight: 'bold'}, subtextStyle: {color: MUTED, fontSize: 14}}\n});\nreturn card(AMBER, theme.isDark ? 'rgba(251,191,36,0.12)' : 'rgba(245,158,11,0.12)', s.usual.toFixed(1) + ' bpm', note);\n",
+        "map": "none",
+        "editor": {
+          "format": "auto",
+          "height": 600,
+          "language": "javascript"
+        }
+      },
+      "description": "對照分布的 RHR 期望值：這位參與者的 RHR 通常落在哪裡。對照分布由上方的選單選：我自己最近的分佈（最多 28 天），或全體平均分佈（沒有個人分布的那一天自動改用後者）。"
+    },
+    {
+      "id": 11,
+      "type": "volkovlabs-echarts-panel",
+      "title": "RHR 期望值（預測日）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "S",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT expected_rhr AS expected, (expected_reference ->> ref_key)::float8 AS usual,\n       p10_rhr::int AS p10, p90_rhr::int AS p90, ref_key, (origin_date + 1)::text AS target,\n       ref_key <> ${reference:sqlstring} AS fallback\nFROM chosen"
+        }
+      ],
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "// Panel code of the \"RHR 預測\" page. Frames are read by column name, never by position.\nconst LABELS = {today: '今天的 RHR 偏離', previous: '前 6 天 RHR', variability: 'RHR 變異', weekday: '星期', sleep: '睡眠', steps: '步數', stress: '壓力'};\nconst PALETTE = ['#1f77b4', '#ff7f0e', '#8c564b', '#2ca02c', '#e377c2', '#9467bd', '#2f6fed', '#17becf', '#bcbd22', '#7f7f7f'];\nconst theme = context.grafana.theme;\nconst TEXT = theme.colors.text.primary;\nconst MUTED = theme.colors.text.secondary;\nconst arr = v => Array.isArray(v) ? v : (v && v.toArray ? v.toArray() : Array.from(v || []));\nconst frame = ref => context.panel.data.series.find(s => s.refId === ref);\nconst col = (f, name) => {\n  const field = f.fields.find(x => x.name === name);\n  if (!field) { throw new Error('missing column ' + name); }\n  return arr(field.values);\n};\n// A query with no rows may come back without its fields: that is \"no forecast\", not a missing column.\nconst rows = (f, name) => { const x = f && f.fields.find(c => c.name === name); return x ? arr(x.values).length : 0; };\nconst esc = s => String(s).replace(/[&<>\"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'}[ch]));\nconst label = id => LABELS[id] || id;\nconst factorOrder = ids => {\n  const known = Object.keys(LABELS);\n  const present = Array.from(new Set(ids));\n  return known.filter(k => present.indexOf(k) >= 0).concat(present.filter(k => known.indexOf(k) < 0).sort());\n};\nconst colorOf = (ids => id => PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]);\nconst signed = (v, d, unit) => {\n  const r = Number(v.toFixed(d));\n  return (r > 0 ? '+' : (r < 0 ? '\\u2212' : '')) + Math.abs(r).toFixed(d) + unit;\n};\nconst tip = {\n  confine: true,\n  backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary,\n  borderColor: theme.colors.border.weak,\n  textStyle: {color: TEXT, fontSize: 12},\n  extraCssText: 'box-shadow:0 2px 8px rgba(0,0,0,.25)'\n};\n// Diverging bars with their numbers, one row per factor, the largest push first. The bar half-width is 60 px at `scale`.\nconst BAR_HALF = 60;\nconst bars = (items, perPixel, unit) => items.slice().sort((a, b) => b.value - a.value).map(it => {\n  const w = it.value === 0 ? 0 : Math.max(1, Math.min(BAR_HALF, Math.round(Math.abs(it.value) / perPixel)));\n  const left = it.value >= 0 ? BAR_HALF : BAR_HALF - w;\n  return '<div style=\"display:flex;align-items:center;height:18px;white-space:nowrap\">'\n    + '<span style=\"width:112px;flex:none\">' + esc(it.name) + '</span>'\n    + '<span style=\"position:relative;flex:none;width:' + (2 * BAR_HALF) + 'px;height:18px\">'\n    + '<span style=\"position:absolute;left:' + BAR_HALF + 'px;top:2px;width:1px;height:14px;background:' + MUTED + '\"></span>'\n    + '<span style=\"position:absolute;left:' + left + 'px;top:4px;width:' + w + 'px;height:10px;background:' + it.color + '\"></span></span>'\n    + '<span style=\"width:56px;flex:none;text-align:right\">' + signed(it.value, 1, unit) + '</span></div>';\n}).join('');\nconst line = (name, value) => '<div style=\"display:flex;justify-content:space-between;gap:24px\"><span>' + name + '</span><span>' + value + '</span></div>';\nconst rule = '<div style=\"margin:4px 0;border-top:1px solid ' + theme.colors.border.weak + '\"></div>';\nconst summary = () => {\n  const f = frame('S');\n  if (!f || rows(f, 'expected') === 0) { return null; }\n  const one = n => col(f, n)[0];\n  return {expected: one('expected'), usual: one('usual'), p10: one('p10'), p90: one('p90'), refKey: one('ref_key'), fallback: one('fallback'), target: one('target')};\n};\nconst md = t => Number(t.slice(5, 7)) + '/' + Number(t.slice(8, 10));\nconst empty = text => ({title: {text: text, left: 8, top: 8, textStyle: {color: MUTED, fontSize: 14, fontWeight: 'normal'}}});\nconst s = summary();\nif (!s) { return empty('還沒有預測'); }\nconst AMBER = theme.isDark ? '#fbbf24' : '#b45309', BLUE = theme.isDark ? '#7fb2ff' : '#0b3fae';\nconst card = (accent, tint, text, subtext) => ({\n  backgroundColor: tint,\n  graphic: [{type: 'rect', left: 0, top: 0, silent: true, shape: {width: 6, height: 600}, style: {fill: accent}}],\n  title: {text: text, subtext: subtext, left: 22, top: 10, itemGap: 8,\n    textStyle: {color: accent, fontSize: 52, fontWeight: 'bold'}, subtextStyle: {color: MUTED, fontSize: 14}}\n});\nreturn card(BLUE, theme.isDark ? 'rgba(76,141,255,0.14)' : 'rgba(47,111,237,0.10)', s.expected.toFixed(1) + ' bpm',\n  md(s.target) + ' 的預測，比平常 ' + signed(s.expected - s.usual, 1, '') + '；P10–P90：' + s.p10 + '–' + s.p90);\n",
+        "map": "none",
+        "editor": {
+          "format": "auto",
+          "height": 600,
+          "language": "javascript"
+        }
+      },
+      "description": "最近一次預測的 RHR 期望值（副標題的日期是被預測的那天，也就是預測所據那天的隔天），比平常高或低多少，以及 P10 到 P90 的範圍（八成的可能落在這個範圍內）。不是診斷。"
+    },
+    {
+      "id": 12,
+      "type": "volkovlabs-echarts-panel",
+      "title": "隔天 RHR 的分布",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 15,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT c.rhr_offset + (p.n - 1)::int - 10 AS bpm,\n       CASE p.n WHEN 1 THEN '≤' || (c.rhr_offset - 10)::text WHEN 20 THEN '≥' || (c.rhr_offset + 9)::text\n            ELSE (c.rhr_offset + (p.n - 1)::int - 10)::text END AS label,\n       100 * p.prob AS pred,\n       100 * r.prob::float8 AS ref\nFROM chosen c\nCROSS JOIN LATERAL unnest(c.probabilities) WITH ORDINALITY AS p(prob, n)\nJOIN LATERAL jsonb_array_elements_text(c.\"references\" -> c.ref_key) WITH ORDINALITY AS r(prob, n) ON r.n = p.n\nORDER BY p.n"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT c.rhr_offset + (p.n - 1)::int - 10 AS bpm, g.factor, 100 * p.v::float8 AS contribution\nFROM chosen c\nCROSS JOIN LATERAL jsonb_each(c.contributions -> c.ref_key) AS g(factor, series)\nCROSS JOIN LATERAL jsonb_array_elements_text(g.series) WITH ORDINALITY AS p(v, n)\nORDER BY g.factor, p.n"
+        },
+        {
+          "refId": "S",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT expected_rhr AS expected, (expected_reference ->> ref_key)::float8 AS usual,\n       p10_rhr::int AS p10, p90_rhr::int AS p90, ref_key, (origin_date + 1)::text AS target,\n       ref_key <> ${reference:sqlstring} AS fallback\nFROM chosen"
+        }
+      ],
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "// Panel code of the \"RHR 預測\" page. Frames are read by column name, never by position.\nconst LABELS = {today: '今天的 RHR 偏離', previous: '前 6 天 RHR', variability: 'RHR 變異', weekday: '星期', sleep: '睡眠', steps: '步數', stress: '壓力'};\nconst PALETTE = ['#1f77b4', '#ff7f0e', '#8c564b', '#2ca02c', '#e377c2', '#9467bd', '#2f6fed', '#17becf', '#bcbd22', '#7f7f7f'];\nconst theme = context.grafana.theme;\nconst TEXT = theme.colors.text.primary;\nconst MUTED = theme.colors.text.secondary;\nconst arr = v => Array.isArray(v) ? v : (v && v.toArray ? v.toArray() : Array.from(v || []));\nconst frame = ref => context.panel.data.series.find(s => s.refId === ref);\nconst col = (f, name) => {\n  const field = f.fields.find(x => x.name === name);\n  if (!field) { throw new Error('missing column ' + name); }\n  return arr(field.values);\n};\n// A query with no rows may come back without its fields: that is \"no forecast\", not a missing column.\nconst rows = (f, name) => { const x = f && f.fields.find(c => c.name === name); return x ? arr(x.values).length : 0; };\nconst esc = s => String(s).replace(/[&<>\"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'}[ch]));\nconst label = id => LABELS[id] || id;\nconst factorOrder = ids => {\n  const known = Object.keys(LABELS);\n  const present = Array.from(new Set(ids));\n  return known.filter(k => present.indexOf(k) >= 0).concat(present.filter(k => known.indexOf(k) < 0).sort());\n};\nconst md = t => Number(t.slice(5, 7)) + '/' + Number(t.slice(8, 10));\nconst colorOf = (ids => id => PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]);\nconst signed = (v, d, unit) => {\n  const r = Number(v.toFixed(d));\n  return (r > 0 ? '+' : (r < 0 ? '\\u2212' : '')) + Math.abs(r).toFixed(d) + unit;\n};\nconst tip = {\n  confine: true,\n  backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary,\n  borderColor: theme.colors.border.weak,\n  textStyle: {color: TEXT, fontSize: 12},\n  extraCssText: 'box-shadow:0 2px 8px rgba(0,0,0,.25)'\n};\n// Diverging bars with their numbers, one row per factor, the largest push first. The bar half-width is 60 px at `scale`.\nconst BAR_HALF = 60;\nconst bars = (items, perPixel, unit) => items.slice().sort((a, b) => b.value - a.value).map(it => {\n  const w = it.value === 0 ? 0 : Math.max(1, Math.min(BAR_HALF, Math.round(Math.abs(it.value) / perPixel)));\n  const left = it.value >= 0 ? BAR_HALF : BAR_HALF - w;\n  return '<div style=\"display:flex;align-items:center;height:18px;white-space:nowrap\">'\n    + '<span style=\"width:112px;flex:none\">' + esc(it.name) + '</span>'\n    + '<span style=\"position:relative;flex:none;width:' + (2 * BAR_HALF) + 'px;height:18px\">'\n    + '<span style=\"position:absolute;left:' + BAR_HALF + 'px;top:2px;width:1px;height:14px;background:' + MUTED + '\"></span>'\n    + '<span style=\"position:absolute;left:' + left + 'px;top:4px;width:' + w + 'px;height:10px;background:' + it.color + '\"></span></span>'\n    + '<span style=\"width:56px;flex:none;text-align:right\">' + signed(it.value, 1, unit) + '</span></div>';\n}).join('');\nconst line = (name, value) => '<div style=\"display:flex;justify-content:space-between;gap:24px\"><span>' + name + '</span><span>' + value + '</span></div>';\nconst rule = '<div style=\"margin:4px 0;border-top:1px solid ' + theme.colors.border.weak + '\"></div>';\nconst summary = () => {\n  const f = frame('S');\n  if (!f || rows(f, 'expected') === 0) { return null; }\n  const one = n => col(f, n)[0];\n  return {expected: one('expected'), usual: one('usual'), p10: one('p10'), p90: one('p90'), refKey: one('ref_key'), fallback: one('fallback'), target: one('target')};\n};\nconst empty = text => ({title: {text: text, left: 8, top: 8, textStyle: {color: MUTED, fontSize: 14, fontWeight: 'normal'}}});\nconst a = frame('A'), b = frame('B'), s = summary();\nif (!s || rows(a, 'bpm') === 0) { return empty('還沒有預測'); }\nconst bpm = col(a, 'bpm'), lab = col(a, 'label'), pred = col(a, 'pred'), ref = col(a, 'ref');\nconst fBpm = col(b, 'bpm'), fName = col(b, 'factor'), fVal = col(b, 'contribution');\nconst order = factorOrder(fName), color = colorOf(order);\nconst byBpm = {};\nlet top = 0;\nfBpm.forEach((x, i) => { (byBpm[x] = byBpm[x] || []).push({name: label(fName[i]), value: fVal[i], color: color(fName[i])}); top = Math.max(top, Math.abs(fVal[i])); });\nconst perPixel = Math.max(top, 0.1) / BAR_HALF;\nconst last = lab.length - 1;\nconst BLUE = '#2f6fed', AMBER = theme.isDark ? '#fbbf24' : '#d97706';\nreturn {\n  grid: {left: 46, right: 16, top: 34, bottom: 44},\n  legend: {top: 4, right: 8, textStyle: {color: TEXT}, data: ['預測分布', '平常的分布']},\n  tooltip: Object.assign({}, tip, {trigger: 'axis', axisPointer: {type: 'line'}, formatter: p => {\n    const i = p[0].dataIndex;\n    const edge = i === 0 || i === last;\n    const head = 'RHR ' + (edge ? esc(lab[i]) : '= ' + bpm[i]) + ' bpm' + (edge ? '' : '（比平常 ' + signed(bpm[i] - s.usual, 1, '') + '）');\n    return '<div style=\"min-width:300px\"><b>' + head + '</b>'\n      + line('預測', pred[i].toFixed(1) + '%') + line('平常', ref[i].toFixed(1) + '%')\n      + line('差（預測 \\u2212 平常）', signed(pred[i] - ref[i], 1, '%')) + rule\n      + '<div style=\"color:' + MUTED + '\">各因子貢獻</div>' + bars(byBpm[bpm[i]] || [], perPixel, '%') + '</div>';\n  }}),\n  xAxis: {type: 'category', data: lab, name: md(s.target) + ' 的 RHR（bpm）；兩端是截尾（≤ 與 ≥）', nameLocation: 'middle', nameGap: 28,\n    nameTextStyle: {color: MUTED}, axisLabel: {color: MUTED, interval: i => i % 2 === 0 || i === last}},\n  yAxis: {type: 'value', min: 0, axisLabel: {color: MUTED, formatter: '{value}%'}, splitLine: {lineStyle: {color: theme.colors.border.weak}}},\n  series: [\n    {name: '預測分布', type: 'line', data: pred, smooth: 0.35, symbol: 'none', z: 2, color: BLUE, itemStyle: {color: BLUE},\n      lineStyle: {width: 2.5, color: BLUE}, areaStyle: {color: {type: 'linear', x: 0, y: 0, x2: 0, y2: 1,\n        colorStops: [{offset: 0, color: 'rgba(47,111,237,0.65)'}, {offset: 1, color: 'rgba(47,111,237,0.12)'}]}}},\n    {name: '平常的分布', type: 'line', data: ref, smooth: 0.35, symbol: 'none', z: 3, color: AMBER, itemStyle: {color: AMBER},\n      lineStyle: {width: 3.5, color: AMBER}}\n  ]\n};\n",
+        "map": "none",
+        "editor": {
+          "format": "auto",
+          "height": 600,
+          "language": "javascript"
+        }
+      },
+      "description": "藍色面積是模型預測隔天 RHR 落在每個 bpm 的機率，橘色線是對照分布（平常）。兩條線只是把各 bpm 的機率連起來，數字以游標指到的那個 bpm 為準。兩端是截尾：≤ 與 ≥ 之外的全部。把游標移到某個 bpm 上，看那個 bpm 比平常多或少了多少機率，以及每個因子貢獻了多少。"
+    },
+    {
+      "id": 13,
+      "type": "volkovlabs-echarts-panel",
+      "title": "各因子把 RHR 期望值推了多少（bpm）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 5,
+        "w": 9,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT g.factor, g.shift::float8 AS shift\nFROM chosen c\nCROSS JOIN LATERAL jsonb_each_text(c.expected_shift -> c.ref_key) AS g(factor, shift)\nORDER BY g.factor"
+        },
+        {
+          "refId": "S",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH chosen AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND origin_date = NULLIF(${origin:sqlstring}, '')::date\n    ORDER BY origin_date DESC, generated_at DESC\n    LIMIT 1\n  ) d\n)\nSELECT expected_rhr AS expected, (expected_reference ->> ref_key)::float8 AS usual,\n       p10_rhr::int AS p10, p90_rhr::int AS p90, ref_key, (origin_date + 1)::text AS target,\n       ref_key <> ${reference:sqlstring} AS fallback\nFROM chosen"
+        }
+      ],
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "// Panel code of the \"RHR 預測\" page. Frames are read by column name, never by position.\nconst LABELS = {today: '今天的 RHR 偏離', previous: '前 6 天 RHR', variability: 'RHR 變異', weekday: '星期', sleep: '睡眠', steps: '步數', stress: '壓力'};\nconst PALETTE = ['#1f77b4', '#ff7f0e', '#8c564b', '#2ca02c', '#e377c2', '#9467bd', '#2f6fed', '#17becf', '#bcbd22', '#7f7f7f'];\nconst theme = context.grafana.theme;\nconst TEXT = theme.colors.text.primary;\nconst MUTED = theme.colors.text.secondary;\nconst arr = v => Array.isArray(v) ? v : (v && v.toArray ? v.toArray() : Array.from(v || []));\nconst frame = ref => context.panel.data.series.find(s => s.refId === ref);\nconst col = (f, name) => {\n  const field = f.fields.find(x => x.name === name);\n  if (!field) { throw new Error('missing column ' + name); }\n  return arr(field.values);\n};\n// A query with no rows may come back without its fields: that is \"no forecast\", not a missing column.\nconst rows = (f, name) => { const x = f && f.fields.find(c => c.name === name); return x ? arr(x.values).length : 0; };\nconst esc = s => String(s).replace(/[&<>\"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'}[ch]));\nconst label = id => LABELS[id] || id;\nconst factorOrder = ids => {\n  const known = Object.keys(LABELS);\n  const present = Array.from(new Set(ids));\n  return known.filter(k => present.indexOf(k) >= 0).concat(present.filter(k => known.indexOf(k) < 0).sort());\n};\nconst md = t => Number(t.slice(5, 7)) + '/' + Number(t.slice(8, 10));\nconst colorOf = (ids => id => PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]);\nconst signed = (v, d, unit) => {\n  const r = Number(v.toFixed(d));\n  return (r > 0 ? '+' : (r < 0 ? '\\u2212' : '')) + Math.abs(r).toFixed(d) + unit;\n};\nconst tip = {\n  confine: true,\n  backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary,\n  borderColor: theme.colors.border.weak,\n  textStyle: {color: TEXT, fontSize: 12},\n  extraCssText: 'box-shadow:0 2px 8px rgba(0,0,0,.25)'\n};\n// Diverging bars with their numbers, one row per factor, the largest push first. The bar half-width is 60 px at `scale`.\nconst BAR_HALF = 60;\nconst bars = (items, perPixel, unit) => items.slice().sort((a, b) => b.value - a.value).map(it => {\n  const w = it.value === 0 ? 0 : Math.max(1, Math.min(BAR_HALF, Math.round(Math.abs(it.value) / perPixel)));\n  const left = it.value >= 0 ? BAR_HALF : BAR_HALF - w;\n  return '<div style=\"display:flex;align-items:center;height:18px;white-space:nowrap\">'\n    + '<span style=\"width:112px;flex:none\">' + esc(it.name) + '</span>'\n    + '<span style=\"position:relative;flex:none;width:' + (2 * BAR_HALF) + 'px;height:18px\">'\n    + '<span style=\"position:absolute;left:' + BAR_HALF + 'px;top:2px;width:1px;height:14px;background:' + MUTED + '\"></span>'\n    + '<span style=\"position:absolute;left:' + left + 'px;top:4px;width:' + w + 'px;height:10px;background:' + it.color + '\"></span></span>'\n    + '<span style=\"width:56px;flex:none;text-align:right\">' + signed(it.value, 1, unit) + '</span></div>';\n}).join('');\nconst line = (name, value) => '<div style=\"display:flex;justify-content:space-between;gap:24px\"><span>' + name + '</span><span>' + value + '</span></div>';\nconst rule = '<div style=\"margin:4px 0;border-top:1px solid ' + theme.colors.border.weak + '\"></div>';\nconst summary = () => {\n  const f = frame('S');\n  if (!f || rows(f, 'expected') === 0) { return null; }\n  const one = n => col(f, n)[0];\n  return {expected: one('expected'), usual: one('usual'), p10: one('p10'), p90: one('p90'), refKey: one('ref_key'), fallback: one('fallback'), target: one('target')};\n};\nconst empty = text => ({title: {text: text, left: 8, top: 8, textStyle: {color: MUTED, fontSize: 14, fontWeight: 'normal'}}});\nconst c = frame('C'), s = summary();\nif (!s || rows(c, 'factor') === 0) { return empty('還沒有預測'); }\nconst ids = col(c, 'factor'), val = col(c, 'shift');\nconst color = colorOf(factorOrder(ids));\nconst items = ids.map((id, i) => ({id: id, name: label(id), value: val[i]})).sort((x, y) => y.value - x.value);\nconst total = s.expected - s.usual;\nreturn {\n  title: [\n    {subtext: '平常 ' + s.usual.toFixed(1) + ' → ' + md(s.target) + ' ' + s.expected.toFixed(1) + '（' + signed(total, 1, '') + '）', left: 8, top: 0, subtextStyle: {color: MUTED, fontSize: 13}},\n    {subtext: '貢獻加起來剛好等於 ' + signed(total, 1, '') + '（' + md(s.target) + ' \\u2212 平常）', left: 8, bottom: 0, subtextStyle: {color: MUTED, fontSize: 12}}\n  ],\n  grid: {left: 132, right: 72, top: 36, bottom: 30},\n  tooltip: Object.assign({}, tip, {trigger: 'item', formatter: p => esc(p.name) + '：' + signed(p.value, 1, ' bpm')}),\n  xAxis: {type: 'value', show: false, min: v => Math.min(0, v.min) - 0.03 * (v.max - Math.min(0, v.min) || 1), max: v => Math.max(0, v.max) + 0.4 * (Math.max(0, v.max) - v.min || 1)},\n  yAxis: {type: 'category', inverse: true, data: items.map(x => x.name), axisTick: {show: false},\n    axisLine: {show: false, onZero: false}, axisLabel: {color: TEXT, fontSize: 13}},\n  series: [{type: 'bar', barWidth: '55%', data: items.map(x => ({value: x.value, itemStyle: {color: color(x.id)}})),\n    label: {show: true, color: TEXT, fontSize: 13, position: 'right', formatter: p => signed(p.value, 1, ' bpm')},\n    markLine: {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: MUTED, type: 'solid', width: 1}, data: [{xAxis: 0}]}}]\n};\n",
+        "map": "none",
+        "editor": {
+          "format": "auto",
+          "height": 600,
+          "language": "javascript"
+        }
+      },
+      "description": "每個因子把預測日的 RHR 期望值從平常推高或拉低了多少 bpm；全部加起來等於預測日減平常。"
+    },
+    {
+      "id": 14,
+      "type": "volkovlabs-echarts-panel",
+      "title": "最近每天的預測（縱軸是絕對 RHR，bpm）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 14
+      },
+      "targets": [
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH days AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT DISTINCT ON (origin_date) *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND $__timeFilter(origin_date::timestamp AT TIME ZONE 'Asia/Taipei')\n    ORDER BY origin_date, generated_at DESC\n  ) d\n)\nSELECT (d.origin_date + 1)::text AS day, d.rhr_offset + (p.n - 1)::int - 10 AS bpm,\n       CASE p.n WHEN 1 THEN '≤' || (d.rhr_offset - 10)::text WHEN 20 THEN '≥' || (d.rhr_offset + 9)::text\n            ELSE (d.rhr_offset + (p.n - 1)::int - 10)::text END AS label,\n       100 * p.prob AS prob\nFROM days d\nCROSS JOIN LATERAL unnest(d.probabilities) WITH ORDINALITY AS p(prob, n)\nORDER BY d.origin_date, p.n"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH days AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT DISTINCT ON (origin_date) *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND $__timeFilter(origin_date::timestamp AT TIME ZONE 'Asia/Taipei')\n    ORDER BY origin_date, generated_at DESC\n  ) d\n)\nSELECT (d.origin_date + 1)::text AS day, d.rhr_offset + (p.n - 1)::int - 10 AS bpm, g.factor, 100 * p.v::float8 AS contribution\nFROM days d\nCROSS JOIN LATERAL jsonb_each(d.contributions -> d.ref_key) AS g(factor, series)\nCROSS JOIN LATERAL jsonb_array_elements_text(g.series) WITH ORDINALITY AS p(v, n)\nORDER BY d.origin_date, g.factor, p.n"
+        },
+        {
+          "refId": "L",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH days AS (\n  SELECT d.*, CASE WHEN ${reference:sqlstring} = 'personal' AND jsonb_typeof(d.\"references\" -> 'personal') = 'array'\n       THEN 'personal' ELSE 'population' END AS ref_key\n  FROM (\n    SELECT DISTINCT ON (origin_date) *\n    FROM risk_distribution_attributed\n    WHERE participant_id IN (${participant:sqlstring}) AND $__timeFilter(origin_date::timestamp AT TIME ZONE 'Asia/Taipei')\n    ORDER BY origin_date, generated_at DESC\n  ) d\n),\ndaily AS (\n  SELECT DISTINCT ON (calendar_date) calendar_date AS day,\n    CASE WHEN jsonb_typeof(record -> 'restingHeartRateInBeatsPerMinute') = 'number'\n          AND jsonb_typeof(record -> 'steps') = 'number'\n          AND (record ->> 'restingHeartRateInBeatsPerMinute')::float8 BETWEEN 20 AND 200\n          AND (record ->> 'steps')::float8 > 0 AND (record ->> 'steps')::float8 <= 200000\n         THEN (record ->> 'restingHeartRateInBeatsPerMinute')::float8 END AS rhr\n  FROM wearable_summary_attributed\n  WHERE summary_type = 'dailies'\n    AND participant_id IN (${participant:sqlstring})\n    AND calendar_date BETWEEN ($__timeFrom())::date - 1 AND ($__timeTo())::date + 2\n  ORDER BY calendar_date, received_at DESC\n)\nSELECT (d.origin_date + 1)::text AS day, d.origin_date::text AS origin, to_char(d.origin_date + 1, 'MM/DD') AS label,\n       d.origin_date = NULLIF(${origin:sqlstring}, '')::date AS picked,\n       d.expected_rhr AS mean, d.p10_rhr::int AS p10, d.p90_rhr::int AS p90, a.rhr AS actual\nFROM days d\nLEFT JOIN daily a ON a.day = d.origin_date + 1\nORDER BY d.origin_date"
+        }
+      ],
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "// Panel code of the \"RHR 預測\" page. Frames are read by column name, never by position.\nconst LABELS = {today: '今天的 RHR 偏離', previous: '前 6 天 RHR', variability: 'RHR 變異', weekday: '星期', sleep: '睡眠', steps: '步數', stress: '壓力'};\nconst PALETTE = ['#1f77b4', '#ff7f0e', '#8c564b', '#2ca02c', '#e377c2', '#9467bd', '#2f6fed', '#17becf', '#bcbd22', '#7f7f7f'];\nconst theme = context.grafana.theme;\nconst TEXT = theme.colors.text.primary;\nconst MUTED = theme.colors.text.secondary;\nconst arr = v => Array.isArray(v) ? v : (v && v.toArray ? v.toArray() : Array.from(v || []));\nconst frame = ref => context.panel.data.series.find(s => s.refId === ref);\nconst col = (f, name) => {\n  const field = f.fields.find(x => x.name === name);\n  if (!field) { throw new Error('missing column ' + name); }\n  return arr(field.values);\n};\n// A query with no rows may come back without its fields: that is \"no forecast\", not a missing column.\nconst rows = (f, name) => { const x = f && f.fields.find(c => c.name === name); return x ? arr(x.values).length : 0; };\nconst esc = s => String(s).replace(/[&<>\"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'}[ch]));\nconst label = id => LABELS[id] || id;\nconst factorOrder = ids => {\n  const known = Object.keys(LABELS);\n  const present = Array.from(new Set(ids));\n  return known.filter(k => present.indexOf(k) >= 0).concat(present.filter(k => known.indexOf(k) < 0).sort());\n};\nconst colorOf = (ids => id => PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]);\nconst signed = (v, d, unit) => {\n  const r = Number(v.toFixed(d));\n  return (r > 0 ? '+' : (r < 0 ? '\\u2212' : '')) + Math.abs(r).toFixed(d) + unit;\n};\nconst tip = {\n  confine: true,\n  backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary,\n  borderColor: theme.colors.border.weak,\n  textStyle: {color: TEXT, fontSize: 12},\n  extraCssText: 'box-shadow:0 2px 8px rgba(0,0,0,.25)'\n};\n// Diverging bars with their numbers, one row per factor, the largest push first. The bar half-width is 60 px at `scale`.\nconst BAR_HALF = 60;\nconst bars = (items, perPixel, unit) => items.slice().sort((a, b) => b.value - a.value).map(it => {\n  const w = it.value === 0 ? 0 : Math.max(1, Math.min(BAR_HALF, Math.round(Math.abs(it.value) / perPixel)));\n  const left = it.value >= 0 ? BAR_HALF : BAR_HALF - w;\n  return '<div style=\"display:flex;align-items:center;height:18px;white-space:nowrap\">'\n    + '<span style=\"width:112px;flex:none\">' + esc(it.name) + '</span>'\n    + '<span style=\"position:relative;flex:none;width:' + (2 * BAR_HALF) + 'px;height:18px\">'\n    + '<span style=\"position:absolute;left:' + BAR_HALF + 'px;top:2px;width:1px;height:14px;background:' + MUTED + '\"></span>'\n    + '<span style=\"position:absolute;left:' + left + 'px;top:4px;width:' + w + 'px;height:10px;background:' + it.color + '\"></span></span>'\n    + '<span style=\"width:56px;flex:none;text-align:right\">' + signed(it.value, 1, unit) + '</span></div>';\n}).join('');\nconst line = (name, value) => '<div style=\"display:flex;justify-content:space-between;gap:24px\"><span>' + name + '</span><span>' + value + '</span></div>';\nconst rule = '<div style=\"margin:4px 0;border-top:1px solid ' + theme.colors.border.weak + '\"></div>';\nconst summary = () => {\n  const f = frame('S');\n  if (!f || rows(f, 'expected') === 0) { return null; }\n  const one = n => col(f, n)[0];\n  return {expected: one('expected'), usual: one('usual'), p10: one('p10'), p90: one('p90'), refKey: one('ref_key'), fallback: one('fallback')};\n};\nconst empty = text => ({title: {text: text, left: 8, top: 8, textStyle: {color: MUTED, fontSize: 14, fontWeight: 'normal'}}});\nconst cells = frame('B'), fac = frame('F'), lines = frame('L');\nif (rows(cells, 'bpm') === 0 || rows(lines, 'day') === 0) { return empty('還沒有預測'); }\nconst cDay = col(cells, 'day'), cBpm = col(cells, 'bpm'), cLab = col(cells, 'label'), cProb = col(cells, 'prob');\nconst days = col(lines, 'day'), origins = col(lines, 'origin'), dayLab = col(lines, 'label'), picked = col(lines, 'picked');\nconst mean = col(lines, 'mean'), p10 = col(lines, 'p10'), p90 = col(lines, 'p90'), actual = col(lines, 'actual');\nconst fDay = col(fac, 'day'), fBpm = col(fac, 'bpm'), fName = col(fac, 'factor'), fVal = col(fac, 'contribution');\nconst order = factorOrder(fName), color = colorOf(order);\nconst dayIndex = {};\ndays.forEach((d, i) => { dayIndex[d] = i; });\nconst byCell = {};\nlet top = 0;\nfDay.forEach((d, i) => {\n  const key = d + '|' + fBpm[i];\n  (byCell[key] = byCell[key] || []).push({name: label(fName[i]), value: fVal[i], color: color(fName[i])});\n  top = Math.max(top, Math.abs(fVal[i]));\n});\nconst perPixel = Math.max(top, 0.1) / BAR_HALF;\nconst data = cBpm.map((b, i) => [dayIndex[cDay[i]], b, cProb[i], i]);\nconst maxP = Math.max.apply(null, cProb);\nconst minBpm = Math.min.apply(null, cBpm), maxBpm = Math.max.apply(null, cBpm);\n// Cells are one bpm tall and centred on a whole bpm; the axis starts and ends on even numbers, so every tick is a whole even bpm.\nconst yMin = 2 * Math.floor((minBpm - 0.5) / 2), yMax = 2 * Math.ceil((maxBpm + 0.5) / 2);\nconst pickedAt = picked.indexOf(true);\nconst COLORS = {mean: theme.isDark ? '#ffffff' : '#0b2a6b', band: theme.isDark ? '#cfd3da' : '#222222', actual: theme.isDark ? '#ff5a5f' : '#d92b3a'};\n// Opaque colours from the panel's own background to a blue: no transparency, so nothing glows.\nconst CELL = theme.isDark ? ['rgb(31,40,58)', 'rgb(86,150,240)'] : ['rgb(238,243,252)', 'rgb(37,99,214)'];\n// A cell is one solid colour from the scale. Its edges are rounded to whole pixels, the same number for the two cells that share one, so there is no line between cells.\nconst rgba = t => { const v = t.match(/[\\d.]+/g).map(Number); return v.length === 3 ? v.concat([1]) : v; };\nconst C0 = rgba(CELL[0]), C1 = rgba(CELL[1]);\nconst shade = p => 'rgb(' + C0.slice(0, 3).map((v, k) => Math.round(v + (C1[k] - v) * Math.min(1, Math.max(0, p / maxP)))).join(',') + ')';\nconst pickedBox = {name: '預測日', type: 'custom', silent: true, z: 3, data: pickedAt < 0 ? [] : [[pickedAt, pickedAt]],\n  renderItem: (params, api) => {\n    const a = api.coord([api.value(0), yMax]), b = api.coord([api.value(1), yMin]), w = api.size([1, 1])[0];\n    return {type: 'rect', shape: {x: a[0] - w / 2, y: a[1], width: b[0] - a[0] + w, height: b[1] - a[1]}, style: {fill: 'none', stroke: TEXT, lineWidth: 2}};\n  }};\nconst chart = context.panel.chart;\nif (chart) {\n  chart.off('click');\n  chart.on('click', p => {\n    const i = p.seriesType === 'custom' ? dayIndex[cDay[p.data[3]]] : (p.seriesName === '實際 RHR' ? p.value[0] : p.dataIndex);\n    if (i !== undefined && origins[i]) { context.grafana.locationService.partial({'var-origin': origins[i]}, true); }\n  });\n}\nreturn {\n  grid: {left: 46, right: 16, top: 40, bottom: 34},\n  legend: {top: 4, left: 8, textStyle: {color: TEXT}, data: ['RHR 期望值', 'P10／P90', '實際 RHR']},\n  visualMap: {type: 'continuous', dimension: 2, seriesIndex: 0, min: 0, max: maxP, calculable: false, orient: 'horizontal',\n    right: 8, top: 4, itemWidth: 12, itemHeight: 110, text: ['預測機率高', '低'], textStyle: {color: MUTED},\n    inRange: {color: CELL}, formatter: v => v.toFixed(0) + '%'},\n  tooltip: Object.assign({}, tip, {trigger: 'item', formatter: p => {\n    if (p.seriesType === 'custom') {\n      const i = p.data[3], d = esc(dayLab[dayIndex[cDay[i]]]);\n      const edge = /^[\\u2264\\u2265]/.test(cLab[i]);\n      return '<div style=\"min-width:300px\"><b>' + d + '　RHR ' + (edge ? esc(cLab[i]) : '= ' + cBpm[i]) + ' bpm</b>'\n        + line('預測', cProb[i].toFixed(1) + '%') + rule\n        + '<div style=\"color:' + MUTED + '\">各因子貢獻</div>' + bars(byCell[cDay[i] + '|' + cBpm[i]] || [], perPixel, '%') + '</div>';\n    }\n    return esc(dayLab[p.dataIndex]) + '　' + (p.seriesName === 'P10／P90' ? 'P10' : p.seriesName) + ' ' + p.value[1];\n  }}),\n  xAxis: {type: 'category', data: dayLab, boundaryGap: true, axisTick: {alignWithLabel: true},\n    axisPointer: {show: true, type: 'shadow', snap: true, triggerTooltip: false, shadowStyle: {color: 'rgba(128,128,128,0.18)'},\n      label: {show: true, color: TEXT, backgroundColor: theme.colors.background.elevated || theme.colors.background.secondary, borderColor: theme.colors.border.medium, borderWidth: 1}},\n    axisLabel: {color: MUTED, interval: i => (days.length - 1 - i) % Math.max(1, Math.ceil(days.length / 12)) === 0}},\n  yAxis: {type: 'value', min: yMin, max: yMax, interval: 2,\n    axisLabel: {color: MUTED}, splitLine: {show: false}},\n  series: [\n    {name: '預測分布', type: 'custom', data: data, z: 1, encode: {x: 0, y: 1}, renderItem: (params, api) => {\n      const i = api.value(3);\n      // A category is drawn from its centre: take the size of one band and one bpm, never half a category (ECharts rounds that).\n      const c = api.coord([api.value(0), api.value(1)]), size = api.size([1, 1]);\n      const x0 = Math.round(c[0] - size[0] / 2 + 1e-6), x1 = Math.round(c[0] + size[0] / 2 + 1e-6);\n      const y0 = Math.round(c[1] - size[1] / 2 + 1e-6), y1 = Math.round(c[1] + size[1] / 2 + 1e-6);\n      return {type: 'rect', shape: {x: x0, y: y0, width: x1 - x0, height: y1 - y0}, style: {fill: shade(cProb[i])}};\n    }},\n    {name: 'RHR 期望值', type: 'line', data: mean, symbol: 'none', z: 5, color: COLORS.mean, itemStyle: {color: COLORS.mean},\n      lineStyle: {width: 2.5, color: COLORS.mean}},\n    {name: 'P10／P90', type: 'line', data: p10, symbol: 'none', z: 4, color: COLORS.band, itemStyle: {color: COLORS.band},\n      lineStyle: {width: 1.2, type: 'dotted', color: COLORS.band}},\n    {name: 'P90', type: 'line', data: p90, symbol: 'none', z: 4, color: COLORS.band, itemStyle: {color: COLORS.band},\n      lineStyle: {width: 1.2, type: 'dotted', color: COLORS.band}},\n    {name: '實際 RHR', type: 'line', data: actual.map((v, i) => [i, v]).filter(d => d[1] !== null && d[1] !== undefined),\n      symbol: 'circle', symbolSize: 8, z: 6, color: COLORS.actual, itemStyle: {color: COLORS.actual, borderColor: '#fff', borderWidth: 1},\n      lineStyle: {width: 3, color: COLORS.actual}},\n    pickedBox\n  ]\n};\n",
+        "map": "none",
+        "editor": {
+          "format": "auto",
+          "height": 600,
+          "language": "javascript"
+        }
+      },
+      "description": "每一欄是一天對隔天 RHR 的預測分布，顏色越深機率越高。實線是 RHR 期望值，兩條虛線是 P10 與 P90，紅線與紅點是那一天實際的 RHR（還沒到的日子沒有）。粗框是上方選的預測日；點一天，上方就換成那一天。時間範圍用右上角的時間選擇器改；把游標移到一格上看那一天的因子貢獻。"
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "預測紀錄（每天的 RHR 期望值、P10／P90、依據天數、產生時間）",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 22,
+          "type": "table",
+          "title": "預測紀錄",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 33,
+            "w": 24,
+            "h": 9
+          },
+          "description": "「預測的日期」是被預測的那一天（做出預測的隔天）。「產生時間」是預測任務寫入的時間。",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "SELECT (origin_date + 1)::text AS \"預測的日期\", round(expected_rhr::numeric, 1)::float8 AS \"RHR 期望值（bpm）\",\n       p10_rhr AS \"P10（bpm）\", p90_rhr AS \"P90（bpm）\", history_days AS \"依據天數\", generated_at AS \"產生時間\"\nFROM (\n  SELECT DISTINCT ON (origin_date) *\n  FROM risk_distribution_attributed\n  WHERE participant_id IN (${participant:sqlstring}) AND $__timeFilter(origin_date::timestamp AT TIME ZONE 'Asia/Taipei')\n  ORDER BY origin_date, generated_at DESC\n) d\nORDER BY origin_date DESC\nLIMIT 200"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "minWidth": 60
+              },
+              "decimals": 1
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "預測的日期"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "產生時間"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:YYYY-MM-DD HH:mm"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "依據天數"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "P10（bpm）"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "P90（bpm）"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "背景：今天 vs 平常（前 14 天中位數）、每日矩陣、睡眠與環境",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "table",
+          "title": "手錶 ${participant}：今天 vs 平常",
+          "repeat": "participant",
+          "repeatDirection": "h",
+          "maxPerRow": 2,
+          "description": "平常是這位參與者前 14 個日曆日的中位數，至少 7 天有值才算。今天的值只算到目前為止（今天欄）：步數類會偏低，睡眠是剛結束的那一晚。這是描述，不是預測。",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 34,
+            "w": 12,
+            "h": 9
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "SELECT m.label || '（' || m.unit || '）' AS \"指標\",\n       d.value AS \"今天\", d.baseline AS \"平常\", d.delta AS \"差\",\n       100 * d.delta / NULLIF(abs(d.baseline), 0) AS \"差 %\"\nFROM insight_day('watch', ARRAY[${participant:sqlstring}], insight_today()) d\nJOIN insight_metric m ON m.source = 'watch' AND m.metric_id = d.metric_id\nWHERE d.day = insight_today()\nORDER BY m.sort_order, m.metric_id"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "table",
+          "title": "Pi ${uno}：今天 vs 平常",
+          "repeat": "uno",
+          "repeatDirection": "h",
+          "maxPerRow": 2,
+          "description": "平常是這台 Pi 前 14 個日曆日的日平均的中位數，至少 7 天有值才算。ADC 指標（光線、粉塵、一氧化碳、聲音）只看相對自己的變化，不同 Pi 的數值不能互比。今天的值只算到目前為止。",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 43,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "SELECT m.label || '（' || m.unit || '）' AS \"指標\",\n       d.value AS \"今天\", d.baseline AS \"平常\", d.delta AS \"差\",\n       100 * d.delta / NULLIF(abs(d.baseline), 0) AS \"差 %\"\nFROM insight_day('pi', ARRAY[${uno:sqlstring}], insight_today()) d\nJOIN insight_metric m ON m.source = 'pi' AND m.metric_id = d.metric_id\nWHERE d.day = insight_today()\nORDER BY m.sort_order, m.metric_id"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "table",
+          "title": "每日矩陣：手錶（點一列看那一天的自由比較）",
+          "description": "最近 14 天，每位參與者每天一列。靜息心率相對平常 = 靜息心率 - 前 14 天的中位數（至少 7 天有值才有）。心率、呼吸、壓力是日平均，步數是日加總。",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 51,
+            "w": 24,
+            "h": 9
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "links": [
+                {
+                  "title": "這一天的自由比較",
+                  "url": "/d/telehealth-compare?orgId=1&from=${__data.fields.from_ms}&to=${__data.fields.to_ms}&var-participant=${__data.fields.participant}&${uno:queryparam}&var-metric=hr_bpm&var-metric=resp_bpm&var-scale=raw&var-period=1%20day&var-back=1",
+                  "targetBlank": false
+                }
+              ]
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "day"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "日期"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "participant"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "參與者"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "rhr"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "靜息心率"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "rhr_delta"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "靜息心率相對平常"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sleep_h"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠（小時）"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sleep_score"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠評分"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "hr"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "心率"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "resp"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "呼吸"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "stress"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "壓力"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "steps"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "步數"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "SELECT d.day::text AS day, d.subject_id AS participant,\n       max(d.value) FILTER (WHERE d.metric_id = 'rhr_bpm') AS rhr,\n       max(d.delta) FILTER (WHERE d.metric_id = 'rhr_bpm') AS rhr_delta,\n       max(d.value) FILTER (WHERE d.metric_id = 'sleep_h') AS sleep_h,\n       max(d.value) FILTER (WHERE d.metric_id = 'sleep_score') AS sleep_score,\n       max(d.value) FILTER (WHERE d.metric_id = 'hr_bpm') AS hr,\n       max(d.value) FILTER (WHERE d.metric_id = 'resp_bpm') AS resp,\n       max(d.value) FILTER (WHERE d.metric_id = 'stress_level') AS stress,\n       max(d.value) FILTER (WHERE d.metric_id = 'steps') AS steps,\n       (extract(epoch FROM timezone('Asia/Taipei', d.day::timestamp)) * 1000)::bigint AS from_ms,\n       (extract(epoch FROM timezone('Asia/Taipei', d.day::timestamp)) * 1000)::bigint + 86399999 AS to_ms\nFROM insight_day('watch', ARRAY[${participant:sqlstring}], insight_today() - 13) d\nGROUP BY d.day, d.subject_id\nORDER BY d.day DESC, d.subject_id"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "type": "table",
+          "title": "每日矩陣：Pi 環境（點一列看那一天的自由比較）",
+          "description": "最近 14 天，每台 Pi 每天一列，日平均（台北日曆日）。光線、粉塵、一氧化碳、聲音是未校正的 ADC 計數，不同 Pi 的數值不能互比。",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 60,
+            "w": 24,
+            "h": 9
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "links": [
+                {
+                  "title": "這一天的自由比較",
+                  "url": "/d/telehealth-compare?orgId=1&from=${__data.fields.from_ms}&to=${__data.fields.to_ms}&${participant:queryparam}&var-uno=${__data.fields.uno}&var-metric=temp_c&var-metric=rh_pct&var-scale=raw&var-period=1%20day&var-back=1",
+                  "targetBlank": false
+                }
+              ]
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "day"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "日期"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "uno"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "UNO"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "temp"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "溫度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "rh"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "相對濕度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "light"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "光線"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "dust"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "粉塵"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "co"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "一氧化碳"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sound"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "聲音"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "samples"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "樣本數"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "samples"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "SELECT d.day::text AS day, d.subject_id AS uno,\n       max(d.value) FILTER (WHERE d.metric_id = 'temp_c') AS temp,\n       max(d.value) FILTER (WHERE d.metric_id = 'rh_pct') AS rh,\n       max(d.value) FILTER (WHERE d.metric_id = 'light_raw') AS light,\n       max(d.value) FILTER (WHERE d.metric_id = 'dust_raw') AS dust,\n       max(d.value) FILTER (WHERE d.metric_id = 'co_raw') AS co,\n       max(d.value) FILTER (WHERE d.metric_id = 'sound_raw') AS sound,\n       max(d.n) AS samples,\n       (extract(epoch FROM timezone('Asia/Taipei', d.day::timestamp)) * 1000)::bigint AS from_ms,\n       (extract(epoch FROM timezone('Asia/Taipei', d.day::timestamp)) * 1000)::bigint + 86399999 AS to_ms\nFROM insight_day('pi', ARRAY[${uno:sqlstring}], insight_today() - 13) d\nGROUP BY d.day, d.subject_id\nORDER BY d.day DESC, d.subject_id"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "table",
+          "title": "睡眠期間與白天的環境（參與者 × UNO）",
+          "description": "每晚、每個選到的參與者與 UNO 的組合一列：睡眠期間是那位參與者的睡眠開始到結束，白天是那天 08:00 到 20:00（UTC+8）。配對是你選的，系統不知道這個人用哪一台 Pi。沒有樣本的時段是空白。",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 69,
+            "w": 24,
+            "h": 9
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "links": [
+                {
+                  "title": "這一天的自由比較",
+                  "url": "/d/telehealth-compare?orgId=1&from=${__data.fields.from_ms}&to=${__data.fields.to_ms}&var-participant=${__data.fields.participant}&var-uno=${__data.fields.uno}&var-metric=temp_c&var-metric=sound_raw&var-scale=z&var-period=1%20day&var-back=0",
+                  "targetBlank": false
+                }
+              ]
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "night"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠結束日"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "participant"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "參與者"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "uno"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "UNO"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sleep_temp"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠期間溫度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "day_temp"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "白天溫度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sleep_rh"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠期間濕度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "day_rh"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "白天濕度"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sleep_sound"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "睡眠期間聲音"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "day_sound"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "白天聲音"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "from_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "to_ms"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "telemetry"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "WITH nights AS (\n  SELECT participant_id, day, sleep_start, sleep_end,\n         timezone('Asia/Taipei', (day + interval '8 hours')::timestamp) AS day_from,\n         timezone('Asia/Taipei', (day + interval '20 hours')::timestamp) AS day_to\n  FROM insight_sleep\n  WHERE participant_id IN (${participant:sqlstring}) AND day >= insight_today() - 13\n)\nSELECT n.day::text AS night, n.participant_id AS participant, u.uno,\n       e.sleep_temp, e.day_temp, e.sleep_rh, e.day_rh, e.sleep_sound, e.day_sound,\n       (extract(epoch FROM timezone('Asia/Taipei', n.day::timestamp)) * 1000)::bigint - 6 * 3600000 AS from_ms,\n       (extract(epoch FROM timezone('Asia/Taipei', n.day::timestamp)) * 1000)::bigint + 12 * 3600000 AS to_ms\nFROM nights n\nCROSS JOIN unnest(ARRAY[${uno:sqlstring}]) AS u (uno)\nCROSS JOIN LATERAL (\n  SELECT sum(s.value_sum) FILTER (WHERE s.metric_id = 'temp_c' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'temp_c' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end), 0) AS sleep_temp,\n         sum(s.value_sum) FILTER (WHERE s.metric_id = 'temp_c' AND s.bucket >= n.day_from AND s.bucket < n.day_to) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'temp_c' AND s.bucket >= n.day_from AND s.bucket < n.day_to), 0) AS day_temp,\n         sum(s.value_sum) FILTER (WHERE s.metric_id = 'rh_pct' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'rh_pct' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end), 0) AS sleep_rh,\n         sum(s.value_sum) FILTER (WHERE s.metric_id = 'rh_pct' AND s.bucket >= n.day_from AND s.bucket < n.day_to) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'rh_pct' AND s.bucket >= n.day_from AND s.bucket < n.day_to), 0) AS day_rh,\n         sum(s.value_sum) FILTER (WHERE s.metric_id = 'sound_raw' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'sound_raw' AND s.bucket >= n.sleep_start AND s.bucket < n.sleep_end), 0) AS sleep_sound,\n         sum(s.value_sum) FILTER (WHERE s.metric_id = 'sound_raw' AND s.bucket >= n.day_from AND s.bucket < n.day_to) / NULLIF(sum(s.value_n) FILTER (WHERE s.metric_id = 'sound_raw' AND s.bucket >= n.day_from AND s.bucket < n.day_to), 0) AS day_sound\n  FROM insight_pi_5m s\n  WHERE s.device_id = u.uno AND s.metric_id IN ('temp_c', 'rh_pct', 'sound_raw')\n    AND s.bucket >= LEAST(n.sleep_start, n.day_from) AND s.bucket < GREATEST(n.sleep_end, n.day_to)\n) e\nORDER BY n.day DESC, n.participant_id, u.uno"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

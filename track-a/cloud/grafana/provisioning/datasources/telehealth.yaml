@@ -1,0 +1,47 @@
+apiVersion: 1
+
+# Both stores, as the read-only role. Every Grafana user with access to a datasource can run any SELECT through it
+# (Viewers included), so what the role can read is what they can read. Grafana expands $VAR from its environment;
+# the plain form is used because it does not expand a second time.
+#
+# The pool is capped so one Grafana cannot use more than the role's connection limit (12, both stores together).
+# connMaxLifetime only ends the reuse of a connection that is idle in the pool: a connection checked out and running
+# is not interrupted, so it bounds nothing about a long session. It stays under the role's idle_session_timeout
+# (15 minutes), so the server never closes a connection Grafana still means to reuse.
+datasources:
+  - name: Telemetry
+    uid: telemetry
+    type: grafana-postgresql-datasource
+    access: proxy
+    isDefault: true
+    editable: false
+    url: $TELEHEALTH_GRAFANA_TELEMETRY_HOST
+    user: telehealth_reader
+    secureJsonData:
+      password: $TELEHEALTH_READER_PASSWORD
+    jsonData:
+      database: $TELEHEALTH_GRAFANA_TELEMETRY_DB
+      sslmode: $TELEHEALTH_GRAFANA_TELEMETRY_SSLMODE
+      postgresVersion: 1500
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 300
+      timescaledb: true
+
+  - name: Control
+    uid: control
+    type: grafana-postgresql-datasource
+    access: proxy
+    editable: false
+    url: $TELEHEALTH_GRAFANA_CONTROL_HOST
+    user: telehealth_reader
+    secureJsonData:
+      password: $TELEHEALTH_READER_PASSWORD
+    jsonData:
+      database: $TELEHEALTH_GRAFANA_CONTROL_DB
+      sslmode: $TELEHEALTH_GRAFANA_CONTROL_SSLMODE
+      postgresVersion: 1500
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 300
+      timescaledb: false

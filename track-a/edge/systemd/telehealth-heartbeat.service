@@ -1,0 +1,18 @@
+[Unit]
+Description=Track A cloud heartbeat (Pi state to the device API, configuration and backfill requests back)
+# Collection and uploading do not depend on this unit. It reads the same database and the same identity.
+Wants=telehealth-collector.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=telehealth
+Group=telehealth
+EnvironmentFile=/etc/telehealth-edge.env
+StateDirectory=telehealth-edge
+ExecStart=/opt/telehealth-edge/.venv/bin/telehealth-edge heartbeat
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

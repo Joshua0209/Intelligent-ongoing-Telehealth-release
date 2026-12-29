@@ -1,0 +1,40 @@
+#!/bin/bash
+# First boot of the telemetry host: format the data volume once, then run TimescaleDB on it.
+# The host keeps no state; the data lives on the EBS volume and the password in Secrets Manager.
+set -euo pipefail
+
+dnf install -y docker
+
+# The volume is attached after the instance starts; wait for it. On Nitro it appears under the volume id.
+device="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_serial}"
+for _ in $(seq 1 90); do
+  [ -e "$device" ] && break
+  sleep 5
+done
+[ -e "$device" ]
+
+if ! blkid "$device" >/dev/null 2>&1; then
+  mkfs.ext4 -L telemetry "$device"
+fi
+mkdir -p /data
+grep -q 'LABEL=telemetry' /etc/fstab || echo 'LABEL=telemetry /data ext4 defaults,nofail 0 2' >> /etc/fstab
+
+# Docker restores the container on reboot. Do not let it start on the root disk if EBS is absent.
+mkdir -p /etc/systemd/system/docker.service.d
+cat > /etc/systemd/system/docker.service.d/telemetry-volume.conf <<'EOF'
+[Unit]
+RequiresMountsFor=/data
+EOF
+systemctl daemon-reload
+systemctl start data.mount
+mkdir -p /data/pgdata
+systemctl enable --now docker
+
+password="$(aws secretsmanager get-secret-value --region ${region} --secret-id ${password_secret} --query SecretString --output text)"
+
+# `--restart always` brings it back after a reboot; the container reads its data directory, not this script.
+docker run -d --name telemetry-db --restart always \
+  -e POSTGRES_USER=telehealth -e POSTGRES_PASSWORD="$password" -e POSTGRES_DB=telehealth \
+  -v /data/pgdata:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  ${image}

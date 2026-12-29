@@ -1,0 +1,262 @@
+{
+ "version": 1,
+ "author": "Track A PoC",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "wokwi-arduino-uno",
+   "id": "uno",
+   "top": 0,
+   "left": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-breadboard",
+   "id": "bb1",
+   "top": 265,
+   "left": 115.3,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-dht22",
+   "id": "dht",
+   "top": 514.7,
+   "left": 261.9,
+   "rotate": 180,
+   "attrs": {
+    "temperature": "28",
+    "humidity": "65"
+   }
+  },
+  {
+   "type": "wokwi-photoresistor-sensor",
+   "id": "light",
+   "top": 571,
+   "left": 318.3,
+   "rotate": 270,
+   "attrs": {
+    "lux": "500"
+   }
+  },
+  {
+   "type": "wokwi-gas-sensor",
+   "id": "mq7",
+   "top": 520,
+   "left": 568.3,
+   "attrs": {},
+   "rotate": 270
+  },
+  {
+   "type": "chip-gp2y1010",
+   "id": "dust",
+   "top": 635,
+   "left": 472.7,
+   "rotate": 90,
+   "attrs": {
+    "outputVolts": "2.5"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rled",
+   "top": 515,
+   "left": 534.7,
+   "attrs": {
+    "value": "150"
+   },
+   "rotate": 90
+  },
+  {
+   "type": "chip-cap-220uf",
+   "id": "cled",
+   "top": 515,
+   "left": 527.5,
+   "rotate": 270,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-text",
+   "id": "note_rc",
+   "top": 30,
+   "left": 305,
+   "attrs": {
+    "text": "GP2Y1010 LED 供電\n150 Ω：5V → V-LED\n220 µF：+ 接 V-LED\n− 接 GND（與 LED-GND 同軌）\n電容僅示意，不參與模擬"
+   }
+  },
+  {
+   "type": "chip-max4466",
+   "id": "mic",
+   "top": 540,
+   "left": 651.6,
+   "rotate": 90,
+   "attrs": {
+    "amplitudeVolts": "0"
+   }
+  },
+  {
+   "type": "wokwi-text",
+   "id": "note_mic",
+   "top": 30,
+   "left": 565,
+   "attrs": {
+    "text": "MAX4466 麥克風\n模擬：2.5 V 偏壓加方波\n實機：背面微調增益（25–125 倍）\n比較讀值時請保持增益不變"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "uno:5V",
+   "bb1:tp.1",
+   "red",
+   []
+  ],
+  [
+   "uno:GND.2",
+   "bb1:tn.2",
+   "black",
+   []
+  ],
+  [
+   "bb1:tp.4",
+   "bb1:bp.4",
+   "red",
+   []
+  ],
+  [
+   "bb1:tn.5",
+   "bb1:bn.5",
+   "black",
+   []
+  ],
+  [
+   "uno:A0",
+   "dht:SDA",
+   "green",
+   ["v68", "h86.4"]
+  ],
+  [
+   "dht:VCC",
+   "bb1:bp.14",
+   "red",
+   []
+  ],
+  [
+   "dht:GND",
+   "bb1:bn.11",
+   "black",
+   []
+  ],
+  [
+   "uno:A1",
+   "light:AO",
+   "blue",
+   ["v56", "h202.4"]
+  ],
+  [
+   "light:VCC",
+   "bb1:bp.21",
+   "red",
+   []
+  ],
+  [
+   "light:GND",
+   "bb1:bn.22",
+   "black",
+   []
+  ],
+  [
+   "uno:A3",
+   "mq7:AOUT",
+   "magenta",
+   ["v32", "h385.3"]
+  ],
+  [
+   "mq7:VCC",
+   "bb1:bp.44",
+   "red",
+   []
+  ],
+  [
+   "mq7:GND",
+   "bb1:bn.43",
+   "black",
+   []
+  ],
+  [
+   "uno:A2",
+   "dust:Vo",
+   "orange",
+   ["v44", "h288"]
+  ],
+  [
+   "uno:2",
+   "dust:LED",
+   "cyan",
+   ["v-10", "h297.5"]
+  ],
+  [
+   "dust:Vcc",
+   "bb1:bp.31",
+   "red",
+   []
+  ],
+  [
+   "dust:S-GND",
+   "bb1:bn.33",
+   "black",
+   []
+  ],
+  [
+   "dust:LED-GND",
+   "bb1:bn.35",
+   "black",
+   []
+  ],
+  [
+   "dust:V-LED",
+   "rled:2",
+   "gold",
+   ["v-26", "h9.6"]
+  ],
+  [
+   "dust:V-LED",
+   "cled:+",
+   "gold",
+   ["h25.2"]
+  ],
+  [
+   "bb1:bn.40",
+   "cled:-",
+   "black",
+   ["v133", "h-13.2"]
+  ],
+  [
+   "rled:1",
+   "bb1:bp.36",
+   "red",
+   []
+  ],
+  [
+   "uno:A4",
+   "mic:OUT",
+   "violet",
+   ["v20", "h452.2"]
+  ],
+  [
+   "mic:VCC",
+   "bb1:bp.50",
+   "red",
+   []
+  ],
+  [
+   "mic:GND",
+   "bb1:bn.49",
+   "black",
+   []
+  ]
+ ],
+ "serialMonitor": {
+  "display": "auto",
+  "newline": "lf"
+ }
+}

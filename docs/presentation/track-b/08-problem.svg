@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>問題定義：隔日靜息心率分布預測</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">問題定義：隔日靜息心率分布預測</text>
+<rect x="38" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="81.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−6</text>
+<rect x="132" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="175.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−5</text>
+<rect x="226" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="269.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−4</text>
+<rect x="320" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="363.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−3</text>
+<rect x="414" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="457.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−2</text>
+<rect x="508" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="551.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t−1</text>
+<rect x="602" y="90" width="86" height="72" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="645.0" y="137.0" font-size="31" font-weight="700" fill="#10253f" text-anchor="middle" >t</text>
+<rect x="32" y="84" width="662" height="84" rx="5" fill="none" stroke="#5f9a70" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="700" y1="126.0" x2="760" y2="126.0" stroke="#111111" stroke-width="1.8" stroke-linecap="butt"/>
+<path d="M760.0,126.0 L751.7,129.5 L751.7,122.5 Z" fill="#111111"/>
+<rect x="766" y="90" width="210" height="72" rx="3" fill="#e6f3e9" stroke="#5f9a70" stroke-width="1.6"/>
+<text x="871" y="137.0" font-size="31" font-weight="700" fill="#17442a" text-anchor="middle" >基準 b</text>
+<rect x="992" y="90" width="256" height="72" rx="3" fill="#fcefdc" stroke="#c4903f" stroke-width="1.6"/>
+<text x="1120.0" y="137.0" font-size="31" font-weight="700" fill="#5a3a08" text-anchor="middle" >明天 t+1</text>
+<text x="32" y="220.0" font-size="30" font-weight="400" fill="#111111" text-anchor="start" >個人基準 b：今天及前 6 天 RHR 的中位數</text>
+<text x="730" y="220.0" font-size="30" font-weight="400" fill="#111111" text-anchor="start" >預測目標</text>
+<text x="874" y="220" font-size="45" font-weight="700" fill="#111111" font-style="italic" font-family="Georgia,'Times New Roman',serif">Δ<tspan dy="10" font-size="30">t+1</tspan><tspan dy="-10"> = RHR</tspan><tspan dy="10" font-size="30">t+1</tspan><tspan dy="-10"> − b</tspan><tspan dy="10" font-size="30">t</tspan></text>
+<rect x="32" y="254" width="1216" height="446" rx="4" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<line x1="60" y1="566" x2="1220" y2="566" stroke="#c9ced6" stroke-width="1.2" stroke-linecap="butt"/>
+<rect x="62.0" y="565.9991176483577" width="54.0" height="0.0008823516423502351" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="120.0" y="565.9887390226299" width="54.0" height="0.011260977370074764" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="178.0" y="565.9253600656483" width="54.0" height="0.0746399343517429" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="236.0" y="565.633850714281" width="54.0" height="0.36614928571894667" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="294.0" y="564.5567537073546" width="54.0" height="1.4432462926454672" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="352.0" y="561.2775674716135" width="54.0" height="4.722432528386521" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="410.0" y="552.9622573873309" width="54.0" height="13.037742612669113" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="468.0" y="535.3455221644865" width="54.0" height="30.654477835513536" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="526.0" y="504.25931739125474" width="54.0" height="61.74068260874525" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="584.0" y="459.0637587497739" width="54.0" height="106.93624125022612" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="642.0" y="406.2874421993154" width="54.0" height="159.71255780068458" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="700.0" y="359.9006806519119" width="54.0" height="206.09931934808813" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="758.0" y="335.8636957148644" width="54.0" height="230.13630428513562" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="816.0" y="343.3803171160938" width="54.0" height="222.61968288390622" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="874.0" y="379.27431169830805" width="54.0" height="186.72568830169195" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="932.0" y="430.0996105810949" width="54.0" height="135.90038941890506" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="990.0" y="480.1245955533186" width="54.0" height="85.87540444668139" rx="1" fill="#6e9be0" stroke="none" stroke-width="0"/>
+<rect x="1048.0" y="518.8633443099699" width="54.0" height="47.136655690030075" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="1106.0" y="543.5163890594858" width="54.0" height="22.48361094051416" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<rect x="1164.0" y="556.6773687929063" width="54.0" height="9.322631207093673" rx="1" fill="#c3d4ee" stroke="none" stroke-width="0"/>
+<line x1="669.0" y1="316" x2="669.0" y2="566" stroke="#111111" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="butt"/>
+<text x="659.0" y="338.0" font-size="28" font-weight="400" fill="#111111" text-anchor="end" >和基準相同</text>
+<line x1="800.576072066386" y1="316" x2="800.576072066386" y2="566" stroke="#c4620a" stroke-width="2.4" stroke-linecap="butt"/>
+<text x="800.576072066386" y="304.0" font-size="28" font-weight="700" fill="#c4620a" text-anchor="middle" >期望值</text>
+<line x1="582.0" y1="634" x2="1046.0" y2="634" stroke="#2b5c9a" stroke-width="3" stroke-linecap="butt"/>
+<line x1="582.0" y1="628" x2="582.0" y2="640" stroke="#2b5c9a" stroke-width="3" stroke-linecap="butt"/>
+<line x1="1046.0" y1="628" x2="1046.0" y2="640" stroke="#2b5c9a" stroke-width="3" stroke-linecap="butt"/>
+<text x="814.0" y="676.0" font-size="30" font-weight="700" fill="#2b5c9a" text-anchor="middle" >80% 預測區間</text>
+<text x="89.0" y="604.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="middle" >−10</text>
+<text x="379.0" y="604.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="middle" >−5</text>
+<text x="669.0" y="604.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="middle" >0</text>
+<text x="959.0" y="604.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="middle" >+5</text>
+<text x="1191.0" y="604.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="middle" >+9</text>
+<text x="60" y="676.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="start" >偏離基準（bpm）</text>
+<text x="60" y="304.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="start" >機率</text>
+<rect x="1116" y="268" width="116" height="40" rx="20" fill="#fff" stroke="#44566d" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1174.0" y="297.0" font-size="25" font-weight="400" fill="#44566d" text-anchor="middle" >示意圖</text>
+</svg>

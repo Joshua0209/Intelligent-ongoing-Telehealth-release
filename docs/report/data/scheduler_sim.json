@@ -1,0 +1,23 @@
+{
+ "interval_ms": 5000,
+ "sample_ms": 141,
+ "observed_burst_samples": [
+  884172,
+  884057
+ ],
+ "samples_by_ms_ahead": {
+  "1": {
+   "deployed_firmware": 883919,
+   "with_resync_guard": 1
+  },
+  "141": {
+   "deployed_firmware": 883919,
+   "with_resync_guard": 1
+  },
+  "5000": {
+   "deployed_firmware": 883918,
+   "with_resync_guard": 1
+  }
+ },
+ "hours_of_burst": 34.6
+}

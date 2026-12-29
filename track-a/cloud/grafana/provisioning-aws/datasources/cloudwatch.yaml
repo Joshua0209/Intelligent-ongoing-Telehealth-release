@@ -1,0 +1,13 @@
+apiVersion: 1
+
+# Read with the task role of the Grafana service (terraform: aws_iam_role.grafana), so there is no access key here.
+datasources:
+  - name: CloudWatch
+    uid: cloudwatch
+    type: cloudwatch
+    access: proxy
+    editable: false
+    jsonData:
+      authType: default
+      defaultRegion: $TELEHEALTH_AWS_REGION
+      logsTimeout: 30s

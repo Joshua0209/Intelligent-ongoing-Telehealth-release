@@ -1,0 +1,1674 @@
+{
+  "uid": "telehealth-aws-service",
+  "title": "AWS 服務與日誌",
+  "tags": [
+    "track-a",
+    "aws"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "5m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "name",
+        "label": "Terraform name",
+        "type": "textbox",
+        "query": "telehealth",
+        "current": {
+          "text": "telehealth",
+          "value": "telehealth",
+          "selected": false
+        },
+        "options": [
+          {
+            "text": "telehealth",
+            "value": "telehealth",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "lb",
+        "label": "ALB",
+        "description": "清單來自 CloudWatch（ConsumedLCUs，ALB 一建好就會回報），新建的 ALB 要等幾分鐘才出現。選單裡沒有時，直接在欄位輸入 ARN 後綴 app/<name>-devices/<雜湊>。",
+        "type": "query",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "query": {
+          "refId": "lb",
+          "queryType": "dimensionValues",
+          "region": "default",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "ConsumedLCUs",
+          "dimensionKey": "LoadBalancer",
+          "dimensionFilters": {}
+        },
+        "regex": "/^app\\/.+-devices\\/[0-9a-f]+$/",
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": true,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "distribution",
+        "label": "CloudFront 分發",
+        "description": "清單來自 CloudWatch（us-east-1 的 AWS/CloudFront Requests）。CloudFront 的指標只在 us-east-1。選單裡沒有時，直接輸入分發 ID。",
+        "type": "query",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "query": {
+          "refId": "distribution",
+          "queryType": "dimensionValues",
+          "region": "us-east-1",
+          "namespace": "AWS/CloudFront",
+          "metricName": "Requests",
+          "dimensionKey": "DistributionId",
+          "dimensionFilters": {}
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": true,
+        "current": {},
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "各 API 健康的 target 數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "description": "每個 API 有自己的 target group，這裡是 ALB 認為健康的 target 數（每個 target group 取 LoadBalancer 與 TargetGroup 兩個維度都符合的指標）。0（DOWN）代表那個 API 現在沒有任何可用的副本。reconciler 沒有 listener，不在這裡；看 ECS 與日誌。",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HealthyHostCount",
+          "statistic": "Minimum",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "無資料",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "各 API 請求數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "RequestCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "RequestCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "全部（ALB）"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "每個 API 一條線（LoadBalancer 加 TargetGroup 的指標），另有一條「全部（ALB）」是只依 LoadBalancer 的總數，不是各線相加。",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "各 API 4xx",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_Target_4XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_Target_4XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "全部（ALB）"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "每個 API 一條線（LoadBalancer 加 TargetGroup 的指標），另有一條「全部（ALB）」是只依 LoadBalancer 的總數，不是各線相加。服務自己回的 4xx：Pi 的批次被隔離（409、422）、未授權（403）、Query API 的 token 錯誤（401）都算。",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "各 API 5xx",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_Target_5XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_Target_5XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "全部（ALB）"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "每個 API 一條線（LoadBalancer 加 TargetGroup 的指標），另有一條「全部（ALB）」是只依 LoadBalancer 的總數，不是各線相加。服務自己回的 5xx。資料庫掛了回的 503 也在這裡。",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "各 API 回應時間 p99",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "TargetResponseTime",
+          "statistic": "p99",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "TargetResponseTime",
+          "statistic": "p99",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "全部（ALB）"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "每個 API 一條線（LoadBalancer 加 TargetGroup 的指標），另有一條「全部（ALB）」是只依 LoadBalancer 的 p99，不是各線的平均。",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "ALB 層的錯誤",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_ELB_5XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "ALB 自己的 5xx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "TargetConnectionErrorCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "ALB 連不到 target"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "ClientTLSNegotiationErrorCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "用戶端 TLS 協商失敗"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "RejectedConnectionCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "連線被拒（超過上限）"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "服務還沒看到請求就失敗的情況，都只依 LoadBalancer 查詢（整個 ALB 的量，不分 target group）。「用戶端 TLS 協商失敗」在 Pi 的憑證被 mTLS 拒絕時應該會增加（沒有在真實 ALB 上驗證）；「連不到 target」增加代表服務停了或不回應。"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "日誌：事件數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Logs",
+          "metricName": "IncomingLogEvents",
+          "statistic": "Sum",
+          "dimensions": {
+            "LogGroupName": "/$name"
+          },
+          "id": "",
+          "expression": "",
+          "label": "事件數"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "服務日誌群組每個時間點寫入的筆數。裝置越多、上報越頻繁，筆數越多：本機實測 ingest 與 device 的日誌幾乎都是每個請求一行的存取日誌。ALB 已經有請求數與狀態碼，這些行主要是成本。"
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "日誌：位元組",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 21,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Logs",
+          "metricName": "IncomingBytes",
+          "statistic": "Sum",
+          "dimensions": {
+            "LogGroupName": "/$name"
+          },
+          "id": "",
+          "expression": "",
+          "label": "位元組"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "CloudWatch Logs 依寫入量計費，這條線是用量的來源。突然變陡通常是某個錯誤在每個請求都重複記錄。"
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "日誌：各服務的量",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "parse @logStream /^(?<service>[^\\/]+)\\// | fields strlen(@message) as size, strcontains(@message, \"HTTP/1.1\") as access | stats count(*) as lines, sum(access) as access_lines, sum(size) as bytes by service | sort lines desc"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "service": "服務",
+              "lines": "筆數",
+              "access_lines": "其中請求存取行",
+              "bytes": "位元組"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "區間內每個服務寫了多少筆、其中多少是請求存取行（含 HTTP/1.1 的行）。存取行占大多數時，日誌量只反映請求數，沒有額外資訊。"
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "日誌摘要：拒收原因",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "filter @message like /rejected \\d+ \\w+:/ | parse @logStream /^(?<service>[^\\/]+)\\// | parse @message /rejected (?<status>\\d+) (?<reason>\\w+)/ | stats count(*) as events by service, status, reason | sort events desc | limit 30"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "service": "服務",
+              "status": "狀態碼",
+              "reason": "原因",
+              "events": "次數"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "服務拒收請求時記下的原因（如 not_assigned、schema_violation、digest_conflict）。每條拒收的細節含裝置與部署編號，所以這裡只依原因計數，不依細節。一個原因突然變多，通常是同一批 Pi 有同樣的問題。"
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "日誌摘要：警告與錯誤",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "parse @message /^\\S+ \\S+ (?<level>[A-Z]+) / | filter level in [\"WARNING\", \"ERROR\", \"CRITICAL\"] | parse @logStream /^(?<service>[^\\/]+)\\// | stats count(*) as events, max(@timestamp) as last_seen by service, level | sort events desc"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "service": "服務",
+              "level": "等級",
+              "events": "次數",
+              "last_seen": "最近一次"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "資料庫連不上、CA 失敗、查詢被截斷等服務自己的警告與錯誤，依服務與等級計數。"
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "日誌：拒收與錯誤的趨勢",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "filter @message like /rejected \\d+ \\w+:/ | stats count(*) as rejected by bin(5m)"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "parse @message /^\\S+ \\S+ (?<level>[A-Z]+) / | filter level in [\"WARNING\", \"ERROR\", \"CRITICAL\"] | stats count(*) as warn_error by bin(5m)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rejected"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "拒收"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn_error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "警告與錯誤"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "每 5 分鐘的拒收與警告、錯誤筆數。沒有資料的時段是 0 筆。"
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "日誌摘要：相似訊息歸類",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "filter @message like /(WARNING|ERROR|CRITICAL|rejected \\d+)/ | pattern @message | limit 20"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "@pattern": "訊息模式",
+              "@sampleCount": "筆數",
+              "@ratio": "占比",
+              "@severityLabel": "嚴重度"
+            },
+            "excludeByName": {
+              "@tokens": true,
+              "@visualization": true
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "CloudWatch Logs Insights 的 pattern 指令把裝置編號、時間、數字這類會變的字串折成 <*>，把相似的訊息歸成一類。日誌量大、逐行看不完時，先看這裡。"
+    },
+    {
+      "id": 14,
+      "type": "logs",
+      "title": "服務錯誤日誌",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name"
+          ],
+          "id": "",
+          "expression": "fields @timestamp, @logStream, @message | filter @message like /(?i)(error|warning|traceback|unavailable|rejected)/ | sort @timestamp desc | limit 200"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "各 API 不健康的 target 數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 5
+      },
+      "description": "ALB 認為不健康的 target 數（每個 target group 取週期內的最大值）。0 為正常，1 以上就是有副本沒通過健康檢查，要去看 ECS 與日誌。",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "UnHealthyHostCount",
+          "statistic": "Maximum",
+          "dimensions": {
+            "TargetGroup": "*",
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "${PROP('Dim.TargetGroup')}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "targetgroup/.*-(ingest|device|provisioning|query|grafana)/.*",
+            "renamePattern": "$1"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "無資料"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "ALB 層的 4xx",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_ELB_4XX_Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "ALB 回的 4xx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "ALB 自己回的 4xx（例如請求格式不對、沒有符合的規則），不含後端 target 回的 4xx（那些在「各 API 4xx」）。沒有資料點就是沒有。"
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "ALB 連線數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 62,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "ActiveConnectionCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "進行中連線"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "NewConnectionCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "新連線"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "ActiveConnectionCount 是週期內加總的活躍連線，NewConnectionCount 是新建立的連線數；新連線多而請求不多，常是裝置沒有重用連線。"
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "ALB 處理流量",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 62,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "ProcessedBytes",
+          "statistic": "Sum",
+          "dimensions": {
+            "LoadBalancer": "$lb"
+          },
+          "id": "",
+          "expression": "",
+          "label": "處理位元組"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "ALB 每個週期處理的位元組總量（請求加回應）。"
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Grafana 入口（CloudFront）",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "CloudFront 請求數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/CloudFront",
+          "metricName": "Requests",
+          "statistic": "Sum",
+          "dimensions": {
+            "DistributionId": "$distribution",
+            "Region": "Global"
+          },
+          "id": "",
+          "expression": "",
+          "label": "請求數"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Grafana 前面的 CloudFront 分發（變數 `distribution`）收到的請求數。CloudFront 指標只在 us-east-1，這些面板固定查 us-east-1。沒有資料點就是這段時間沒人開 Grafana。"
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "CloudFront 錯誤率",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/CloudFront",
+          "metricName": "4xxErrorRate",
+          "statistic": "Average",
+          "dimensions": {
+            "DistributionId": "$distribution",
+            "Region": "Global"
+          },
+          "id": "",
+          "expression": "",
+          "label": "4xx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/CloudFront",
+          "metricName": "5xxErrorRate",
+          "statistic": "Average",
+          "dimensions": {
+            "DistributionId": "$distribution",
+            "Region": "Global"
+          },
+          "id": "",
+          "expression": "",
+          "label": "5xx"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/CloudFront",
+          "metricName": "TotalErrorRate",
+          "statistic": "Average",
+          "dimensions": {
+            "DistributionId": "$distribution",
+            "Region": "Global"
+          },
+          "id": "",
+          "expression": "",
+          "label": "合計"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "回應 4xx、5xx 的請求佔全部請求的百分比。5xx 持續有值代表 Grafana 或 ALB 後端出了問題。"
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "CloudFront 下載流量",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 71,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/CloudFront",
+          "metricName": "BytesDownloaded",
+          "statistic": "Sum",
+          "dimensions": {
+            "DistributionId": "$distribution",
+            "Region": "Global"
+          },
+          "id": "",
+          "expression": "",
+          "label": "下載位元組"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "CloudFront 回給使用者的位元組總量。"
+    }
+  ],
+  "links": [
+    {
+      "title": "基礎設施",
+      "type": "link",
+      "url": "/d/telehealth-aws-infra",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "includeVars": true,
+      "keepTime": true
+    }
+  ]
+}

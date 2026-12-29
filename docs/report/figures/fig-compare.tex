@@ -1,0 +1,12 @@
+% 「自由比較」截圖加標籤；座標是截圖寬高的比例，左上角為原點
+\begin{tikzpicture}[font=\figfont,tag/.style={fill=black!85,text=white,inner sep=2pt,rounded corners=0.8pt}]
+  \node[anchor=north west,inner sep=0] (a) at (0,0) {\includegraphics[width=\textwidth]{figures/captures/compare-2026-12-22.png}};
+  \begin{scope}[shift={(a.north west)},x={(a.north east)},y={(a.south west)}]
+    \node[tag] at (0.296,0.10) {睡眠 03:08 至 10:05};
+    \node[tag] at (0.097,0.10) {活動};
+    \node[tag] at (0.867,0.10) {活動};
+    \node[tag,text=green!60!white] at (0.300,0.875) {心率（手錶）};
+    \node[tag,text=yellow!80!orange] at (0.374,0.715) {溫度（UNO）};
+    \node[tag,text=cyan!60!white] at (0.640,0.840) {環境聲音（UNO）};
+  \end{scope}
+\end{tikzpicture}

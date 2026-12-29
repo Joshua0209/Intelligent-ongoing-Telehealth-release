@@ -1,0 +1,27 @@
+{
+  "schema": "envhealth.batch.v1",
+  "device_id": "uno-018",
+  "deployment_id": "install-042",
+  "batch_id": "batch-017",
+  "batch_created_at": "2026-11-25T06:30:01Z",
+  "records": [
+    {
+      "kind": "sample",
+      "stream_id": "serial-003",
+      "seq": 12,
+      "uptime_ms": 720000,
+      "edge_received_at": "2026-11-25T06:30:00Z",
+      "firmware_version": "0.1.0",
+      "sensor_revision": "dht22-ldr-r1",
+      "config_version": "sample-60s-v1",
+      "metrics": {
+        "temp_c": {"value": 28.0, "quality": "valid"},
+        "rh_pct": {"value": null, "quality": "missing", "error_code": "SENSOR_TIMEOUT"},
+        "light_raw": {"value": 0, "quality": "valid"},
+        "dust_raw": {"value": 312, "quality": "valid"},
+        "co_raw": {"value": 300, "quality": "valid"},
+        "sound_raw": {"value": 42, "quality": "valid"}
+      }
+    }
+  ]
+}

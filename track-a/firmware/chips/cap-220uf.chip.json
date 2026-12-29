@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "220 uF capacitor (not simulated)",
+  "author": "Track A PoC",
+  "pins": ["+", "-", "", ""]
+}

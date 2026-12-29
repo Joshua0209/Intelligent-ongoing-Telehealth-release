@@ -1,0 +1,67 @@
+# Track A Pi side. Called by ci.yml; later also callable from a release or deploy workflow.
+name: Track A edge
+
+on:
+  workflow_call:
+    inputs:
+      tests:
+        description: "ALL, or space-separated test files relative to track-a/edge. Empty runs no tests."
+        type: string
+        default: ALL
+      audit:
+        description: Audit the dependencies for known vulnerabilities.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: track-a/edge
+
+jobs:
+  tests:
+    name: tests (python ${{ matrix.python }})
+    if: inputs.tests != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: track-a/edge/pyproject.toml
+      - run: uv venv && uv pip install -e ".[dev]"
+      - name: pytest
+        env:
+          SELECTION: ${{ inputs.tests }}
+        run: |
+          if [ "$SELECTION" = ALL ]; then
+            .venv/bin/python -m pytest -ra
+          else
+            # Paths come from tools/ci/plan.py, which only emits [A-Za-z0-9_./-].
+            # shellcheck disable=SC2086
+            .venv/bin/python -m pytest -ra $SELECTION
+          fi
+
+  audit:
+    if: inputs.audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: pip-audit the resolved dependencies
+        run: |
+          uv pip compile pyproject.toml --quiet --output-file "$RUNNER_TEMP/edge-requirements.txt"
+          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/edge-requirements.txt" --no-deps --disable-pip --strict --progress-spinner off

@@ -1,0 +1,1174 @@
+{
+  "uid": "telehealth-database",
+  "title": "Track A 資料庫與收件",
+  "tags": [
+    "track-a"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "uno",
+        "label": "UNO（Pi）",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT device_id FROM latest_metric ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "總覽",
+      "type": "link",
+      "url": "/d/telehealth-overview",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "裝置時間軸",
+      "type": "link",
+      "url": "/d/telehealth-device",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "收件（遙測庫）",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "最近一筆樣本距今",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM now() - max(timeline_at)) AS \"距今\" FROM latest_metric"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 120
+              },
+              {
+                "color": "red",
+                "value": 600
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "全部 UNO 中最新一筆有效讀值的樣本時間（timeline_at，Pi 收到樣本的時間）到現在，取自 latest_metric，不是雲端收件時間：Pi 離線囤積時它會變老，但回補送來的舊樣本不會讓它倒退。超過 10 分鐘變紅：沒有新樣本，或所有 Pi 都沒送。要看雲端有沒有在收，看下面「區間內收件的點數」與「每個時間桶收件的點數」（依收件時間）。"
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "區間內收件的點數",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT coalesce(sum(point_count), 0) AS \"點數\" FROM ingest_batch WHERE $__timeFilter(received_at) AND device_id IN (${uno:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "右上角時間範圍內、所選 UNO 的雲端收下的 telemetry_point 筆數（一個樣本的每個指標算一點）。依收件時間（received_at）篩選，所以回補送來的舊樣本算在它被收下的這一刻。讀 ingest_batch（每個收下的批次一列，收件時順手寫入），不掃 telemetry_point，所以範圍拉長也不會變慢。上線前已收下的批次由遷移 016 補進來。"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "區間內有收件的 UNO",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT device_id) AS \"UNO\" FROM ingest_batch WHERE $__timeFilter(received_at) AND device_id IN (${uno:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "無效與缺測的比例",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT sum(invalid_count)::float / nullif(sum(point_count), 0) AS \"比例\"\nFROM ingest_batch WHERE $__timeFilter(received_at) AND device_id IN (${uno:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.25
+              }
+            ]
+          },
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "區間內所選 UNO 的雲端收下的點中，quality 不是 valid 的比例：感測器逾時、ADC 錯誤。依收件時間（received_at），回補送來的舊樣本也算。"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "每個時間桶收件的點數",
+      "interval": "5m",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(received_at, $__interval, 0),\n       device_id AS metric,\n       sum(point_count) AS \"點數\"\nFROM ingest_batch\nWHERE $__timeFilter(received_at) AND device_id IN (${uno:sqlstring})\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "依雲端收件時間（received_at）分桶，每個 UNO 一種顏色、疊在一起。某個 UNO 收件停了，它那一塊會消失；回補送來的舊樣本算在它被收下的時間桶，不會跑回它原本的採樣時間。看各裝置依樣本時間（timeline_at）的歷史，用「Track A 裝置」儀表板。"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "送達延遲（Pi 收到樣本到雲端收件）",
+      "interval": "5m",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(received_at, $__interval, NULL),\n       device_id AS metric,\n       sum(latency_sum_s) / nullif(sum(latency_n), 0) AS \"平均\",\n       max(latency_max_s) AS \"最大\"\nFROM ingest_batch\nWHERE $__timeFilter(received_at) AND device_id IN (${uno:sqlstring})\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "一筆樣本從 Pi 收到到雲端提交的時間，依雲端收件時間（received_at）分桶，每個 UNO 各一組平均與最大。平時是 Pi 的組批週期；斷線後補送的樣本在被收下的那個時間桶出現很高的最大值。沒有 Pi 時鐘的樣本不算。"
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "各 UNO 收件狀況",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT device_id AS \"UNO\", deployment_id AS \"部署\",\n       l.last_sample AS \"最後樣本\",\n       extract(epoch FROM now() - l.last_sample) AS \"距今\",\n       r.last_received AS \"最後收件\",\n       coalesce(r.points, 0) AS \"區間內收件點數\",\n       r.invalid::float / nullif(r.points, 0) AS \"區間內非有效比例\",\n       coalesce(w.streams, 0) AS \"stream 數\", coalesce(w.samples, 0) AS \"累計樣本數\"\nFROM (SELECT device_id, deployment_id, max(timeline_at) AS last_sample\n      FROM latest_metric GROUP BY device_id, deployment_id) l\nFULL JOIN (SELECT device_id, deployment_id, count(*) AS streams, sum(sample_count)::bigint AS samples\n           FROM stream_watermark GROUP BY device_id, deployment_id) w USING (device_id, deployment_id)\nFULL JOIN (SELECT device_id, deployment_id, max(received_at) AS last_received,\n                  sum(point_count)::bigint AS points, sum(invalid_count)::bigint AS invalid\n           FROM ingest_batch WHERE $__timeFilter(received_at) GROUP BY device_id, deployment_id) r USING (device_id, deployment_id)\nORDER BY \"距今\" DESC NULLS LAST, device_id, deployment_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "距今"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 120
+                    },
+                    {
+                      "color": "red",
+                      "value": 600
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "區間內非有效比例"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "每個 UNO 與部署一列。累計樣本數是遙測庫收過的樣本（stream_watermark，依 UNO、部署、stream 計數），收件保留期限之外的也算；最後樣本是 latest_metric 的樣本時間；最後收件與區間內的點數、非有效比例取自 ingest_batch（依雲端收件時間，只算右上角時間範圍內的批次，所以範圍內沒收到的 UNO 是 0）。同一台 UNO 換過部署會分成兩列，各自計數。"
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "TimescaleDB（遙測庫）",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "遙測庫大小",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT pg_database_size(current_database()) AS \"大小\""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "遙測庫連線數",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT numbackends AS \"已用\", current_setting('max_connections')::int AS \"上限\" FROM pg_stat_database WHERE datname = current_database()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "資料庫全部角色的連線，含 Ingest、Device API、reconciler 與 Grafana。已用接近上限時，服務會等不到連線回 503。"
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "快取命中率",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT blks_hit::float / nullif(blks_hit + blks_read, 0) AS \"命中率\" FROM pg_stat_database WHERE datname = current_database()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.9
+              },
+              {
+                "color": "green",
+                "value": 0.99
+              }
+            ]
+          },
+          "unit": "percentunit",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "自統計重置以來的累計值。長期低於 99% 表示工作集放不進記憶體。"
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "死結（累計）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT deadlocks AS \"死結\" FROM pg_stat_database WHERE datname = current_database()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Hypertable",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT h.hypertable_name AS \"資料表\",\n       hypertable_size(format('%I.%I', h.hypertable_schema, h.hypertable_name)) AS \"總大小\",\n       h.num_chunks AS \"chunk 數\",\n       (SELECT count(*) FROM timescaledb_information.chunks c\n         WHERE c.hypertable_schema = h.hypertable_schema AND c.hypertable_name = h.hypertable_name AND c.is_compressed) AS \"已壓縮\",\n       approximate_row_count(format('%I.%I', h.hypertable_schema, h.hypertable_name)) AS \"估計列數\",\n       (SELECT min(c.range_start) FROM timescaledb_information.chunks c\n         WHERE c.hypertable_schema = h.hypertable_schema AND c.hypertable_name = h.hypertable_name) AS \"最舊 chunk\",\n       (SELECT j.config->>'compress_after' FROM timescaledb_information.jobs j\n         WHERE j.hypertable_name = h.hypertable_name AND j.proc_name = 'policy_compression') AS \"壓縮於\",\n       (SELECT j.config->>'drop_after' FROM timescaledb_information.jobs j\n         WHERE j.hypertable_name = h.hypertable_name AND j.proc_name = 'policy_retention') AS \"保留\"\nFROM timescaledb_information.hypertables h\nORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "總大小"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "「壓縮於」與「保留」是空的，代表那張表沒有這個策略。batch_payload 設計上是歸檔確認後才刪，目前沒有任何工作會清它，所以只會增加。"
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "背景工作",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT j.job_id AS \"工作\", j.proc_name AS \"類型\", coalesce(j.hypertable_name, '-') AS \"資料表\",\n       s.last_run_status AS \"上次結果\",\n       CASE WHEN isfinite(s.last_successful_finish) THEN s.last_successful_finish END AS \"上次成功\",\n       CASE WHEN isfinite(s.next_start) THEN s.next_start END AS \"下次執行\", s.total_failures AS \"失敗次數\"\nFROM timescaledb_information.jobs j\nLEFT JOIN timescaledb_information.job_stats s USING (job_id)\nWHERE j.proc_name <> 'policy_telemetry'\nORDER BY j.job_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "上次結果"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Success": {
+                        "text": "Success",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Failed": {
+                        "text": "Failed",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "失敗次數"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "壓縮與保留策略的執行紀錄。失敗次數大於 0 時看 TimescaleDB 的日誌。TimescaleDB 自己的版本檢查工作（policy_telemetry）不列。"
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "最近的 chunk",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT c.hypertable_name AS \"資料表\", c.range_start AS \"起\", c.range_end AS \"迄\", c.is_compressed AS \"已壓縮\", d.total_bytes AS \"大小\"\nFROM timescaledb_information.hypertables h\nCROSS JOIN LATERAL chunks_detailed_size(format('%I.%I', h.hypertable_schema, h.hypertable_name)) d\nJOIN timescaledb_information.chunks c ON c.chunk_schema = d.chunk_schema AND c.chunk_name = d.chunk_name\nORDER BY c.range_end DESC, c.hypertable_name\nLIMIT 20"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "大小"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "每個 chunk 的時間範圍與大小，新到舊 20 個。"
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "控制庫",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "控制庫大小",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "control"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "control"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT pg_database_size(current_database()) AS \"大小\""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "控制庫連線數",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "control"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 48,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "control"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT numbackends AS \"已用\", current_setting('max_connections')::int AS \"上限\" FROM pg_stat_database WHERE datname = current_database()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      },
+      "description": "控制庫全部角色的連線。控制庫掛了，Ingest 與 Device API 在授權快取（預設 60 秒）過期後回 503。"
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "註冊資料",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "control"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "control"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT '租戶' AS \"項目\", count(*) AS \"數量\" FROM tenant\nUNION ALL SELECT '部署', count(*) FROM deployment\nUNION ALL SELECT 'UNO', count(*) FROM device\nUNION ALL SELECT 'Pi（' || status || '）', count(*) FROM reporter GROUP BY status\nUNION ALL SELECT '進行中的指派', count(*) FROM assignment WHERE valid_to IS NULL\nUNION ALL SELECT '回補請求（' || state || '）', count(*) FROM backfill_request GROUP BY state\nUNION ALL SELECT '期望配置版本', count(*) FROM desired_config"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

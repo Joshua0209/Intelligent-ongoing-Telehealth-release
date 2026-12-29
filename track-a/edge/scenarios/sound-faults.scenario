@@ -1,0 +1,12 @@
+# Sound level edge cases on firmware 0.5.1. Synthetic, not a measurement.
+# Expect: a failed sound read as missing while the other metrics stay valid; 0 kept as a legitimate
+# reading; 1024 kept as the raw value and flagged invalid. sound_raw is the RMS of the AC component of one
+# MAX4466 ADC window, an uncalibrated count, never dB. No audio is in the data.
+{"type":"boot","firmware_version":"0.5.1","sensor_revision":"dht22-ldr-gp2y-mq7-max4466-r5","interval_ms":1000}
+{"type":"sample","seq":0,"uptime_ms":55000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":312,"co_raw":300,"sound_raw":11}
+{"type":"sample","seq":1,"uptime_ms":56000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":310,"co_raw":302,"sound_raw":13}
+{"type":"sample","seq":2,"uptime_ms":57000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":311,"co_raw":301,"sound_raw":null}
+{"type":"sample","seq":3,"uptime_ms":58000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":311,"co_raw":300,"sound_raw":12}
+{"type":"sample","seq":4,"uptime_ms":59000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":312,"co_raw":300,"sound_raw":0}
+{"type":"sample","seq":5,"uptime_ms":60000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":312,"co_raw":300,"sound_raw":1024}
+{"type":"sample","seq":6,"uptime_ms":61000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281,"dust_raw":313,"co_raw":299,"sound_raw":12}

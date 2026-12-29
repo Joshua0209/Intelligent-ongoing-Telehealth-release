@@ -1,0 +1,18 @@
+[Unit]
+Description=Track A cloud uplink (queued records to batches to the ingest service)
+# Collection does not depend on this unit; records wait in SQLite while it or the network is down.
+Wants=telehealth-collector.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=telehealth
+Group=telehealth
+EnvironmentFile=/etc/telehealth-edge.env
+StateDirectory=telehealth-edge
+ExecStart=/opt/telehealth-edge/.venv/bin/telehealth-edge uplink
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

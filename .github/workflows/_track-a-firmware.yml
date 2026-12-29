@@ -1,0 +1,55 @@
+# Track A UNO firmware. Called by ci.yml; later also callable from a release workflow.
+name: Track A firmware
+
+on:
+  workflow_call:
+    inputs:
+      build:
+        description: Compile both PlatformIO environments.
+        type: boolean
+        default: true
+      static:
+        description: Check the Wokwi project against the firmware (no simulation, no token).
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: track-a/firmware
+
+jobs:
+  build:
+    name: build (${{ matrix.env }})
+    if: inputs.build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [uno-fast, uno-field]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Platform and library versions are pinned in platformio.ini, so its hash keys the toolchain cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('track-a/firmware/platformio.ini') }}
+      - run: uvx --from platformio==6.2.0 platformio run -e ${{ matrix.env }}
+
+  static:
+    name: wokwi project
+    if: inputs.static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv run --no-project --with pytest==8.4.2 --with pyyaml==6.0.4 python -m pytest -ra tests

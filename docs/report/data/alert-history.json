@@ -1,0 +1,342 @@
+{
+  "source": "Grafana alert state history (/api/annotations?type=alert), read 2026-12-25 before the freeze restarted Grafana",
+  "range": "2026-12-24T12:00+08:00 to 2026-12-25T13:40+08:00",
+  "events": [
+    {
+      "at": "2026-12-24T12:18:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=3.037427, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T12:20:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Normal",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=0.035270, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T12:23:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=3.035252, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T12:25:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=5.035263, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T12:25:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=326.521244, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T12:30:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=626.517935, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T13:12:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=0.655756, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T13:12:10+08:00",
+      "rule": "Pi 待傳批次堆積（超過 10 批）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 待傳批次堆積（超過 10 批） {alertname=Pi 待傳批次堆積（超過 10 批）, area=uplink, grafana_folder=Track A, reporter=rp-002} - A=52.000000, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T13:15:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=3.655729, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T13:16:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Normal",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=0.035597, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T13:16:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=23.902657, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T13:17:10+08:00",
+      "rule": "Pi 待傳批次堆積（超過 10 批）",
+      "from": "Pending",
+      "to": "Normal",
+      "text": "Pi 待傳批次堆積（超過 10 批） {alertname=Pi 待傳批次堆積（超過 10 批）, area=uplink, grafana_folder=Track A, reporter=rp-002} - A=1.000000, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T13:58:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=3.035948, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T14:00:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=5.035937, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T14:00:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-001} - A=0.380228, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T14:00:10+08:00",
+      "rule": "Pi 待傳批次堆積（超過 10 批）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 待傳批次堆積（超過 10 批） {alertname=Pi 待傳批次堆積（超過 10 批）, area=uplink, grafana_folder=Track A, reporter=rp-001} - A=289.000000, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T14:00:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=323.748538, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T14:04:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=0.034791, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T14:05:10+08:00",
+      "rule": "Pi 待傳批次堆積（超過 10 批）",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "Pi 待傳批次堆積（超過 10 批） {alertname=Pi 待傳批次堆積（超過 10 批）, area=uplink, grafana_folder=Track A, reporter=rp-001} - A=89.000000, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T14:05:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=22.225258, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T14:07:10+08:00",
+      "rule": "Pi 待傳批次堆積（超過 10 批）",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "Pi 待傳批次堆積（超過 10 批） {alertname=Pi 待傳批次堆積（超過 10 批）, area=uplink, grafana_folder=Track A, reporter=rp-001} - A=0.000000, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T14:07:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=61.577563, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T15:10:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=327.756852, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T15:15:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=627.751489, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T15:56:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=62.778882, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T16:10:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=317.724043, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T16:15:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=617.713721, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:00:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=63.101803, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T17:08:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=temp_c, uno=uno-002} - A=20.028011, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:08:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=rh_pct, uno=uno-002} - A=20.028011, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:18:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=temp_c, uno=uno-002} - A=36.414566, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:18:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=rh_pct, uno=uno-002} - A=36.414566, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:22:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=323.465142, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:27:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=623.465347, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:36:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=63.592408, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T17:44:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=328.670933, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:49:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=628.673617, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T17:53:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=72.899263, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T18:21:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=temp_c, uno=uno-002} - A=18.601399, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T18:21:30+08:00",
+      "rule": "UNO 讀值一小時內超過兩成非有效",
+      "from": "Alerting",
+      "to": "Normal",
+      "text": "UNO 讀值一小時內超過兩成非有效 {alertname=UNO 讀值一小時內超過兩成非有效, area=telemetry, grafana_folder=Track A, metric=rh_pct, uno=uno-002} - A=18.601399, B=0.000000"
+    },
+    {
+      "at": "2026-12-24T18:25:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=3.034954, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:27:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-002} - A=5.034932, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:27:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=321.614994, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:30:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-001} - A=3.540140, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:31:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Normal",
+      "to": "Pending",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=313.784825, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:32:10+08:00",
+      "rule": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat） {alertname=Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）, area=edge, grafana_folder=Track A, reporter=rp-001} - A=5.539732, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:32:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-002} - A=621.615057, B=1.000000"
+    },
+    {
+      "at": "2026-12-24T18:36:30+08:00",
+      "rule": "UNO 超過 5 分鐘沒有新樣本",
+      "from": "Pending",
+      "to": "Alerting",
+      "text": "UNO 超過 5 分鐘沒有新樣本 {alertname=UNO 超過 5 分鐘沒有新樣本, area=telemetry, grafana_folder=Track A, uno=uno-01} - A=613.789927, B=1.000000"
+    }
+  ]
+}

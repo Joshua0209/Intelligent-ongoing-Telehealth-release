@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>備用：能收多少台？瓶頸在資料庫</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">備用：能收多少台？瓶頸在資料庫</text>
+<rect x="32" y="84" width="780" height="50" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="52" y="117.0" font-size="22" font-weight="700" fill="#10253f" text-anchor="start" >每批樣本數</text>
+<text x="232" y="117.0" font-size="22" font-weight="700" fill="#10253f" text-anchor="start" >每秒可收樣本</text>
+<text x="792" y="117.0" font-size="22" font-weight="700" fill="#10253f" text-anchor="end" >約等於幾台</text>
+<rect x="32" y="144" width="780" height="136" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="208.0" font-size="40" font-weight="700" fill="#10253f" text-anchor="start" >1</text>
+<text x="52" y="244.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >每筆都單獨送</text>
+<rect x="232" y="192.0" width="25.611940298507463" height="40" rx="2" fill="#a9c6ee" stroke="none" stroke-width="1.5"/>
+<text x="269.6119402985075" y="220.0" font-size="23" font-weight="700" fill="#111111" text-anchor="start" >約 1,300</text>
+<text x="792" y="221.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="end" >約 6,500 台</text>
+<rect x="32" y="288" width="780" height="136" rx="3" fill="#f4f7fb" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="52" y="352.0" font-size="40" font-weight="700" fill="#10253f" text-anchor="start" >12</text>
+<text x="52" y="388.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >我們的設定</text>
+<rect x="232" y="336.0" width="135.9402985074627" height="40" rx="2" fill="#a9c6ee" stroke="none" stroke-width="1.5"/>
+<rect x="232" y="336.0" width="124.11940298507464" height="40" rx="2" fill="#2b5c9a" stroke="none" stroke-width="1.5"/>
+<text x="379.94029850746267" y="364.0" font-size="23" font-weight="700" fill="#111111" text-anchor="start" >6,300 至 6,900</text>
+<text x="792" y="365.0" font-size="25" font-weight="700" fill="#10253f" text-anchor="end" >約 3.2 萬台</text>
+<rect x="32" y="432" width="780" height="136" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="496.0" font-size="40" font-weight="700" fill="#10253f" text-anchor="start" >500</text>
+<text x="52" y="532.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >斷線後補傳</text>
+<rect x="232" y="461.0" width="264.0" height="30" rx="2" fill="#a9c6ee" stroke="none" stroke-width="1.5"/>
+<text x="508.0" y="484.0" font-size="23" font-weight="700" fill="#111111" text-anchor="start" >13,400</text>
+<rect x="232" y="509.0" width="153.67164179104478" height="30" rx="2" fill="#a9c6ee" stroke="none" stroke-width="1.5"/>
+<text x="397.67164179104475" y="532.0" font-size="23" font-weight="700" fill="#111111" text-anchor="start" >7,800</text>
+<text x="244" y="483.0" font-size="20" font-weight="400" fill="#10253f" text-anchor="start" >4 個寫入端</text>
+<text x="244" y="531.0" font-size="20" font-weight="400" fill="#10253f" text-anchor="start" >16 個寫入端</text>
+<text x="792" y="509.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="end" >不換算</text>
+<rect x="848" y="88" width="5" height="98" rx="2" fill="#2b5c9a" stroke="none" stroke-width="1.5"/>
+<text x="868" y="113.0" font-size="26" font-weight="700" fill="#10253f" text-anchor="start" >瓶頸在資料庫</text>
+<text x="868" y="146.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >寫入端從 4 個加到 16 個，只多 10%</text>
+<text x="868" y="175.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >資料庫從 2 核改成 4 核，多 55%</text>
+<rect x="848" y="278" width="5" height="98" rx="2" fill="#2b5c9a" stroke="none" stroke-width="1.5"/>
+<text x="868" y="303.0" font-size="26" font-weight="700" fill="#10253f" text-anchor="start" >Pi 先存再成批送</text>
+<text x="868" y="336.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >每批 12 筆，約是單筆送的 5 倍</text>
+<text x="868" y="365.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >雲端滿載時回 429，Pi 退避再重送</text>
+<rect x="848" y="468" width="5" height="98" rx="2" fill="#2b5c9a" stroke="none" stroke-width="1.5"/>
+<text x="868" y="493.0" font-size="26" font-weight="700" fill="#10253f" text-anchor="start" >長期保存也卡在資料庫</text>
+<text x="868" y="526.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >硬碟 20 GiB、保存 30 天，</text>
+<text x="868" y="555.0" font-size="21" font-weight="400" fill="#44566d" text-anchor="start" >粗估放得下約 40 台</text>
+<text x="32" y="622.0" font-size="20" font-weight="400" fill="#44566d" text-anchor="start" >台數以每 5 秒一筆計。筆電（Apple M5）實測，資料庫限制成雲端主機的 2 核 2 GB；</text>
+<text x="32" y="652.0" font-size="20" font-weight="400" fill="#44566d" text-anchor="start" >不含 HTTP、mTLS 與儀表板查詢，雲端實際會比較低。</text>
+</svg>

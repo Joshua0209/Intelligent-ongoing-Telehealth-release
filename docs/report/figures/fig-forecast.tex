@@ -1,0 +1,17 @@
+% 「RHR 預測」截圖加標籤；座標是截圖寬高的比例，左上角為原點
+\begin{tikzpicture}[font=\figfont,tag/.style={fill=black!85,text=white,inner sep=1.6pt,rounded corners=0.8pt}]
+  \node[anchor=north west,inner sep=0] (b) at (0,0) {\includegraphics[width=\columnwidth]{figures/screen-forecast.jpg}};
+  \begin{scope}[shift={(b.north west)},x={(b.north east)},y={(b.south west)}]
+    \definecolor{panelbg}{HTML}{181B1F}\fill[panelbg] (0.23,0.965) rectangle (0.41,0.995); % 蓋掉被刻度標籤遮到一半的橫軸標題
+    \node[tag] at (0.38,0.12) {平常};
+    \node[tag] at (0.88,0.12) {12/24 期望值};
+    \node[tag,text=yellow!80!orange] at (0.15,0.55) {平常的分布};
+    \node[tag,text=cyan!50!white] at (0.36,0.85) {預測分布};
+    \node[tag,inner sep=1pt] at (0.034,0.395) {15\%};
+    \node[tag,anchor=west] at (0.632,0.345) {各因子的貢獻（bpm）};
+    \foreach \v/\x in {40/0.103,44/0.220,48/0.336,52/0.452} \node[tag,inner sep=1pt] at (\x,0.955) {\v};
+    \node[tag,inner sep=1pt] at (0.568,0.955) {56 bpm};
+    \foreach \name/\y in {{12/23} RHR/0.435,壓力/0.515,前 6 天 RHR/0.595,睡眠/0.914} \node[tag,inner sep=0.9pt,anchor=east] at (0.719,\y) {\name};
+    \foreach \val/\x/\y in {+1.1/0.886/0.435,+1.0/0.873/0.515,+0.6/0.819/0.595,$-$0.1/0.734/0.914} \node[tag,inner sep=0.9pt,anchor=west] at (\x,\y) {\val};
+  \end{scope}
+\end{tikzpicture}

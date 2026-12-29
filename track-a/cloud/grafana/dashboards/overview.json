@@ -1,0 +1,167 @@
+{
+  "uid": "telehealth-overview",
+  "title": "Track A 總覽",
+  "tags": ["track-a"],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "links": [
+    { "title": "裝置時間軸", "type": "link", "url": "/d/telehealth-device", "icon": "dashboard", "targetBlank": false },
+    { "title": "資料庫與收件", "type": "link", "url": "/d/telehealth-database", "icon": "dashboard", "targetBlank": false },
+    { "title": "艦隊與可靠度", "type": "link", "url": "/d/telehealth-fleet", "icon": "dashboard", "targetBlank": false },
+    { "title": "Garmin 穿戴", "type": "link", "url": "/d/telehealth-garmin", "icon": "dashboard", "targetBlank": false }
+  ],
+  "annotations": { "list": [] },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Pi 在線狀態",
+      "description": "在線：最後一次 heartbeat 在 3 個 heartbeat 週期內。UNKNOWN 表示雲端還沒收過這台 Pi 的 heartbeat。Pi 時鐘已同步為 false 時，這台 Pi 存下的樣本沒有 Pi 時間，雲端改用自己的收件時間（time_basis = cloud_received）。配置錯誤是 Pi 拒絕套用期望配置時回報的版本與原因，空白表示沒有錯誤。",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT r.reporter_id AS \"Pi\", r.status AS \"註冊\",\n       CASE WHEN p.reporter_id IS NULL THEN 'UNKNOWN'\n            WHEN now() - p.last_seen_at > make_interval(secs => 3 * p.heartbeat_period_s) THEN 'STALE'\n            ELSE 'ONLINE' END AS \"在線\",\n       p.last_seen_at AS \"最後 heartbeat\", p.pending_batches AS \"待傳批次\", p.oldest_pending_at AS \"最舊待傳\",\n       p.applied_config_version AS \"已套用配置\", p.desired_config_version AS \"期望配置\",\n       p.clock_synced AS \"Pi 時鐘已同步\", p.config_error::text AS \"配置錯誤\",\n       p.certificate_not_after AS \"憑證到期\", p.edge_version AS \"Pi 程式\"\nFROM reporter r LEFT JOIN device_presence p USING (reporter_id)\nORDER BY r.reporter_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "在線" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ONLINE": { "text": "ONLINE", "color": "green", "index": 0 },
+                      "STALE": { "text": "STALE", "color": "orange", "index": 1 },
+                      "UNKNOWN": { "text": "UNKNOWN", "color": "text", "index": 2 }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "UNO 掛接",
+      "description": "USB 掛接是 Pi 回報的狀態；超過 3 個 heartbeat 週期沒有新觀測就顯示 unknown，不沿用舊值。",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 7 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT p.reporter_id AS \"Pi\", d->>'device_id' AS \"UNO\", d->>'deployment_id' AS \"部署\",\n       CASE WHEN d->>'observed_at' IS NULL\n              OR now() - (d->>'observed_at')::timestamptz > make_interval(secs => 3 * p.heartbeat_period_s)\n            THEN 'unknown' ELSE d->>'link_state' END AS \"USB 掛接\",\n       (d->>'observed_at')::timestamptz AS \"觀測時間\", (d->>'last_received_at')::timestamptz AS \"最後收件\",\n       d->>'firmware_version' AS \"韌體\", d->>'sensor_revision' AS \"感測器版本\"\nFROM device_presence p CROSS JOIN LATERAL jsonb_array_elements(p.devices) d\nORDER BY p.reporter_id, d->>'device_id', d->>'deployment_id'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "USB 掛接" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "attached": { "text": "attached", "color": "green", "index": 0 },
+                      "disconnected": { "text": "disconnected", "color": "red", "index": 1 },
+                      "unknown": { "text": "unknown", "color": "text", "index": 2 }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "最新讀值",
+      "description": "每個 UNO 與部署各指標最新的有效讀值，每個部署各一列。時間是樣本時間（timeline_at，Pi 收到樣本的時間），不是雲端收件時間；回補送來的舊樣本不會取代較新的讀值。ADC 指標（光線、粉塵、CO、聲音）是未校正的原始計數，不是 lux、µg/m³、ppm 或 dB。",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 14 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT l.device_id AS \"UNO\", l.deployment_id AS \"部署\", c.name AS \"指標\", l.value AS \"數值\",\n       c.unit AS \"單位\", l.timeline_at AS \"Pi 收件時間\"\nFROM latest_metric l JOIN metric_catalog c USING (metric_id)\nORDER BY l.device_id, l.deployment_id, l.metric_id"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "回補請求（最近 20 筆）",
+      "description": "雲端發現 Pi 交付的筆數與自己保存的不符時發出的回補請求。沒有資料列表示從沒發生過不符。",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 26 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT request_id AS \"編號\", reporter_id AS \"Pi\", device_id AS \"UNO\", deployment_id AS \"部署\", stream_id AS \"stream\",\n       from_seq AS \"起始 seq\", to_seq AS \"結束 seq\", edge_count AS \"Pi 筆數\", cloud_count AS \"雲端筆數\",\n       state AS \"狀態\", outcome AS \"結果\", created_at AS \"建立時間\"\nFROM backfill_request\nORDER BY request_id DESC\nLIMIT 20"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "資料流對帳（Pi 回報）",
+      "description": "Pi 在 heartbeat 回報的每個 stream（UNO 每次開機或重新連線算一個）：seq 範圍，以及 Pi 數到雲端已確認收下的筆數（已送達）。尚未送達是 seq 範圍內還沒被雲端確認的樣本，批次週期內有幾筆在途是正常的，不算缺口；長時間不為 0 表示批次送不出去，要對照上方的待傳批次。不符起始有值，表示 Pi 說已送達的筆數比雲端保存的多、而且持續中，兩個 heartbeat 週期後會發出回補請求。無時間樣本是 Pi 時鐘不可信時存下的已送達樣本：它們沒有 Pi 時間，也無法回補。只列 Pi 回報的近期 stream。",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 35 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT reporter_id AS \"Pi\", device_id AS \"UNO\", deployment_id AS \"部署\", stream_id AS \"stream\",\n       first_seq AS \"起始 seq\", last_seq AS \"最新 seq\", delivered_count AS \"已送達\",\n       last_seq - first_seq + 1 - delivered_count AS \"尚未送達\", untimed_count AS \"無時間樣本\",\n       mismatch_since AS \"不符起始\", reported_at AS \"回報時間\"\nFROM presence_stream\nORDER BY reporter_id, device_id, deployment_id, stream_id DESC"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    }
+  ]
+}

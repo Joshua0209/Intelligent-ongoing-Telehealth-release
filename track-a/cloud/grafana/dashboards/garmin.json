@@ -1,0 +1,746 @@
+{
+  "uid": "telehealth-garmin",
+  "title": "Garmin 穿戴",
+  "description": "只讀三個歸屬視圖（wearable_sample_attributed、wearable_sleep_effective、wearable_summary_attributed）與三個不含使用者識別的狀態視圖（wearable_summary_status、wearable_loader_status、wearable_conflict_review）：每筆值歸給量測當時有效授權期間的參與者，期間之外的不出現。時間是手錶量測時間（UTC 存放，依瀏覽器時區顯示）。Garmin 在手機同步時才推送，所以最新資料會比現在晚。無效讀值（例如壓力 -1、-2）不畫在時間序列，改在「壓力讀值」兩個面板統計原因。只畫已經收到資料的類型：血氧、HRV、午睡、睡眠血氧等目前沒有任何資料，所以沒有面板；「Garmin 收件類型」列出實際收過哪些 summary。",
+  "tags": [
+    "track-a",
+    "garmin"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "5m",
+  "time": {
+    "from": "now-48h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "總覽",
+      "type": "link",
+      "url": "/d/telehealth-overview",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "六項指標",
+      "type": "link",
+      "url": "/d/telehealth-metrics",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "裝置時間軸",
+      "type": "link",
+      "url": "/d/telehealth-device",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "participant",
+        "label": "參與者",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "multi": true,
+        "includeAll": true,
+        "refresh": 2,
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT participant_id FROM wearable_sample_attributed ORDER BY 1"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ],
+          "selected": true
+        },
+        "sort": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "心率 (bpm)",
+      "interval": "15s",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval, NULL), participant_id AS metric, avg(value) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'hr_bpm' AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "呼吸 (次/分)",
+      "interval": "1m",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval, NULL), participant_id AS metric, avg(value) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'resp_bpm' AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "壓力 (0 到 100)",
+      "interval": "3m",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval, NULL), participant_id AS metric, avg(value) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'stress_level' AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Body Battery (0 到 100)",
+      "interval": "3m",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval, NULL), participant_id AS metric, avg(value) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'body_battery' AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "步數（每個區間加總）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval), participant_id AS metric, sum(value) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'steps' AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "資料最新到哪（同步狀況）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT participant_id, metric_id, max(sample_at) AS latest, count(*) AS samples\nFROM wearable_sample_attributed\nWHERE participant_id IN (${participant:sqlstring}) AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1, 2"
+        }
+      ],
+      "description": "不受時間範圍影響。latest 落後很多代表手機還沒同步，或 loader 還沒載入（每小時一次）。"
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "每日靜息心率與步數",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sample_at AS time, participant_id,\n  max(value) FILTER (WHERE metric_id = 'rhr_bpm') AS rhr_bpm,\n  max(value) FILTER (WHERE metric_id = 'steps_day') AS steps_day\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at) AND participant_id IN (${participant:sqlstring})\n  AND metric_id IN ('rhr_bpm', 'steps_day') AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1 DESC, 2"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "睡眠（每晚取有效版本）",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, participant_id, calendar_date,\n  round(duration_s / 3600.0, 2) AS total_h,\n  round((record ->> 'deepSleepDurationInSeconds')::numeric / 3600, 2) AS deep_h,\n  round((record ->> 'lightSleepDurationInSeconds')::numeric / 3600, 2) AS light_h,\n  round((record ->> 'remSleepInSeconds')::numeric / 3600, 2) AS rem_h,\n  round((record ->> 'awakeDurationInSeconds')::numeric / 3600, 2) AS awake_h,\n  (record -> 'overallSleepScore' ->> 'value')::int AS score\nFROM wearable_sleep_effective\nWHERE $__timeFilter(start_time) AND participant_id IN (${participant:sqlstring})\nORDER BY start_time DESC"
+        }
+      ],
+      "description": "每晚一筆：人工修正的版本優先，否則最後收到的。時間範圍內開始的睡眠才列出。"
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "壓力讀值有效比例 (%)",
+      "interval": "3m",
+      "description": "每個時間桶內壓力讀值中有效的百分比。壓力每 3 分鐘一筆；沒戴（OFF_WRIST）、大幅動作（LARGE_MOTION）、運動後恢復等時段 Garmin 不給壓力值，比例就會下降，所以也能看出手錶的配戴時段。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(sample_at, $__interval, NULL), participant_id AS metric, 100.0 * avg((quality = 'valid')::int) AS value\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'stress_level'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "壓力讀值：有效與無法量測的原因",
+      "description": "時間範圍內每位參與者的壓力讀值依原因分組。VALID 是有效值；OFF_WRIST 沒戴、LARGE_MOTION 動作太大、NOT_ENOUGH_DATA 資料不足、RECOVERING_FROM_EXERCISE 運動後恢復、UNIDENTIFIED 無法判斷（Garmin 狀態碼 -1 到 -5，不是壓力值）；OUT_OF_RANGE 是超出 1 到 100 的數字。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT participant_id AS \"參與者\", coalesce(error_code, 'VALID') AS \"原因\", count(*) AS \"筆數\",\n  round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY participant_id), 1) AS \"佔比 %\"\nFROM wearable_sample_attributed\nWHERE $__timeFilter(sample_at)\n  AND participant_id IN (${participant:sqlstring})\n  AND metric_id = 'stress_level'\nGROUP BY 1, 2\nORDER BY 1, 3 DESC"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "state-timeline",
+      "title": "睡眠階段",
+      "description": "每晚的睡眠階段時間軸（Garmin 的 sleepLevelsMap）：深睡、淺睡、REM、清醒、無法量測。每個階段從開始時間畫到它自己的結束時間；階段之間有空檔時，空檔不畫。時間範圍內開始的睡眠才列出。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.metric}",
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": { "text": "深睡", "color": "dark-blue", "index": 0 },
+                "2": { "text": "淺睡", "color": "light-blue", "index": 1 },
+                "3": { "text": "REM", "color": "purple", "index": 2 },
+                "4": { "text": "清醒", "color": "orange", "index": 3 },
+                "5": { "text": "無法量測", "color": "text", "index": 4 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "alignValue": "center"
+      },
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": { "fields": ["metric"], "keepFields": false, "naming": { "asLabels": true } }
+        }
+      ],
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH stage AS (\n  SELECT s.participant_id AS metric, l.code,\n         CASE WHEN i ->> 'startTimeInSeconds' ~ '^[0-9]{1,12}\\Z' THEN (i ->> 'startTimeInSeconds')::bigint END AS from_at,\n         CASE WHEN i ->> 'endTimeInSeconds' ~ '^[0-9]{1,12}\\Z' THEN (i ->> 'endTimeInSeconds')::bigint END AS to_at\n  FROM wearable_sleep_effective s,\n       unnest(ARRAY['deep', 'light', 'rem', 'awake', 'unmeasurable']) WITH ORDINALITY AS l(level, code),\n       jsonb_array_elements(CASE WHEN jsonb_typeof(s.record -> 'sleepLevelsMap' -> l.level) = 'array'\n                                 THEN s.record -> 'sleepLevelsMap' -> l.level ELSE '[]'::jsonb END) AS i\n  WHERE $__timeFilter(s.start_time) AND s.participant_id IN (${participant:sqlstring})\n)\nSELECT to_timestamp(from_at) AS time, metric, code AS value FROM stage WHERE from_at IS NOT NULL\nUNION ALL\nSELECT to_timestamp(a.to_at), a.metric, NULL FROM stage a\nWHERE a.to_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM stage b WHERE b.metric = a.metric AND b.from_at = a.to_at)\nORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "睡眠中呼吸 (次/分)",
+      "interval": "1m",
+      "description": "睡眠記錄內的呼吸率（timeOffsetSleepRespiration，從睡眠開始起算的秒數）。依時間範圍自動分桶取平均，只畫 1 到 120 之間的值。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(at, $__interval, NULL), participant_id AS metric, avg(breaths) AS value\nFROM (\n  SELECT s.participant_id,\n         s.start_time + make_interval(secs => CASE WHEN r.key ~ '^[0-9]{1,9}\\Z' THEN r.key::int END) AS at,\n         CASE WHEN jsonb_typeof(r.value) = 'number' THEN (r.value #>> '{}')::numeric END AS breaths\n  FROM wearable_sleep_effective s,\n       jsonb_each(CASE WHEN jsonb_typeof(s.record -> 'timeOffsetSleepRespiration') = 'object'\n                       THEN s.record -> 'timeOffsetSleepRespiration' ELSE '{}'::jsonb END) AS r\n  WHERE s.participant_id IN (${participant:sqlstring})\n) breathing\nWHERE $__timeFilter(at) AND breaths BETWEEN 1 AND 120\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "睡眠評分細項",
+      "description": "Garmin 睡眠評分的總分與各項評等（EXCELLENT、GOOD、FAIR、POOR）：總時數、深睡比例、淺睡比例、REM 比例、清醒次數、躁動、睡眠中壓力。無法量測是手錶沒能判斷階段的時數。每晚取有效版本，時間範圍內開始的睡眠才列出。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "EXCELLENT": { "text": "EXCELLENT", "color": "green", "index": 0 },
+                "GOOD": { "text": "GOOD", "color": "blue", "index": 1 },
+                "FAIR": { "text": "FAIR", "color": "orange", "index": 2 },
+                "POOR": { "text": "POOR", "color": "red", "index": 3 }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^(總評|總時數|深睡比例|淺睡比例|REM 比例|清醒次數|躁動|睡眠壓力)$" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS \"睡眠開始\", participant_id AS \"參與者\", calendar_date AS \"日期\",\n  (record -> 'overallSleepScore' ->> 'value')::numeric AS \"總分\",\n  record -> 'overallSleepScore' ->> 'qualifierKey' AS \"總評\",\n  record -> 'sleepScores' -> 'totalDuration' ->> 'qualifierKey' AS \"總時數\",\n  record -> 'sleepScores' -> 'deepPercentage' ->> 'qualifierKey' AS \"深睡比例\",\n  record -> 'sleepScores' -> 'lightPercentage' ->> 'qualifierKey' AS \"淺睡比例\",\n  record -> 'sleepScores' -> 'remPercentage' ->> 'qualifierKey' AS \"REM 比例\",\n  record -> 'sleepScores' -> 'awakeCount' ->> 'qualifierKey' AS \"清醒次數\",\n  record -> 'sleepScores' -> 'restlessness' ->> 'qualifierKey' AS \"躁動\",\n  record -> 'sleepScores' -> 'stress' ->> 'qualifierKey' AS \"睡眠壓力\",\n  round((record ->> 'unmeasurableSleepInSeconds')::numeric / 3600, 2) AS \"無法量測 h\"\nFROM wearable_sleep_effective\nWHERE $__timeFilter(start_time) AND participant_id IN (${participant:sqlstring})\nORDER BY start_time DESC"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "每日摘要（dailies）",
+      "description": "Garmin 的每日摘要，每個日曆日取目前有效的版本。涵蓋 h 小於 24 是今天還沒結束的日子，隨手機同步會被更新的版本取代。心率與壓力是手錶全天的最低、平均、最高；休息、低、中、高是各壓力區間的時數；BB 是 Body Battery 當日充電與消耗總量；強度是中等與劇烈強度分鐘數；體適能年齡來自同一天的 userMetrics，沒有就空白。只列完全落在參與者授權期間內的日子，所以開始授權那天（半天）不出現。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT d.calendar_date AS \"日期\", d.participant_id AS \"參與者\", round(d.duration_s / 3600.0, 1) AS \"涵蓋 h\",\n  (d.record ->> 'steps')::numeric AS \"步數\", (d.record ->> 'stepsGoal')::numeric AS \"步數目標\",\n  round((d.record ->> 'distanceInMeters')::numeric / 1000, 2) AS \"距離 km\",\n  (d.record ->> 'activeKilocalories')::numeric AS \"活動 kcal\", (d.record ->> 'bmrKilocalories')::numeric AS \"基礎代謝 kcal\",\n  (d.record ->> 'minHeartRateInBeatsPerMinute')::numeric AS \"最低心率\",\n  (d.record ->> 'restingHeartRateInBeatsPerMinute')::numeric AS \"靜息心率\",\n  (d.record ->> 'averageHeartRateInBeatsPerMinute')::numeric AS \"平均心率\",\n  (d.record ->> 'maxHeartRateInBeatsPerMinute')::numeric AS \"最高心率\",\n  (d.record ->> 'averageStressLevel')::numeric AS \"平均壓力\", (d.record ->> 'maxStressLevel')::numeric AS \"最高壓力\",\n  d.record ->> 'stressQualifier' AS \"壓力評等\",\n  round((d.record ->> 'restStressDurationInSeconds')::numeric / 3600, 2) AS \"休息 h\",\n  round((d.record ->> 'lowStressDurationInSeconds')::numeric / 3600, 2) AS \"低壓 h\",\n  round((d.record ->> 'mediumStressDurationInSeconds')::numeric / 3600, 2) AS \"中壓 h\",\n  round((d.record ->> 'highStressDurationInSeconds')::numeric / 3600, 2) AS \"高壓 h\",\n  (d.record ->> 'bodyBatteryChargedValue')::numeric AS \"BB 充電\", (d.record ->> 'bodyBatteryDrainedValue')::numeric AS \"BB 消耗\",\n  round((d.record ->> 'moderateIntensityDurationInSeconds')::numeric / 60, 0) AS \"中強度 min\",\n  round((d.record ->> 'vigorousIntensityDurationInSeconds')::numeric / 60, 0) AS \"劇烈強度 min\",\n  (u.record ->> 'fitnessAge')::numeric AS \"體適能年齡\"\nFROM wearable_summary_attributed d\nLEFT JOIN wearable_summary_attributed u\n  ON u.summary_type = 'userMetrics' AND u.participant_id = d.participant_id AND u.calendar_date = d.calendar_date\nWHERE d.summary_type = 'dailies' AND $__timeFilter(d.start_time) AND d.participant_id IN (${participant:sqlstring})\nORDER BY d.start_time DESC, d.participant_id"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Move IQ 自動偵測的活動",
+      "description": "手錶自動辨識的活動（走路、騎車等），不是參與者手動開始的運動記錄。時間範圍內開始的才列出。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS \"開始\", participant_id AS \"參與者\", record ->> 'activityType' AS \"活動\",\n  round(duration_s / 60.0, 0) AS \"分鐘\"\nFROM wearable_summary_attributed\nWHERE summary_type = 'moveIQActivities' AND $__timeFilter(start_time) AND participant_id IN (${participant:sqlstring})\nORDER BY start_time DESC"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Garmin 收件類型",
+      "description": "資料庫實際收過哪些 summary 類型，不分參與者、不受時間範圍影響。沒有列出的類型從沒收到過，所以沒有對應的面板。last_received 落後很多代表那種資料沒有新的推送。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT summary_type AS \"類型\", summaries AS \"筆數\", users AS \"使用者數\", first_start AS \"最早記錄\",\n  last_start AS \"最新記錄\", last_received_at AS \"最後收件\"\nFROM wearable_summary_status\nORDER BY summary_type"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Garmin loader 狀態",
+      "description": "loader 把 S3 的原始推送載入資料庫。已載入物件是目前為止處理過的 S3 物件數，最後載入是最近一次寫入的時間；待檢查的版本衝突是同一筆記錄的兩個版本內容不同（採用較新收到的，兩版都保留），明細在右邊。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT objects_loaded AS \"已載入物件\", last_loaded_at AS \"最後載入\", conflicts AS \"待檢查的版本衝突\"\nFROM wearable_loader_status"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "版本衝突（待人工檢查）",
+      "description": "同一筆記錄的兩個版本內容不同。採用欄位是被採用的版本（new 為較新收到的）。不含使用者與內容，只能用類型與起始時間回到資料庫找出那一對。沒有資料列表示沒有衝突。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 72,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT detected_at AS \"偵測時間\", summary_type AS \"類型\", variant AS \"變體\", start_time AS \"記錄起始\",\n  adopted AS \"採用\", old_received_at AS \"舊版收件\", new_received_at AS \"新版收件\"\nFROM wearable_conflict_review\nORDER BY detected_at DESC\nLIMIT 50"
+        }
+      ]
+    }
+  ]
+}

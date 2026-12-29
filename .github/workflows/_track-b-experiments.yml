@@ -1,0 +1,45 @@
+# Only synthetic data; no authorized datasets or private results in CI.
+name: Track B experiments
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: |
+            track-b/requirements.txt
+            .github/workflows/_track-b-experiments.yml
+      - name: Install isolated scientific dependencies
+        run: |
+          uv venv
+          uv pip install -r track-b/requirements.txt
+      - name: Shared code synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/rhr_common -t track-b -p 'test_*.py' -q
+      - name: Input preparation synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/rhr_inputs_v2 -t track-b -p 'test_*.py' -q
+      - name: Sensor versus station agreement synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/sensor_station_agreement -t track-b -p 'test_*.py' -q
+      - name: RHR distribution forecast synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/rhr_distribution -t track-b -p 'test_*.py' -q
+      - name: RHR distribution environment synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/rhr_distribution_env -t track-b -p 'test_*.py' -q
+      - name: RHR distribution short-window synthetic tests
+        run: .venv/bin/python -m unittest discover -s track-b/rhr_distribution_short -t track-b -p 'test_*.py' -q

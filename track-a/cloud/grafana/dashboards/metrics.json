@@ -1,0 +1,568 @@
+{
+  "uid": "telehealth-metrics",
+  "title": "Track A 六項指標",
+  "tags": [
+    "track-a"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "總覽",
+      "type": "link",
+      "url": "/d/telehealth-overview",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "裝置時間軸",
+      "type": "link",
+      "url": "/d/telehealth-device",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "資料庫與收件",
+      "type": "link",
+      "url": "/d/telehealth-database",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "艦隊與可靠度",
+      "type": "link",
+      "url": "/d/telehealth-fleet",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "裝置事件",
+        "enable": true,
+        "iconColor": "orange",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+        "target": {
+          "refId": "Anno",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT timeline_at AS time, event_type AS text, event_type AS tags FROM device_event\nWHERE $__timeFilter(timeline_at) AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring}\nORDER BY timeline_at"
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "deployment",
+        "label": "部署",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "control"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT deployment_id AS __value, name || ' (' || deployment_id || ')' AS __text FROM deployment ORDER BY deployment_id"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "device",
+        "label": "UNO",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "control"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT device_id FROM assignment WHERE deployment_id = ${deployment:sqlstring} ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "time_basis",
+        "label": "時間基準",
+        "type": "custom",
+        "query": "edge_received,cloud_received",
+        "options": [
+          {
+            "text": "edge_received",
+            "value": "edge_received",
+            "selected": true
+          },
+          {
+            "text": "cloud_received",
+            "value": "cloud_received",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "edge_received",
+          "value": "edge_received",
+          "selected": true
+        },
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "min_interval",
+        "label": "時間桶下限",
+        "description": "範圍超過 6 小時時圖讀 5 分鐘彙整，時間桶不能比 5 分鐘細，否則彙整的點之間會被補上空值而畫成散點；6 小時以內讀原始樣本，下限 5 秒。",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT CASE WHEN ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' THEN '5m' ELSE '5s' END"
+        },
+        "current": {
+          "text": "5s",
+          "value": "5s",
+          "selected": true
+        },
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "怎麼讀這些圖",
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "六項環境指標一覽，依樣本時間（`timeline_at`）排列，只畫有效讀值（`quality = valid`）。橘色標記是這台 UNO 的裝置事件（開機、USB 掛接與中斷、Pi 時鐘同步與否），用來對照圖上的斷線與跳變。有 Pi 時鐘的樣本（`time_basis=edge_received`）的時間是 **Pi 收到樣本的時間**，不是 UNO 採樣時間；沒有 Pi 時鐘的樣本退回雲端第一次收到它的時間（`time_basis=cloud_received`），所以上方的時間基準要選對才看得到。缺測處斷線、不補零。光線、粉塵、CO、聲音都是**未校正的原始 ADC 計數**，不是 lux、µg/m³、ppm 或 dB，也不是安全讀值。要看品質統計與單一指標的最小與最大值，到「裝置時間軸」。\n\n範圍超過 6 小時時，時間序列與品質統計讀 5 分鐘彙整（`telemetry_5m`，背景工作每 10 分鐘重算一次，所以最新約 10 分鐘還沒計入；一個點是 5 分鐘的平均），6 小時以內讀原始樣本。原始樣本一天約兩百萬列，拉長範圍直接讀原始樣本會逾時。"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "溫度 (°C)",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 3
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"temp_c\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'temp_c' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"temp_c\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'temp_c' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "相對濕度 (%)",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 3
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"rh_pct\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'rh_pct' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"rh_pct\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'rh_pct' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "光線（未校正 ADC）",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 11
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"light_raw\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'light_raw' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"light_raw\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'light_raw' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "粉塵（未校正 ADC）",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 11
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"dust_raw\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'dust_raw' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"dust_raw\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'dust_raw' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "一氧化碳 MQ-7（未校正 ADC，非安全讀值）",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"co_raw\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'co_raw' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"co_raw\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'co_raw' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "環境聲音（未校正 ADC 的 RMS，非分貝）",
+      "description": "依樣本時間（timeline_at）與所選時間基準分桶，只計有效讀值（quality = valid）；缺測的時間桶斷線。edge_received 的 timeline_at 是 Pi 的時間，cloud_received（沒有 Pi 時鐘）是雲端收到的時間。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL),\n       avg(value) AS \"sound_raw\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'sound_raw' AND quality = 'valid'\nGROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL),\n       sum(value_sum) / nullif(sum(value_n), 0) AS \"sound_raw\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = 'sound_raw' AND quality = 'valid'\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "最新一筆（latest_metric）",
+      "description": "所選部署與 UNO 每個指標最新的一筆讀值，不受時間範圍與時間基準影響。光線、粉塵、CO、聲音是未校正的 ADC 計數。",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT l.metric_id AS \"指標\", c.name AS \"名稱\", l.value AS \"數值\", c.unit AS \"單位\", l.timeline_at AS \"樣本時間\"\nFROM latest_metric l JOIN metric_catalog c USING (metric_id)\nWHERE l.device_id = ${device:sqlstring} AND l.deployment_id = ${deployment:sqlstring}\nORDER BY l.metric_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "事件",
+      "description": "依事件時間（timeline_at）篩選，只列所選部署的事件，最新 200 筆。沒有 Pi 觀測時間的事件，timeline_at 退回雲端收到的時間（time_basis=cloud_received）；這張表不依上方的時間基準過濾。",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT timeline_at AS time, event_type AS \"事件\", stream_id AS \"stream\", time_quality AS \"時間品質\",\n       observed_at AS \"觀測時間\", detail::text AS \"內容\"\nFROM device_event\nWHERE $__timeFilter(timeline_at) AND device_id = ${device:sqlstring} AND deployment_id = ${deployment:sqlstring}\nORDER BY timeline_at DESC\nLIMIT 200"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

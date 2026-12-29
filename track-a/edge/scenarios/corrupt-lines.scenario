@@ -1,0 +1,18 @@
+# Damaged lines in the middle of a healthy stream.
+# Expect: the damaged lines are kept with a reason, the stream carries on, and the
+# two lost samples (seq 3 and 4) show as a gap of 2 missing samples.
+{"type":"boot","firmware_version":"0.2.0","sensor_revision":"dht22-ldr-r1","interval_ms":1000}
+{"type":"sample","seq":0,"uptime_ms":1000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281}
+{"type":"sample","seq":1,"uptime_ms":2000,"temp_c":25.1,"rh_pct":55.1,"light_raw":280}
+{"type":"sample","seq":2,"uptime_ms":3000,"temp_c":25.2,"rh_pct":55.0,"light_raw":282}
+# not JSON at all
+this is not json
+# cut off mid-line (seq 3)
+{"type":"sample","seq":3,"uptime_ms":4000,"temp_c":2
+# a required field is missing (seq 4)
+{"type":"sample","seq":4,"uptime_ms":5000,"temp_c":25.3,"rh_pct":55.0}
+# well-formed JSON that is not part of the protocol
+{"type":"ping"}
+{"type":"sample","seq":5,"uptime_ms":6000,"temp_c":25.3,"rh_pct":55.1,"light_raw":281}
+{"type":"sample","seq":6,"uptime_ms":7000,"temp_c":25.3,"rh_pct":55.0,"light_raw":280}
+{"type":"sample","seq":7,"uptime_ms":8000,"temp_c":25.4,"rh_pct":55.0,"light_raw":281}

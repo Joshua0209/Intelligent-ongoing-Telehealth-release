@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="以兩篇穿戴式裝置研究為主軸，從零理解高溫、交通空污與高齡者靜息心率。">
+  <title>高齡者、環境壓力與靜息心率｜論文導覽</title>
+  <style>
+    :root {
+      --ink: #152634;
+      --muted: #5d6d78;
+      --paper: #f6f2e9;
+      --surface: #fffdf8;
+      --surface-2: #e9eff0;
+      --line: #cbd5d7;
+      --accent: #b44736;
+      --accent-soft: #f0d9d2;
+      --teal: #176c70;
+      --teal-soft: #d7e9e7;
+      --gold: #aa7515;
+      --gold-soft: #f1e3bf;
+      --danger: #9c332d;
+      --ok: #356c45;
+      --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --font-serif: ui-serif, Georgia, "Noto Serif TC", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--font-sans);
+    }
+
+    body { overflow: hidden; }
+
+    button { font: inherit; }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, transparent 0 5.5rem, rgba(21, 38, 52, .055) 5.5rem 5.6rem, transparent 5.6rem),
+        var(--paper);
+    }
+
+    .progress {
+      position: fixed;
+      z-index: 40;
+      inset: 0 0 auto;
+      height: 5px;
+      background: rgba(21, 38, 52, .09);
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+
+    .brand {
+      position: fixed;
+      z-index: 30;
+      top: 1.55rem;
+      left: 1.6rem;
+      width: 2.6rem;
+      height: 2.6rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      letter-spacing: -.05em;
+      background: var(--paper);
+    }
+
+    .slide {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: clamp(3.7rem, 6vh, 5.4rem) clamp(2rem, 6vw, 6.8rem) clamp(5rem, 9vh, 6.5rem) clamp(6.8rem, 10vw, 10rem);
+      overflow: auto;
+      animation: enter .28s ease both;
+    }
+
+    .slide.active { display: block; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
+      margin: 0 0 .8rem;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 980px;
+      margin-bottom: 1.3rem;
+      font-family: var(--font-serif);
+      font-size: clamp(2.25rem, 5.3vw, 5.4rem);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+    }
+
+    h2 {
+      max-width: 1050px;
+      margin-bottom: 1.45rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 3.7vw, 3.65rem);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+    }
+
+    h3 {
+      margin-bottom: .6rem;
+      font-size: clamp(1.02rem, 1.5vw, 1.25rem);
+      line-height: 1.25;
+    }
+
+    p, li, td, th {
+      font-size: clamp(.94rem, 1.35vw, 1.16rem);
+      line-height: 1.58;
+    }
+
+    .lead {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: clamp(1.08rem, 1.8vw, 1.45rem);
+      line-height: 1.55;
+    }
+
+    .small { font-size: .84rem; line-height: 1.5; }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .teal { color: var(--teal); }
+    .serif { font-family: var(--font-serif); }
+    .nowrap { white-space: nowrap; }
+
+    .rule {
+      width: min(15rem, 35vw);
+      height: 3px;
+      margin: 1.3rem 0 1.65rem;
+      border: 0;
+      background: var(--accent);
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: clamp(1rem, 2vw, 1.8rem);
+      align-items: stretch;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .panel {
+      padding: clamp(1rem, 2vw, 1.55rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 253, 248, .72);
+    }
+
+    .panel.emphasis {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .panel.teal-panel {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .panel.gold-panel {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .number {
+      display: block;
+      margin-bottom: .45rem;
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.2vw, 4.25rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 0 .35rem .45rem 0;
+      padding: .24rem .56rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: var(--teal);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .statement {
+      max-width: 1000px;
+      margin: 1.3rem 0;
+      padding-left: 1.2rem;
+      border-left: 5px solid var(--accent);
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 2.1vw, 1.85rem);
+      line-height: 1.45;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: .8rem;
+      align-items: center;
+      margin-top: 1.3rem;
+    }
+
+    .flow-node {
+      min-height: 8.2rem;
+      display: grid;
+      align-content: center;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .flow-arrow {
+      color: var(--accent);
+      font-size: 1.8rem;
+      font-weight: 400;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-top: 2rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 1rem;
+      right: 3%;
+      left: 3%;
+      height: 2px;
+      background: var(--line);
+    }
+
+    .time-item { position: relative; padding-top: 2.25rem; }
+    .time-item::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: .57rem;
+      left: 0;
+      width: .85rem;
+      height: .85rem;
+      border: 3px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+      outline: 1px solid var(--accent);
+    }
+
+    .term-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem 1.8rem;
+      margin: 1rem 0 0;
+    }
+
+    .term {
+      padding: .8rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .term dt {
+      float: left;
+      margin-right: .55rem;
+      color: var(--teal);
+      font-weight: 850;
+    }
+
+    .term dd {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.52;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 248, .75);
+    }
+
+    th, td {
+      padding: .72rem .85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--ink);
+      background: var(--surface-2);
+      font-size: .86rem;
+      letter-spacing: .02em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .source {
+      margin-top: .65rem;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.4;
+    }
+
+    .chart-wrap {
+      padding: 1rem 1.25rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .chart-wrap svg {
+      display: block;
+      max-height: min(36vh, 300px);
+    }
+
+    .chart-title {
+      margin-bottom: .25rem;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: .45rem 0 .2rem;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .key::before {
+      content: "";
+      display: inline-block;
+      width: .72rem;
+      height: .72rem;
+      margin-right: .36rem;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .key.teal-key::before { background: var(--teal); }
+
+    .bar-list { margin-top: 1rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(10rem, 1.15fr) 2.5fr 4.8rem;
+      gap: .8rem;
+      align-items: center;
+      margin: .62rem 0;
+    }
+
+    .bar-label { font-size: .84rem; font-weight: 680; }
+    .bar-track {
+      height: .75rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+    .bar-value { color: var(--teal); font-variant-numeric: tabular-nums; font-weight: 850; text-align: right; }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .8rem;
+      align-items: start;
+      margin-top: 1rem;
+      padding: .9rem 1rem;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .callout-mark {
+      width: 1.75rem;
+      height: 1.75rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--surface);
+      background: var(--accent);
+      font-weight: 900;
+    }
+
+    .ladder {
+      display: grid;
+      gap: .7rem;
+      margin-top: 1rem;
+    }
+    .ladder > div {
+      padding: .7rem 1rem;
+      border-left: 6px solid var(--line);
+      background: rgba(255,255,255,.38);
+    }
+    .ladder > div:nth-child(1) { width: 100%; border-color: var(--ok); }
+    .ladder > div:nth-child(2) { width: 86%; border-color: var(--teal); }
+    .ladder > div:nth-child(3) { width: 72%; border-color: var(--gold); }
+    .ladder > div:nth-child(4) { width: 58%; border-color: var(--danger); }
+
+    ul.clean {
+      margin: .7rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    ul.clean li {
+      position: relative;
+      margin: .55rem 0;
+      padding-left: 1.2rem;
+    }
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      top: .72em;
+      left: 0;
+      width: .45rem;
+      height: .45rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .section-number {
+      position: absolute;
+      right: clamp(2rem, 5vw, 5rem);
+      bottom: clamp(4.5rem, 8vh, 6rem);
+      color: rgba(21, 38, 52, .08);
+      font-family: var(--font-serif);
+      font-size: clamp(7rem, 18vw, 17rem);
+      font-weight: 700;
+      line-height: .75;
+      pointer-events: none;
+    }
+
+    .notes {
+      display: none;
+      position: fixed;
+      z-index: 45;
+      right: 1.3rem;
+      bottom: 4.7rem;
+      width: min(390px, calc(100vw - 2.6rem));
+      max-height: 42vh;
+      overflow: auto;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--ink);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .notes.visible { display: block; }
+    .notes strong { display: block; margin-bottom: .4rem; }
+
+    .controls {
+      position: fixed;
+      z-index: 50;
+      right: 1.2rem;
+      bottom: 1.15rem;
+      left: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem;
+      pointer-events: none;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      pointer-events: auto;
+    }
+
+    .control-btn {
+      min-width: 2.55rem;
+      height: 2.55rem;
+      padding: 0 .78rem;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .control-btn:hover, .control-btn:focus-visible {
+      color: var(--surface);
+      background: var(--ink);
+      outline: none;
+    }
+    .control-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .counter {
+      min-width: 6rem;
+      padding: .45rem .7rem;
+      color: var(--muted);
+      border-radius: 999px;
+      background: rgba(246, 242, 233, .9);
+      font-size: .78rem;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    dialog {
+      width: min(980px, calc(100vw - 2rem));
+      max-height: min(78vh, 760px);
+      padding: 0;
+      border: 1px solid var(--ink);
+      border-radius: 18px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    dialog::backdrop { background: rgba(21, 38, 52, .55); }
+    .dialog-head {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .dialog-head h2 { margin: 0; font-size: 1.35rem; }
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .55rem;
+      padding: 1rem 1.25rem 1.4rem;
+    }
+    .toc button {
+      padding: .75rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .toc button:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .toc-index { color: var(--accent); font-weight: 800; margin-right: .45rem; }
+
+    .title-slide.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: center;
+    }
+    .title-side {
+      padding-left: 1.4rem;
+      border-left: 1px solid var(--ink);
+    }
+    .paper-ref { margin-bottom: 1.3rem; }
+    .paper-ref .year { color: var(--accent); font-family: var(--font-serif); font-size: 2rem; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .deck { min-height: 100dvh; background: var(--paper); }
+      .slide { padding-left: 5.2rem; }
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-self: center; }
+      .title-slide { grid-template-columns: 1fr; align-items: start; }
+      .title-side { border-left: 0; border-top: 1px solid var(--ink); padding: 1rem 0 0; }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+      .timeline::before { display: none; }
+      .bar-row { grid-template-columns: 1fr; gap: .25rem; }
+      .bar-value { text-align: left; }
+    }
+
+    @media (max-width: 620px) {
+      .brand { display: none; }
+      .slide { padding: 3.5rem 1.2rem 5.7rem; }
+      .grid-2, .grid-3, .grid-4, .term-list, .toc { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr; }
+      .controls { right: .6rem; left: .6rem; }
+      .control-btn.text-btn { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      body { overflow: visible; background: white; }
+      .deck { width: auto; height: auto; overflow: visible; background: white; }
+      .progress, .controls, .brand, dialog, .notes { display: none !important; }
+      .slide, .slide.active {
+        position: relative;
+        display: block;
+        width: 13.333in;
+        height: 7.5in;
+        padding: .55in .72in .55in .9in;
+        overflow: hidden;
+        break-after: page;
+        page-break-after: always;
+        animation: none;
+        background: var(--paper);
+      }
+      h1 { font-size: 44pt; }
+      h2 { font-size: 28pt; }
+      p, li, td, th { font-size: 11pt; }
+      .lead { font-size: 15pt; }
+      .section-number { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="論文導覽簡報">
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    <div class="brand" aria-hidden="true">RHR</div>
+
+    <section class="slide active title-slide" data-title="封面：環境壓力與靜息心率">
+      <div>
+        <p class="kicker">Wearable Environmental Health</p>
+        <h1>高齡者、環境壓力<br>與靜息心率</h1>
+        <hr class="rule">
+        <p class="lead">從零理解兩篇穿戴式裝置研究：交通空污如何累積影響心率，以及高溫下哪些日常行為可能減輕生理負荷。</p>
+        <p class="small muted">適合非醫學背景讀者｜鍵盤 ← → 換頁｜按 O 開啟目錄｜按 N 顯示講者提示</p>
+      </div>
+      <aside class="title-side">
+        <div class="paper-ref">
+          <div class="year">2024</div>
+          <strong>交通相關空污 × RHR</strong>
+          <p class="small muted">Ecotoxicology and Environmental Safety 285:117140</p>
+        </div>
+        <div class="paper-ref">
+          <div class="year">2025</div>
+          <strong>夏季高溫 × 調適行為 × RHR</strong>
+          <p class="small muted">JMIR mHealth and uHealth 13:e67721</p>
+        </div>
+      </aside>
+      <aside class="notes"><strong>講者提示</strong>這不是兩篇互不相關的研究，而是同一條研究線：先找出環境壓力，再進一步問個人能否透過行為降低負荷。</aside>
+    </section>
+
+    <section class="slide" data-title="Abstract：30 秒看懂整體研究">
+      <p class="kicker">Abstract｜大概念</p>
+      <h2>30 秒先看懂：兩篇論文共同說了什麼？</h2>
+      <div class="flow" aria-label="研究全貌流程">
+        <div class="flow-node">
+          <span class="eyebrow">環境壓力</span>
+          <h3>交通空污、夏季高溫</h3>
+          <p class="small muted">都市高齡者每天都可能接觸</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node">
+          <span class="eyebrow">客觀量測</span>
+          <h3>智慧手環記錄 RHR</h3>
+          <p class="small muted">用每日最低 30 分鐘平均心率追蹤生理反應</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node">
+          <span class="eyebrow">精準健康</span>
+          <h3>找出時間、風險與對策</h3>
+          <p class="small muted">誰較敏感？影響多久？哪些行為可能有幫助？</p>
+        </div>
+      </div>
+      <p class="statement">核心訊息：環境造成的心血管負荷可由穿戴裝置捕捉；高溫反應較即時，交通污染則可能累積數週。</p>
+      <aside class="notes"><strong>講者提示</strong>Abstract 的工作是讓聽眾先知道研究問題、方法、主要發現與意義。此頁只講主線，不先陷入統計細節。</aside>
+    </section>
+
+    <section class="slide" data-title="Abstract：三個關鍵發現">
+      <p class="kicker">Abstract｜主要發現</p>
+      <h2>先記住三個結果，後面再看證據怎麼來</h2>
+      <div class="grid-3">
+        <article class="panel emphasis">
+          <span class="number">50 天</span>
+          <h3>交通污染的累積窗口</h3>
+          <p>交通相關污染與 RHR 上升的關聯，累積效果可延伸到約 lag 50 日。</p>
+        </article>
+        <article class="panel teal-panel">
+          <span class="number teal">+0.11</span>
+          <h3>bpm／每升高 1°C</h3>
+          <p>夏季平均溫度升高時，當天及前一天的 RHR 反應最明顯。</p>
+        </article>
+        <article class="panel gold-panel">
+          <span class="number" style="color: var(--gold)">7 種</span>
+          <h3>互相調整後仍顯著的行為</h3>
+          <p>包含夜間冷卻、補水、冷飲、減少活動及增加休息。</p>
+        </article>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">!</span>
+        <div><strong>不要先把「相關」講成「因果」。</strong><span class="muted">兩篇都是觀察性研究；結果支持風險辨識與後續介入設計，但不是藥物試驗式的因果證明。</span></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>bpm 是 beats per minute，每分鐘心跳次數。0.11 看似小，但研究重點是同一個人在大量日常資料中的系統性變化，而不是一次量測的臨床異常。</aside>
+    </section>
+
+    <section class="slide" data-title="Introduction：問題從哪裡來">
+      <p class="kicker">Introduction｜定義問題</p>
+      <h2>為什麼要研究「高齡者 × 都市環境 × 心率」？</h2>
+      <div class="grid-2">
+        <div>
+          <p class="statement">高齡者的心肺儲備與體溫調節能力下降，慢性病又會放大環境壓力。</p>
+          <ul class="clean">
+            <li>台北盆地高度都市化，存在交通污染與都市熱島。</li>
+            <li>空污與高溫都可能活化交感神經、增加心血管負荷。</li>
+            <li>門診一次心率很難反映真實生活中的日對日變化。</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <span class="eyebrow">研究情境</span>
+          <h3>不是「病房裡發生什麼」</h3>
+          <p>而是人在家中、睡眠、活動與天氣變化下，身體如何回應日常暴露。</p>
+          <span class="tag">真實世界資料</span>
+          <span class="tag">長期重複量測</span>
+          <span class="tag">高齡族群</span>
+          <span class="tag">台北盆地</span>
+        </div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>Introduction 先說明重要性，再指出既有研究的缺口。這裡的缺口不是「完全沒人研究空污或熱」，而是缺乏長期、日常、可辨認延遲與個人差異的客觀資料。</aside>
+    </section>
+
+    <section class="slide" data-title="Introduction：什麼是靜息心率">
+      <p class="kicker">Introduction｜核心指標</p>
+      <h2>RHR 是什麼？為何能反映環境壓力？</h2>
+      <div class="grid-2">
+        <div class="panel emphasis">
+          <span class="eyebrow">名詞解釋</span>
+          <h3>RHR｜Resting Heart Rate</h3>
+          <p><strong>靜息心率</strong>，指身體安靜、沒有明顯活動時每分鐘心跳次數，單位是 <strong>bpm</strong>。</p>
+          <p class="small muted">兩篇研究以一天中最低的連續 30 分鐘平均心率作為每日 RHR。</p>
+        </div>
+        <div>
+          <div class="flow" style="grid-template-columns: 1fr auto 1fr auto 1fr; margin-top: 0">
+            <div class="flow-node"><strong>熱或污染刺激</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>交感神經、發炎與循環調節</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>心率可能上升</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">i</span>
+        <div><strong>RHR 是生理壓力的替代指標，不等於疾病事件。</strong><span class="muted">RHR 上升可提示負荷增加，但本研究沒有直接量到心肌梗塞、中風或死亡。</span></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>文獻顯示基準 RHR 與長期心血管風險相關，但不能把本研究短期增加 1 bpm 直接當成某個人的死亡風險增加。這是不同研究設計間的外推。</aside>
+    </section>
+
+    <section class="slide" data-title="Introduction：研究缺口與兩篇論文的承接">
+      <p class="kicker">Introduction｜研究缺口</p>
+      <h2>研究不是從「裝置」開始，而是從三個缺口開始</h2>
+      <div class="grid-3">
+        <article class="panel">
+          <span class="eyebrow">缺口 1</span>
+          <h3>一次量測太短</h3>
+          <p>難以看出污染暴露後數天至數週的延遲反應。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">缺口 2</span>
+          <h3>症狀回報太主觀</h3>
+          <p>「覺得不舒服」可能影響行為，也可能造成回憶偏差。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">缺口 3</span>
+          <h3>平均效果不夠</h3>
+          <p>需要知道哪些人較敏感，以及個人行為是否能改變反應。</p>
+        </article>
+      </div>
+      <div class="timeline">
+        <div class="time-item"><strong>穿戴裝置</strong><p class="small muted">提供長期每日 RHR</p></div>
+        <div class="time-item"><strong>2024 論文</strong><p class="small muted">污染來源、lag 與高風險族群</p></div>
+        <div class="time-item"><strong>2025 論文</strong><p class="small muted">高溫反應與調適行為</p></div>
+        <div class="time-item"><strong>應用方向</strong><p class="small muted">精準環境健康與個人化建議</p></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>2025 論文明確引用 2024 論文作為前期隊列與平台基礎。報告時可把它們講成「偵測風險」到「尋找可行對策」的推進。</aside>
+    </section>
+
+    <section class="slide" data-title="名詞補給：看懂結果前必備">
+      <p class="kicker">Reader Toolkit｜名詞補給</p>
+      <h2>先懂這 6 個詞，結果章節會容易很多</h2>
+      <dl class="term-list">
+        <div class="term"><dt>bpm</dt><dd>beats per minute，每分鐘心跳次數。</dd></div>
+        <div class="term"><dt>Lag</dt><dd>延遲日。Lag 0 是當天，lag 1 是前一天暴露對今天結果的關聯。</dd></div>
+        <div class="term"><dt>累積效果</dt><dd>把一段 lag 期間內的估計效果加總，不是指污染留在體內整整 50 天。</dd></div>
+        <div class="term"><dt>IQR</dt><dd>四分位距，中間 50% 資料的跨度。用來表示「一個常見幅度」的污染增加。</dd></div>
+        <div class="term"><dt>95% CI</dt><dd>95% 信賴區間，呈現估計值的不確定性；跨過 0 時通常代表證據較不明確。</dd></div>
+        <div class="term"><dt>交互作用</dt><dd>某個因素會改變暴露與結果的關係，例如高溫讓空污效應更強。</dd></div>
+      </dl>
+      <p class="source">閱讀提示：統計顯著不等於臨床影響一定很大；效果大小、信賴區間、研究設計與可重複性要一起判斷。</p>
+      <aside class="notes"><strong>講者提示</strong>用簡單例子解釋 lag：今天心率變化可能與今天污染有關，也可能與昨天或上週暴露有關。DLNM 就是用來拆解這種時間延遲。</aside>
+    </section>
+
+    <section class="slide" data-title="Methods：研究對象與資料量">
+      <p class="kicker">Methods｜研究對象</p>
+      <h2>同一條研究線，兩個分析問題</h2>
+      <div class="grid-2">
+        <article class="panel">
+          <span class="eyebrow">2024｜空污研究</span>
+          <span class="number">97 人</span>
+          <p><strong>32,932</strong> 筆可分析每日 RHR</p>
+          <ul class="clean small">
+            <li>2020 年陸續招募，監測至 2021 年底</li>
+            <li>平均年齡 72.9 歲</li>
+            <li>平均穿戴約 436 天</li>
+          </ul>
+        </article>
+        <article class="panel teal-panel">
+          <span class="eyebrow">2025｜高溫研究</span>
+          <span class="number teal">83 人</span>
+          <p><strong>11,016</strong> 筆可分析每日 RHR</p>
+          <ul class="clean small">
+            <li>分析 2021 年暖季資料</li>
+            <li>平均年齡 73.7 歲</li>
+            <li>平均每人約 133 天</li>
+          </ul>
+        </article>
+      </div>
+      <p class="statement">Panel study｜追蹤同一批人很多天，以每個人自己的變化作為重要比較基礎。</p>
+      <aside class="notes"><strong>講者提示</strong>Panel study 可翻成縱向面板研究。優點是每人提供大量資料；限制是參與者人數仍小，尤其切成疾病與行為子群後，每組可能只剩少數人。</aside>
+    </section>
+
+    <section class="slide" data-title="Methods：資料如何串起來">
+      <p class="kicker">Methods｜資料管線</p>
+      <h2>從環境監測到每日生理指標</h2>
+      <div class="flow">
+        <div class="flow-node">
+          <span class="eyebrow">Exposure</span>
+          <h3>最近監測站</h3>
+          <p class="small muted">每日污染、溫度、濕度與風速</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <span class="eyebrow">Wearable</span>
+          <h3>Garmin Vivosmart 4</h3>
+          <p class="small muted">光體積變化描記法 PPG 連續量測心率</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <span class="eyebrow">Outcome</span>
+          <h3>每日 RHR</h3>
+          <p class="small muted">24 小時中最低的連續 30 分鐘平均</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: 1rem">
+        <div class="panel">
+          <h3>PPG 是什麼？</h3>
+          <p class="small">手環以光線偵測皮膚下血液容積隨心跳的變化。靜息時準確度通常較活動時好。</p>
+        </div>
+        <div class="panel">
+          <h3>最近監測站不是個人感測器</h3>
+          <p class="small">它代表住家附近的環境濃度，無法完整知道室內、通勤與個人移動中的實際暴露。</p>
+        </div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>2024 研究住家到監測站平均約 1.69 公里；2025 約 1.74 公里。這個做法可取得長期一致資料，但會產生暴露錯分。</aside>
+    </section>
+
+    <section class="slide" data-title="Methods：四個統計工具的分工">
+      <p class="kicker">Methods｜分析方法</p>
+      <h2>四個統計工具，各自回答不同問題</h2>
+      <div class="grid-4">
+        <article class="panel">
+          <span class="eyebrow">LME</span>
+          <h3>同一人量很多天</h3>
+          <p class="small">線性混合效果模型，允許每個人有不同基準心率。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">DLNM</span>
+          <h3>影響延遲多久</h3>
+          <p class="small">把暴露強度與時間延遲同時放進模型。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">PCA</span>
+          <h3>污染從哪裡來</h3>
+          <p class="small">把高度相關的污染物濃縮成交通與非交通來源分數。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">Interaction</span>
+          <h3>誰或什麼會改變效果</h3>
+          <p class="small">檢查疾病、溫度或行為是否改變暴露—RHR 關係。</p>
+        </article>
+      </div>
+      <p class="statement">模型不是為了讓研究看起來複雜，而是把「人與人不同」「效果有延遲」「污染彼此相關」分開處理。</p>
+      <aside class="notes"><strong>講者提示</strong>可用班級比喻 LME：每位學生起點不同，但我們關心天氣變化時同一位學生的心率怎麼跟著變。PCA 則像把常一起出現的污染物歸成共同來源。</aside>
+    </section>
+
+    <section class="slide" data-title="Methods：2024 空污研究設計">
+      <p class="kicker">Methods｜2024 空污研究</p>
+      <h2>問題：哪種污染來源最重要？效果累積多久？</h2>
+      <div class="grid-2">
+        <div>
+          <table aria-label="2024 空污研究設計">
+            <thead><tr><th>研究元素</th><th>內容</th></tr></thead>
+            <tbody>
+              <tr><td>污染物</td><td>PM₂.₅、PM₂.₅–₁₀、NO₂、CO、O₃、SO₂</td></tr>
+              <tr><td>延遲範圍</td><td>短期 0–7 天；延伸檢視至 60 天</td></tr>
+              <tr><td>主要模型</td><td>LME + DLNM</td></tr>
+              <tr><td>來源辨識</td><td>PCA：交通相關、非交通混合來源</td></tr>
+              <tr><td>調整因素</td><td>年齡、性別、BMI、慢性病、活動、步數、季節、氣象等</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel emphasis">
+          <span class="eyebrow">判讀重點</span>
+          <h3>CO 不一定是唯一致病物</h3>
+          <p>CO 與 NO₂ 高度相關；在台北都市環境中，CO 很可能同時代表整體交通排放。</p>
+          <p class="small muted">因此較精確的說法是「交通相關污染與 RHR 上升相關」，而非「已證明低濃度 CO 單獨造成所有效果」。</p>
+        </div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>CO 與 NO₂ 的相關係數約 0.88，因此兩者不一起放入雙污染物模型，以避免共線性。PCA 的交通因子由 CO、NO₂、PM₂.₅ 主導。</aside>
+    </section>
+
+    <section class="slide" data-title="Methods：2025 高溫研究設計">
+      <p class="kicker">Methods｜2025 高溫研究</p>
+      <h2>問題：熱會增加多少負荷？行為能否改變反應？</h2>
+      <div class="grid-2">
+        <div class="panel teal-panel">
+          <span class="eyebrow">暴露</span>
+          <h3>溫度、濕度與熱指數</h3>
+          <p>研究比較不同 lag，最後以 lag 0–1 日平均溫度作為行為效果修飾的主要暴露。</p>
+        </div>
+        <div class="panel">
+          <span class="eyebrow">行為</span>
+          <h3>15 種自陳調適方式</h3>
+          <p>冷氣、風扇、補水、冷飲、減少活動、增加休息、開窗、穿輕薄衣物等。</p>
+        </div>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">×</span>
+        <div><strong>「溫度 × 行為」交互作用</strong><span class="muted">用來判斷採取某行為的人，其溫度—RHR 斜率是否較小。這不是直接比較兩組人的平均心率。</span></div>
+      </div>
+      <p class="small muted" style="margin-top: 1rem">行為由 9–10 月電話訪談回溯暖季情況，因此可能有回憶偏差，也無法知道每次熱事件當天是否真的採取該行為。</p>
+      <aside class="notes"><strong>講者提示</strong>這一頁是理解結果最重要的橋梁。後面的負數係數代表「減少溫度每升高 1°C 所增加的 RHR」，不是行為直接讓所有人的心率下降同樣數值。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2024 交通污染累積效果">
+      <p class="kicker">Results｜2024 空污研究</p>
+      <h2>交通污染的關聯隨累積窗口增加</h2>
+      <div class="chart-wrap">
+        <div class="chart-title">不同累積 lag 期間的 RHR 變化（bpm）</div>
+        <div class="legend"><span class="key">CO 每增加 0.18 ppm</span><span class="key teal-key">交通污染因子每增加 1 單位</span></div>
+        <svg viewBox="0 0 820 300" width="100%" role="img" aria-label="CO 與交通污染因子在不同累積期間的 RHR 變化長條圖">
+          <line x1="90" y1="245" x2="785" y2="245" stroke="var(--ink)" stroke-width="1.5"/>
+          <line x1="90" y1="35" x2="90" y2="245" stroke="var(--ink)" stroke-width="1.5"/>
+          <g fill="var(--muted)" font-size="13" font-family="var(--font-sans)">
+            <text x="58" y="250">0.0</text><text x="58" y="190">0.4</text><text x="58" y="130">0.8</text><text x="58" y="70">1.2</text>
+            <text x="175" y="275">Lag 0–1</text><text x="395" y="275">Lag 0–7</text><text x="615" y="275">Lag 0–50</text>
+            <text transform="translate(18 195) rotate(-90)">RHR 變化（bpm）</text><text x="396" y="296">累積暴露期間（天）</text>
+          </g>
+          <g stroke="var(--line)" stroke-width="1"><line x1="90" y1="185" x2="785" y2="185"/><line x1="90" y1="125" x2="785" y2="125"/><line x1="90" y1="65" x2="785" y2="65"/></g>
+          <g fill="var(--accent)">
+            <rect x="168" y="198.5" width="52" height="46.5" rx="4"/><rect x="388" y="143" width="52" height="102" rx="4"/><rect x="608" y="92" width="52" height="153" rx="4"/>
+          </g>
+          <g fill="var(--teal)">
+            <rect x="225" y="191" width="52" height="54" rx="4"/><rect x="445" y="152" width="52" height="93" rx="4"/><rect x="665" y="54.5" width="52" height="190.5" rx="4"/>
+          </g>
+          <g fill="var(--ink)" font-size="14" font-weight="800" font-family="var(--font-sans)" text-anchor="middle">
+            <text x="194" y="190">0.31</text><text x="251" y="182">0.36</text><text x="414" y="134">0.68</text><text x="471" y="143">0.62</text><text x="634" y="83">1.02</text><text x="691" y="46">1.27</text>
+          </g>
+        </svg>
+        <p class="source">來源：Chen et al., 2024，Table 5–6。估計已依模型調整個人、活動、季節及氣象等因素。</p>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>長條變高表示累積估計增加，不代表單一天的污染越久越強。交通污染因子在 0–50 天為 +1.27 bpm；CO 為 +1.02 bpm。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2024 延遲型態與可能機制">
+      <p class="kicker">Results｜2024 空污研究</p>
+      <h2>效果不是均勻延續，而是出現兩段訊號</h2>
+      <div class="timeline" style="grid-template-columns: repeat(5, 1fr)">
+        <div class="time-item"><strong>Lag 0</strong><p class="small muted">當天反應開始</p></div>
+        <div class="time-item"><strong>0–10 日</strong><p class="small muted">交通污染與 RHR 顯著上升</p></div>
+        <div class="time-item"><strong>中段</strong><p class="small muted">估計較不明顯</p></div>
+        <div class="time-item"><strong>30–50 日</strong><p class="small muted">再次出現顯著關聯</p></div>
+        <div class="time-item"><strong>Lag 50</strong><p class="small muted">累積估計達峰值</p></div>
+      </div>
+      <div class="grid-2" style="margin-top: 2rem">
+        <div class="panel">
+          <h3>較早反應的可能機制</h3>
+          <p>自律神經失衡、氧化壓力、急性發炎、血管內皮與凝血反應。</p>
+        </div>
+        <div class="panel">
+          <h3>較晚反應的可能機制</h3>
+          <p>持續性發炎、代謝失衡、胰島素阻抗與器官調節改變。</p>
+        </div>
+      </div>
+      <p class="source">重要限制：研究沒有同步量測發炎或胰島素阻抗；上述為作者依既有文獻提出的生物機制假說。</p>
+      <aside class="notes"><strong>講者提示</strong>不要說「污染在體內殘留 50 天」。DLNM 顯示的是暴露時間序列與後續 RHR 的統計關聯；累積效果也會受到連續暴露及模型設定影響。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2024 哪些人反應較強">
+      <p class="kicker">Results｜效果修飾</p>
+      <h2>不是每個人的反應都一樣</h2>
+      <div class="grid-3">
+        <article class="panel emphasis">
+          <span class="eyebrow">高溫放大短期效應</span>
+          <span class="number">0.80</span>
+          <p>高溫組的交通污染 0–7 日反應；低溫組為 0.29 bpm。</p>
+        </article>
+        <article class="panel teal-panel">
+          <span class="eyebrow">糖尿病放大中期效應</span>
+          <span class="number teal">1.66</span>
+          <p>糖尿病組的交通污染 0–50 日反應；無糖尿病組為 0.69 bpm。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">活動量較低</span>
+          <span class="number">1.49</span>
+          <p>低休閒活動組的 0–50 日反應；高活動組為 0.47 bpm。</p>
+        </article>
+      </div>
+      <p class="statement">2024 的關鍵接點：熱不只是另一個暴露，也可能讓交通污染的短期心率反應更強。</p>
+      <p class="source">數值為交通污染因子每增加 1 單位時的 RHR 變化。來源：Chen et al., 2024，Table 7–8。</p>
+      <aside class="notes"><strong>講者提示</strong>男性在短期與中期的反應也略高；高血壓主要在短期較強；前一天步數較低者的中期反應較大。此頁選三個最能串起兩篇論文的結果。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2025 高溫反應時間">
+      <p class="kicker">Results｜2025 高溫研究</p>
+      <h2>高溫的 RHR 反應主要集中在當下</h2>
+      <div class="grid-4">
+        <article class="panel emphasis"><span class="eyebrow">Lag 0</span><span class="number">+0.19</span><p class="small">每增加 1.9°C 的 RHR 變化</p></article>
+        <article class="panel emphasis"><span class="eyebrow">Lag 1</span><span class="number">+0.19</span><p class="small">效果與當天相近</p></article>
+        <article class="panel"><span class="eyebrow">Lag 2</span><span class="number">+0.08</span><p class="small">仍有較小關聯</p></article>
+        <article class="panel"><span class="eyebrow">Lag 3+</span><span class="number" style="color: var(--muted)">趨弱</span><p class="small">後續不再呈現一致正向結果</p></article>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">=</span>
+        <div><strong>換成容易記的尺度：</strong><span class="muted">Lag 0–1 日平均溫度每升高 1°C，RHR 約增加 0.11 bpm。</span></div>
+      </div>
+      <p class="source">來源：Chen et al., 2025，Table 2 與摘要。上方 +0.19、+0.08 的暴露單位為研究期間溫度的 1 個標準差（1.9°C）。</p>
+      <aside class="notes"><strong>講者提示</strong>溫度結果比污染更即時，符合熱刺激交感神經、皮膚血管擴張及靜脈回流下降的生理機制。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2025 哪些調適行為有效">
+      <p class="kicker">Results｜2025 行為效果</p>
+      <h2>互相調整後，哪些行為仍降低高溫反應？</h2>
+      <div class="grid-2">
+        <div class="chart-wrap">
+          <div class="chart-title">溫度每升高 1°C 時，RHR 反應斜率的減少幅度</div>
+          <div class="bar-list" aria-label="行為降低溫度心率反應的水平長條圖">
+            <div class="bar-row"><span class="bar-label">增加午睡或睡眠</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-value">−0.28</span></div>
+            <div class="bar-row"><span class="bar-label">喝冷水或冷飲</span><span class="bar-track"><span class="bar-fill" style="width:86%"></span></span><span class="bar-value">−0.24</span></div>
+            <div class="bar-row"><span class="bar-label">減少身體活動</span><span class="bar-track"><span class="bar-fill" style="width:54%"></span></span><span class="bar-value">−0.15</span></div>
+            <div class="bar-row"><span class="bar-label">睡前使用冷氣</span><span class="bar-track"><span class="bar-fill" style="width:54%"></span></span><span class="bar-value">−0.15</span></div>
+            <div class="bar-row"><span class="bar-label">睡眠時使用冷氣</span><span class="bar-track"><span class="bar-fill" style="width:46%"></span></span><span class="bar-value">−0.13</span></div>
+            <div class="bar-row"><span class="bar-label">睡眠時使用風扇</span><span class="bar-track"><span class="bar-fill" style="width:43%"></span></span><span class="bar-value">−0.12</span></div>
+            <div class="bar-row"><span class="bar-label">額外補水 ≥500 mL</span><span class="bar-track"><span class="bar-fill" style="width:36%"></span></span><span class="bar-value">−0.10</span></div>
+          </div>
+          <p class="source">單位：bpm／°C；來源：Chen et al., 2025，Table 4，mutually adjusted model m2。</p>
+        </div>
+        <div>
+          <div class="panel emphasis">
+            <h3>負數代表什麼？</h3>
+            <p>代表該行為與<strong>較小的溫度—RHR 斜率</strong>相關。</p>
+            <p class="small muted">例如 −0.15 表示每升高 1°C 時，採取行為者的 RHR 增幅相對減少約 0.15 bpm。</p>
+          </div>
+          <p class="statement" style="font-size: 1.25rem">共同方向：直接降溫、補充水分、降低產熱、增加休息。</p>
+        </div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>這些係數有些大於整體 +0.11，因為整體係數和交互作用來自不同模型與組別基準，不能直接做簡單減法後推論心率一定下降。</aside>
+    </section>
+
+    <section class="slide" data-title="Results：2025 個人化調適">
+      <p class="kicker">Results｜個人化訊號</p>
+      <h2>研究主張的下一步：不是一套建議給所有人</h2>
+      <table aria-label="不同高齡者族群的較明顯調適行為">
+        <thead><tr><th>族群</th><th>研究中較明顯的行為</th><th>可能解釋</th></tr></thead>
+        <tbody>
+          <tr><td>BMI 較高、心臟病</td><td>炎熱時減少身體活動</td><td>降低代謝產熱與額外心臟負荷</td></tr>
+          <tr><td>糖尿病</td><td>冷飲、睡前冷氣</td><td>體溫調節與自律神經功能可能較弱</td></tr>
+          <tr><td>高血壓</td><td>增加午睡或睡眠</td><td>休息可能降低交感神經活性</td></tr>
+          <tr><td>較高齡者</td><td>冷飲、睡眠時電風扇</td><td>對熱較敏感，適度冷卻的邊際效益可能較大</td></tr>
+          <tr><td>女性</td><td>增加休息、夜間冷氣或風扇</td><td>研究觀察到較強效果；機制仍需驗證</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <span class="callout-mark">!</span>
+        <div><strong>探索性結果，不是臨床處方。</strong><span class="muted">83 人再按疾病、性別與行為切組後樣本很小；多個交互作用也增加偶然顯著的可能。</span></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>「糖尿病多吃水果反而較差」缺乏份量、種類、果汁與血糖資料，不應據此建議糖尿病患者避免水果。開窗在互相調整後也不再顯著。</aside>
+    </section>
+
+    <section class="slide" data-title="Discussion：把兩篇研究接起來">
+      <p class="kicker">Discussion｜整合解釋</p>
+      <h2>兩種環境壓力，兩種時間尺度，一個共同平台</h2>
+      <div class="grid-2">
+        <article class="panel">
+          <span class="eyebrow">交通污染</span>
+          <h3>短期 + 中期累積</h3>
+          <p>可能經由自律神經、氧化壓力、發炎與代謝路徑，形成數天至數週的 RHR 變化。</p>
+        </article>
+        <article class="panel teal-panel">
+          <span class="eyebrow">夏季高溫</span>
+          <h3>即時生理負荷</h3>
+          <p>主要出現在當天至前一天；夜間冷卻、補水、降低活動與休息可能削弱反應。</p>
+        </article>
+      </div>
+      <div class="flow">
+        <div class="flow-node"><strong>高溫可能放大空污反應</strong><p class="small muted">2024 的交互作用</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><strong>行為可能減輕熱負荷</strong><p class="small muted">2025 的交互作用</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><strong>穿戴裝置支援個人化提醒</strong><p class="small muted">未來應用，不是本研究已完成產品</p></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>此頁是整份簡報的論證中心：2024 找到高溫與空污共同風險，2025 再把高溫拆成可調整的行為問題。</aside>
+    </section>
+
+    <section class="slide" data-title="Discussion：研究貢獻與 IoT 意義">
+      <p class="kicker">Discussion｜研究貢獻</p>
+      <h2>真正的 IoT 貢獻，不只是「用了智慧手環」</h2>
+      <div class="grid-3">
+        <article class="panel">
+          <span class="eyebrow">連續性</span>
+          <h3>從一次檢查變成時間序列</h3>
+          <p>每日資料讓研究者看到當天、延遲及累積反應。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">情境性</span>
+          <h3>把身體與環境資料對齊</h3>
+          <p>心率可以和污染、天氣、步數與個人條件放在同一條時間軸。</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">個人化</span>
+          <h3>由平均風險走向易感族群</h3>
+          <p>辨識糖尿病、活動量與調適行為等效果修飾因子。</p>
+        </article>
+      </div>
+      <p class="statement">裝置的價值在於建立「環境暴露 → 個人生理反應 → 可行介入」的閉環資料，而不是取代醫療診斷。</p>
+      <aside class="notes"><strong>講者提示</strong>若從物聯網課程角度報告，可強調感測、同步、平台、長期依從性、缺失資料與個人化回饋，而不是只描述手環型號。</aside>
+    </section>
+
+    <section class="slide" data-title="Limitations：證據邊界">
+      <p class="kicker">Limitations｜證據邊界</p>
+      <h2>這些結果可以說到哪裡？</h2>
+      <div class="grid-2">
+        <div>
+          <div class="ladder" aria-label="研究推論階梯">
+            <div><strong>可以說：</strong>觀察到環境暴露與每日 RHR 的系統性關聯。</div>
+            <div><strong>可以提出：</strong>特定族群與行為可能改變反應。</div>
+            <div><strong>尚待驗證：</strong>行為介入是否真的能降低臨床風險。</div>
+            <div><strong>不能直接說：</strong>已證明污染或單一行為造成／預防疾病。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>四個主要限制</h3>
+          <ul class="clean">
+            <li><strong>小樣本：</strong>97 人與 83 人，子群更小。</li>
+            <li><strong>暴露錯分：</strong>固定監測站不等於個人實際暴露。</li>
+            <li><strong>選擇偏差：</strong>需有手機並願意長期配戴。</li>
+            <li><strong>資料缺失與回憶偏差：</strong>熱天較易不配戴；行為靠事後訪談。</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>COVID-19 期間也可能改變外出與活動。2024 未量超細懸浮微粒；2025 未量個人室內溫度。兩篇都可能有藥物與其他未測混雜。</aside>
+    </section>
+
+    <section class="slide" data-title="Conclusion：研究結論">
+      <p class="kicker">Conclusion｜結論</p>
+      <h2>從研究結果到可負責任的結論</h2>
+      <div class="grid-2">
+        <div class="panel emphasis">
+          <span class="eyebrow">研究支持</span>
+          <ul class="clean">
+            <li>交通相關污染與高齡者 RHR 上升相關，累積窗口可達數週。</li>
+            <li>夏季高溫的反應較即時，主要出現在 lag 0–1 日。</li>
+            <li>夜間冷卻、補水、冷飲、減少活動與增加休息具有保護訊號。</li>
+            <li>糖尿病、活動量、性別與其他個人條件會改變反應。</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <span class="eyebrow">下一步</span>
+          <ul class="clean">
+            <li>使用個人溫度與空污感測器降低暴露錯分。</li>
+            <li>即時記錄調適行為，而非暖季結束後回憶。</li>
+            <li>以介入試驗驗證個人化建議的因果效果。</li>
+            <li>結合 HRV、發炎與臨床事件，補足機制與健康結果。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="statement">穿戴裝置最適合扮演「早期訊號與研究工具」；目前證據還不足以把單日 RHR 變化當成個人醫療警報。</p>
+      <aside class="notes"><strong>講者提示</strong>HRV 是心率變異度，反映自律神經調節；它可能比單純心率更接近研究假設中的機制，但兩篇主要結果都以 RHR 為主。</aside>
+    </section>
+
+    <section class="slide" data-title="Takeaways：三句話帶走">
+      <p class="kicker">Takeaways｜帶走三句話</p>
+      <h2>如果只記得三件事</h2>
+      <div class="grid-3">
+        <article class="panel">
+          <span class="number">01</span>
+          <h3>時間尺度不同</h3>
+          <p>熱的反應偏即時；交通污染可能呈現數週累積關聯。</p>
+        </article>
+        <article class="panel teal-panel">
+          <span class="number teal">02</span>
+          <h3>平均值不是全部</h3>
+          <p>糖尿病、活動量與溫度等因素會改變個人反應。</p>
+        </article>
+        <article class="panel emphasis">
+          <span class="number">03</span>
+          <h3>IoT 讓研究走入日常</h3>
+          <p>它能連結環境與生理訊號，但仍需更精準暴露與介入驗證。</p>
+        </article>
+      </div>
+      <p class="lead" style="margin-top: 2rem">問題不再只是「今天空氣或天氣好不好」，而是「這個環境對這個人的身體造成什麼反應，以及何時可以介入」。</p>
+      <aside class="notes"><strong>講者提示</strong>結尾回到研究價值，不重複所有數字。若有提問，可由目錄快速跳回方法、結果或限制頁。</aside>
+    </section>
+
+    <section class="slide" data-title="參考論文與使用說明">
+      <p class="kicker">References</p>
+      <h2>本簡報依據的兩篇論文</h2>
+      <div class="grid-2">
+        <article class="panel">
+          <span class="eyebrow">2024</span>
+          <h3>Short- and medium-term cumulative effects of traffic-related air pollution on resting heart rate in the elderly: A wearable device study</h3>
+          <p class="small">Chen CH, Lai F, Huang LY, Guo YLL. <em>Ecotoxicology and Environmental Safety</em>. 2024;285:117140.</p>
+          <p class="small"><a href="https://doi.org/10.1016/j.ecoenv.2024.117140">doi:10.1016/j.ecoenv.2024.117140</a></p>
+        </article>
+        <article class="panel teal-panel">
+          <span class="eyebrow">2025</span>
+          <h3>Effects of Heat Adaptation Behaviors on Resting Heart Rate Response to Summer Temperatures in Older Adults: Wearable Device Panel Study</h3>
+          <p class="small">Chen CH, Chen YL, Guo YL, Lai F. <em>JMIR mHealth and uHealth</em>. 2025;13:e67721.</p>
+          <p class="small"><a href="https://doi.org/10.2196/67721">doi:10.2196/67721</a></p>
+        </article>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">↗</span>
+        <div><strong>使用方式</strong><span class="muted">瀏覽器開啟即可離線播放。← →／空白鍵換頁，O 開目錄，N 顯示講者提示；列印時會自動輸出為 16:9 每頁一張。</span></div>
+      </div>
+      <aside class="notes"><strong>講者提示</strong>完成。可列印成 PDF，或直接以瀏覽器全螢幕播放。</aside>
+    </section>
+
+    <nav class="controls" aria-label="簡報控制">
+      <div class="control-group">
+        <button class="control-btn" id="prevBtn" aria-label="上一頁">←</button>
+        <button class="control-btn" id="nextBtn" aria-label="下一頁">→</button>
+        <span class="counter" id="counter" aria-live="polite">1 / 24</span>
+      </div>
+      <div class="control-group">
+        <button class="control-btn text-btn" id="notesBtn" aria-label="顯示或隱藏講者提示">講者提示</button>
+        <button class="control-btn text-btn" id="tocBtn" aria-label="開啟目錄">目錄</button>
+        <button class="control-btn" id="fullscreenBtn" aria-label="切換全螢幕">⛶</button>
+      </div>
+    </nav>
+  </main>
+
+  <dialog id="tocDialog" aria-labelledby="tocTitle">
+    <div class="dialog-head">
+      <h2 id="tocTitle">簡報目錄</h2>
+      <button class="control-btn" id="closeTocBtn" aria-label="關閉目錄">×</button>
+    </div>
+    <div class="toc" id="tocList"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const progressBar = document.getElementById('progressBar');
+      const counter = document.getElementById('counter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const notesBtn = document.getElementById('notesBtn');
+      const tocBtn = document.getElementById('tocBtn');
+      const tocDialog = document.getElementById('tocDialog');
+      const tocList = document.getElementById('tocList');
+      const closeTocBtn = document.getElementById('closeTocBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      let index = 0;
+      let notesVisible = false;
+
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+      function render() {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === index);
+          slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+          const notes = slide.querySelector('.notes');
+          if (notes) notes.classList.toggle('visible', i === index && notesVisible);
+        });
+        progressBar.style.width = `${((index + 1) / slides.length) * 100}%`;
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+        document.title = `${index + 1}. ${slides[index].dataset.title}｜論文導覽`;
+        history.replaceState(null, '', `#${index + 1}`);
+      }
+
+      function goTo(nextIndex) {
+        index = clamp(nextIndex, 0, slides.length - 1);
+        render();
+      }
+
+      slides.forEach((slide, i) => {
+        const button = document.createElement('button');
+        button.innerHTML = `<span class="toc-index">${String(i + 1).padStart(2, '0')}</span>${slide.dataset.title}`;
+        button.addEventListener('click', () => {
+          goTo(i);
+          tocDialog.close();
+        });
+        tocList.appendChild(button);
+      });
+
+      prevBtn.addEventListener('click', () => goTo(index - 1));
+      nextBtn.addEventListener('click', () => goTo(index + 1));
+      notesBtn.addEventListener('click', () => {
+        notesVisible = !notesVisible;
+        notesBtn.setAttribute('aria-pressed', String(notesVisible));
+        render();
+      });
+      tocBtn.addEventListener('click', () => tocDialog.showModal());
+      closeTocBtn.addEventListener('click', () => tocDialog.close());
+      fullscreenBtn.addEventListener('click', async () => {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      });
+
+      document.addEventListener('keydown', event => {
+        if (tocDialog.open && event.key !== 'Escape') return;
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {
+          event.preventDefault();
+          goTo(index + 1);
+        } else if (['ArrowLeft', 'PageUp'].includes(event.key)) {
+          event.preventDefault();
+          goTo(index - 1);
+        } else if (event.key === 'Home') goTo(0);
+        else if (event.key === 'End') goTo(slides.length - 1);
+        else if (event.key.toLowerCase() === 'o') tocDialog.showModal();
+        else if (event.key.toLowerCase() === 'n') notesBtn.click();
+        else if (event.key.toLowerCase() === 'f') fullscreenBtn.click();
+      });
+
+      let touchStartX = null;
+      document.addEventListener('touchstart', event => {
+        touchStartX = event.changedTouches[0].clientX;
+      }, { passive: true });
+      document.addEventListener('touchend', event => {
+        if (touchStartX === null) return;
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 60) goTo(index + (delta < 0 ? 1 : -1));
+        touchStartX = null;
+      }, { passive: true });
+
+      const hashIndex = Number(location.hash.slice(1)) - 1;
+      if (Number.isInteger(hashIndex) && hashIndex >= 0 && hashIndex < slides.length) index = hashIndex;
+      render();
+    })();
+  </script>
+</body>
+</html>

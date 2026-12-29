@@ -1,0 +1,189 @@
+# Local stack for development and the demo network. Devices reach it only through the gateway:
+# mTLS on 8443 (telemetry, heartbeat, certificate renewal) and TLS with a claim token on 8444 (first pairing).
+# 8445 is the Query API (TLS and a bearer token, no client certificate). Grafana, the browser frontend, is
+# published on loopback port 3000 only: it reads both stores through the read-only `telehealth_reader` role.
+# Ingest, device, query and provisioning publish no port, so the certificate headers the gateway forwards cannot be forged.
+name: telehealth-cloud
+
+x-environment: &environment
+  TELEHEALTH_DATABASE_URL: postgresql://telehealth:${TELEHEALTH_DB_PASSWORD:-telehealth}@db:5432/telehealth
+  TELEHEALTH_CONTROL_DATABASE_URL: postgresql://telehealth:${TELEHEALTH_DB_PASSWORD:-telehealth}@control-db:5432/telehealth_control
+  TELEHEALTH_AUTH_CACHE_TTL_S: ${TELEHEALTH_AUTH_CACHE_TTL_S:-60}
+  TELEHEALTH_BACKFILL_WINDOW_S: ${TELEHEALTH_BACKFILL_WINDOW_S:-691200}
+
+services:
+  db:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: telehealth
+      POSTGRES_PASSWORD: ${TELEHEALTH_DB_PASSWORD:-telehealth}
+      POSTGRES_DB: telehealth
+    ports:
+      - "127.0.0.1:${TELEHEALTH_DB_PORT:-5432}:5432"
+    volumes:
+      - telemetry-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telehealth -d telehealth"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The registry lives apart from the telemetry store: a saturated write path must not stop revocation.
+  control-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: telehealth
+      POSTGRES_PASSWORD: ${TELEHEALTH_DB_PASSWORD:-telehealth}
+      POSTGRES_DB: telehealth_control
+    ports:
+      - "127.0.0.1:${TELEHEALTH_CONTROL_DB_PORT:-5433}:5432"
+    volumes:
+      - control-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telehealth -d telehealth_control"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: .
+    command: ["telehealth-cloud", "migrate"]
+    environment:
+      <<: *environment
+      # Gives the read-only role its login in both stores; Grafana connects as it.
+      TELEHEALTH_READER_PASSWORD: ${TELEHEALTH_READER_PASSWORD:-telehealth-reader}
+    depends_on:
+      db:
+        condition: service_healthy
+      control-db:
+        condition: service_healthy
+    restart: "no"
+
+  # Creates the project CA and the gateway's TLS certificate once; later runs find them and do nothing.
+  ca-init:
+    image: smallstep/step-ca:0.30.2
+    user: root
+    entrypoint: ["sh", "/ca-init.sh"]
+    environment:
+      TELEHEALTH_DOMAIN: ${TELEHEALTH_DOMAIN:-telehealth.test}
+      # Space-separated extra names or addresses the gateway certificate must cover (the laptop's hotspot IP).
+      TELEHEALTH_EXTRA_SANS: ${TELEHEALTH_EXTRA_SANS:-}
+    volumes:
+      - ./deploy/ca-init.sh:/ca-init.sh:ro
+      - ca-home:/home/step
+      - ca-signer:/out/signer
+      - ca-gateway:/out/gateway
+    restart: "no"
+
+  ca:
+    image: smallstep/step-ca:0.30.2
+    volumes:
+      - ca-home:/home/step
+    depends_on:
+      ca-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "step", "ca", "health", "--ca-url", "https://localhost:9000", "--root", "/home/step/certs/root_ca.crt"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  provisioning:
+    build: .
+    command: ["telehealth-cloud", "serve", "--role", "provisioning", "--host", "0.0.0.0", "--port", "8081"]
+    environment:
+      <<: *environment
+      TELEHEALTH_CA_URL: https://ca:9000
+      TELEHEALTH_CA_ROOT: /etc/telehealth/signer/root_ca.crt
+      TELEHEALTH_CA_PROVISIONER_KEY: /etc/telehealth/signer/provisioner.json
+    volumes:
+      - ca-signer:/etc/telehealth/signer:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ca:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ingest:
+    build: .
+    environment: *environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Heartbeats and configuration: its own process and pool, and it never opens the telemetry store.
+  device:
+    build: .
+    command: ["telehealth-cloud", "serve", "--role", "device", "--host", "0.0.0.0", "--port", "8082"]
+    environment: *environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Asks a Pi to resend what the cloud lost. One pass at a time even with several replicas.
+  reconciler:
+    build: .
+    command: ["telehealth-cloud", "reconcile", "--interval", "${TELEHEALTH_RECONCILE_INTERVAL_S:-30}"]
+    environment: *environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # The JSON Query API for clients other than Grafana: a bearer token per tenant (`admin issue-query-token`).
+  query:
+    build: .
+    command: ["telehealth-cloud", "serve", "--role", "query", "--host", "0.0.0.0", "--port", "8083"]
+    environment: *environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Browser frontend. One organisation: everyone who logs in sees every deployment. Loopback only, because the
+  # laptop running the stack is also the one with the browser; change the port mapping to share it.
+  grafana:
+    build: ./grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${TELEHEALTH_GRAFANA_ADMIN_PASSWORD:-admin}
+      TELEHEALTH_READER_PASSWORD: ${TELEHEALTH_READER_PASSWORD:-telehealth-reader}
+    ports:
+      - "127.0.0.1:${TELEHEALTH_GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/gateway.conf:/etc/nginx/nginx.conf:ro
+      - ca-gateway:/etc/telehealth/gateway:ro
+    ports:
+      - "${TELEHEALTH_DEVICE_PORT:-8443}:8443"
+      - "${TELEHEALTH_PROVISION_PORT:-8444}:8444"
+      - "${TELEHEALTH_QUERY_PORT:-8445}:8445"
+    depends_on:
+      ingest:
+        condition: service_started
+      device:
+        condition: service_started
+      provisioning:
+        condition: service_started
+      query:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  telemetry-data:
+  control-data:
+  ca-home:
+  ca-signer:
+  ca-gateway:
+  grafana-data:

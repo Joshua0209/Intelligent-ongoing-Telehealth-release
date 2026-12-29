@@ -1,0 +1,2 @@
+# Historical UUID used as the authorization code in a mocked Garmin OAuth test.
+0eae5a46b2a28e14cc1c966751b66b0f6b9a1c02:track-a/cloud/tests/test_garmin_callback.py:generic-api-key:20

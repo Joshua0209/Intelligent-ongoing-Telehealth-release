@@ -1,0 +1,12 @@
+% 實物照片加標籤；座標是裁切後照片的 0.768 倍像素（slides_shared.py 的 1568 寬座標減去裁切起點）
+\begin{tikzpicture}[font=\figfont,x=0.192pt,y=-0.192pt,
+  tag/.style={fill=white,draw=rptblue,line width=0.5pt,inner sep=1.6pt,rounded corners=0.6pt},
+  lead/.style={rptblue,line width=0.7pt},dot/.style={fill=rptblue,draw=white,line width=0.4pt}]
+  \node[anchor=north west,inner sep=0] at (0,0) {\includegraphics[width=\columnwidth]{figures/photo-devices.jpg}};
+  \foreach \px/\py/\cx/\cy/\name in {358/313/150/120/溫濕度 DHT22,162/425/110/300/光線,432/387/545/70/PM2.5 GP2Y1010,310/520/129/600/一氧化碳 MQ-7,450/459/545/330/麥克風,820/475/690/250/Raspberry Pi,872/553/720/672/Arduino UNO,1020/523/1130/660/麵包板,829/57/990/50/風扇,985/383/1140/285/行動電源} {
+    \draw[white,line width=1.6pt] (\px,\py) -- (\cx,\cy);
+    \draw[lead] (\px,\py) -- (\cx,\cy);
+    \filldraw[dot] (\px,\py) circle[radius=8];
+    \node[tag] at (\cx,\cy) {\name};
+  }
+\end{tikzpicture}

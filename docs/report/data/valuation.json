@@ -1,0 +1,168 @@
+{
+ "assumptions": {
+  "participants_per_study": 100,
+  "years": 3,
+  "discount_rate": 0.05,
+  "ntd_per_usd": 33.0,
+  "ntd_per_hour": 500,
+  "development_hours": 140,
+  "maintenance_hours_per_month": 10,
+  "labfront_included_participants": 20,
+  "labfront_advanced_usd_per_year": 1250.0,
+  "labfront_advanced_extra_participant_usd": 25.0,
+  "labfront_basic_usd_per_year": 500.0,
+  "labfront_basic_extra_participant_usd": 10.0,
+  "labfront_developer_access_usd": 4000.0,
+  "aws_usd_per_day": 5.8,
+  "token_secret_usd_per_participant_month": 0.4
+ },
+ "programmatic_access": {
+  "1": {
+   "buy_ntd": 417783,
+   "build_ntd": 466780,
+   "npv_ntd": -48997,
+   "payback_years": null
+  },
+  "2": {
+   "buy_ntd": 642451,
+   "build_ntd": 509916,
+   "npv_ntd": 132534,
+   "payback_years": 0.44
+  },
+  "3": {
+   "buy_ntd": 867119,
+   "build_ntd": 553052,
+   "npv_ntd": 314066,
+   "payback_years": 0.31
+  }
+ },
+ "manual_download_basic_plan": {
+  "2": {
+   "buy_ntd": 206695,
+   "build_ntd": 509916,
+   "npv_ntd": -303222,
+   "payback_years": null
+  },
+  "8": {
+   "buy_ntd": 745898,
+   "build_ntd": 768734,
+   "npv_ntd": -22836,
+   "payback_years": null
+  },
+  "9": {
+   "buy_ntd": 835765,
+   "build_ntd": 811870,
+   "npv_ntd": 23895,
+   "payback_years": 2.03
+  }
+ },
+ "break_even_2_studies": {
+  "development_hours": 405,
+  "maintenance_hours_per_month": 18.1,
+  "ntd_per_hour": 784
+ },
+ "cloud_usd_per_device_month": {
+  "40": 4.81,
+  "500": 0.75
+ },
+ "hardware": {
+  "parts_ntd": {
+   "current": {
+    "Raspberry Pi 4 4GB": 3980,
+    "Arduino UNO R3": 819,
+    "DHT22": 260,
+    "GP2Y1014AU0F": 135,
+    "MQ-7": 60,
+    "Grove light sensor": 100,
+    "MAX4466 microphone": 80,
+    "power supply": 330,
+    "microSD 64GB": 475
+   },
+   "second_version": {
+    "ESP32-DevKitC": 207,
+    "SHT41 module": 200,
+    "PMS5003 with adapter": 599,
+    "GY-30 (BH1750)": 37,
+    "MQ-7": 60,
+    "MAX4466 microphone": 80,
+    "power supply": 330,
+    "microSD module": 38,
+    "microSD 8GB": 319
+   }
+  },
+  "per_set_ntd": {
+   "current": 6239,
+   "second_version": 1870
+  },
+  "this_project_ntd": {
+   "bought": 280,
+   "lent_by_the_course": 12198,
+   "watches_lent_by_the_mentor": 9380
+  },
+  "per_participant_ntd": {
+   "study_that_owns_watches": 7038,
+   "customer_without_watches": 11728
+  }
+ },
+ "future_work": {
+  "project": {
+   "hours": 140,
+   "work_items": 16,
+   "weeks": 5
+  },
+  "hours_per_item": 8.75,
+  "hours_per_week": 28.0,
+  "wearable_set_ntd": 17038,
+  "cloud_month_ntd": 5822,
+  "stages": {
+   "sensors": {
+    "weeks": 3,
+    "cloud_months": 0,
+    "equipment_ntd": 35180,
+    "cloud_ntd": 0,
+    "equipment_and_cloud_ntd": 35180,
+    "work_items": 5,
+    "hours": 44
+   },
+   "watch_over_bluetooth": {
+    "weeks": 2,
+    "cloud_months": 0,
+    "equipment_ntd": 0,
+    "cloud_ntd": 0,
+    "equipment_and_cloud_ntd": 0,
+    "work_items": 4,
+    "hours": 35
+   },
+   "trial_10_people": {
+    "weeks": 7,
+    "cloud_months": 2,
+    "equipment_ntd": 170380,
+    "cloud_ntd": 11644,
+    "equipment_and_cloud_ntd": 182024,
+    "work_items": 8,
+    "hours": 90
+   },
+   "personal_environment_test_20_people": {
+    "weeks": 47,
+    "cloud_months": 11,
+    "equipment_ntd": 170380,
+    "cloud_ntd": 64039,
+    "equipment_and_cloud_ntd": 234419,
+    "work_items": 9,
+    "hours": 189
+   }
+  },
+  "equipment_and_cloud_ntd": 451623,
+  "hours": 358,
+  "times_this_project": 2.56,
+  "hardware_revision": {
+   "weeks": 3,
+   "cloud_months": 0,
+   "equipment_ntd": 3740,
+   "cloud_ntd": 0,
+   "equipment_and_cloud_ntd": 3740,
+   "work_items": 5,
+   "hours": 44
+  }
+ }
+}

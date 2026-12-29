@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>身邊量到的，和測站差很多</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">身邊量到的，和測站差很多</text>
+<rect x="32" y="84" width="600" height="500" rx="4" fill="#e6f3e9" stroke="none" stroke-width="1.5"/>
+<path d="M32,140 V88 Q32,84 36,84 H628 Q632,84 632,88 V140 Z" fill="#cbe5d1"/>
+<line x1="32" y1="140" x2="632" y2="140" stroke="#5f9a70" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="32" y="84" width="600" height="500" rx="4" fill="none" stroke="#5f9a70" stroke-width="1.5"/>
+<text x="50" y="122.1" font-size="28" font-weight="700" fill="#17442a" text-anchor="start" >溫度</text>
+<text x="408" y="348.0" font-size="200" font-weight="700" fill="#17442a" text-anchor="end" >+5</text>
+<text x="422" y="348.0" font-size="52" font-weight="700" fill="#17442a" text-anchor="start" >°C</text>
+<text x="332.0" y="434.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="middle" >uno-01 +5.5　uno-002 +4.9</text>
+<line x1="72" y1="476" x2="592" y2="476" stroke="#5f9a70" stroke-width="1" stroke-linecap="butt"/>
+<text x="332.0" y="538.0" font-size="32" font-weight="700" fill="#111111" text-anchor="middle" >五個測站彼此只差約 0.9 °C</text>
+<rect x="648" y="84" width="600" height="500" rx="4" fill="#e6f3e9" stroke="none" stroke-width="1.5"/>
+<path d="M648,140 V88 Q648,84 652,84 H1244 Q1248,84 1248,88 V140 Z" fill="#cbe5d1"/>
+<line x1="648" y1="140" x2="1248" y2="140" stroke="#5f9a70" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="648" y="84" width="600" height="500" rx="4" fill="none" stroke="#5f9a70" stroke-width="1.5"/>
+<text x="666" y="122.1" font-size="28" font-weight="700" fill="#17442a" text-anchor="start" >相對濕度</text>
+<text x="1046" y="348.0" font-size="200" font-weight="700" fill="#17442a" text-anchor="end" >−36</text>
+<text x="1060" y="348.0" font-size="52" font-weight="700" fill="#17442a" text-anchor="start" >%RH</text>
+<text x="948.0" y="434.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="middle" >uno-01 −35.8　uno-002 −35.6</text>
+<line x1="688" y1="476" x2="1208" y2="476" stroke="#5f9a70" stroke-width="1" stroke-linecap="butt"/>
+<text x="948.0" y="538.0" font-size="32" font-weight="700" fill="#111111" text-anchor="middle" >五個測站彼此只差約 10 %RH</text>
+<text x="32" y="634.0" font-size="22" font-weight="400" fill="#44566d" text-anchor="start" >兩台 UNO 減氣象署測站，2026-12-14 至 12-20 逐時差的平均。</text>
+<text x="32" y="667.0" font-size="22" font-weight="400" fill="#44566d" text-anchor="start" >感測器未校正、沒有同地參考儀器：這是讀值的差異，不是準確度。</text>
+</svg>

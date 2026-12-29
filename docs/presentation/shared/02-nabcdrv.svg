@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>NABCDRV：量現在的環境，預測明天的靜息心率</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">NABCDRV：量現在的環境，預測明天的靜息心率</text>
+<rect x="170" y="76" width="532.0" height="438" rx="4" fill="#e6f3e9" stroke="none" stroke-width="1.5"/>
+<path d="M170,120 V80 Q170,76 174,76 H698.0 Q702.0,76 702.0,80 V120 Z" fill="#cbe5d1"/>
+<line x1="170" y1="120" x2="702.0" y2="120" stroke="#5f9a70" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="170" y="76" width="532.0" height="438" rx="4" fill="none" stroke="#5f9a70" stroke-width="1.5"/>
+<text x="188" y="105.9" font-size="22" font-weight="700" fill="#17442a" text-anchor="start" ></text>
+<g transform="translate(188.00 84.00) scale(1.1667)"><path fill="#2b5c9a" d="M17 3h4v2h-4zm0 4h4v2h-4zm0 4h4v2h-3.25l-.75-.9zm4 4v2h-2c0-.69-.1-1.37-.29-2zM7 3v2H3V3zm0 4v2H3V7zm0 4v1.1l-.75.9H3v-2zm-4 4h2.29c-.19.63-.29 1.31-.29 2H3zm12-2V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-2.21 1.66-2.66 4.79-1 7s4.79 2.66 7 1s2.66-4.79 1-7a4.7 4.7 0 0 0-1-1m-3-9c.55 0 1 .45 1 1v3h-2V5c0-.55.45-1 1-1"/></g>
+<text x="228" y="107.0" font-size="24" font-weight="700" fill="#17442a" text-anchor="start" >Track A　現在的身邊環境</text>
+<rect x="716.0" y="76" width="532.0" height="438" rx="4" fill="#fcefdc" stroke="none" stroke-width="1.5"/>
+<path d="M716.0,120 V80 Q716.0,76 720.0,76 H1244.0 Q1248.0,76 1248.0,80 V120 Z" fill="#f6dbb4"/>
+<line x1="716.0" y1="120" x2="1248.0" y2="120" stroke="#c4903f" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="716.0" y="76" width="532.0" height="438" rx="4" fill="none" stroke="#c4903f" stroke-width="1.5"/>
+<text x="734.0" y="105.9" font-size="22" font-weight="700" fill="#5a3a08" text-anchor="start" ></text>
+<g transform="translate(734.00 84.00) scale(1.1667)"><path fill="#2b5c9a" d="M7.5 4A5.5 5.5 0 0 0 2 9.5c0 .5.09 1 .22 1.5H6.3l1.27-3.37c.3-.8 1.48-.88 1.86 0L11.5 13l.59-1.42c.13-.33.48-.58.91-.58h8.78c.13-.5.22-1 .22-1.5A5.5 5.5 0 0 0 16.5 4c-1.86 0-3.5.93-4.5 2.34C11 4.93 9.36 4 7.5 4M3 12.5a1 1 0 0 0-1 1a1 1 0 0 0 1 1h2.44L11 20c1 .9 1 .9 2 0l5.56-5.5H21a1 1 0 0 0 1-1a1 1 0 0 0-1-1h-7.6l-.93 2.3c-.4 1.01-1.55.87-1.92.03L8.5 9.5l-.96 2.33c-.15.38-.49.67-.94.67z"/></g>
+<text x="774.0" y="107.0" font-size="24" font-weight="700" fill="#5a3a08" text-anchor="start" >Track B　明天的靜息心率</text>
+<rect x="32" y="123" width="124" height="60" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="63" y="165.0" font-size="34" font-weight="700" fill="#10253f" text-anchor="middle" >N</text>
+<text x="90" y="162.0" font-size="24" font-weight="700" fill="#10253f" text-anchor="start" >需求</text>
+<text x="190" y="163.0" font-size="28" font-weight="700" fill="#111111" text-anchor="start" >測站在 1.6 公里外，身邊沒量到</text>
+<text x="736.0" y="163.0" font-size="28" font-weight="700" fill="#111111" text-anchor="start" >僅看紀錄沒有未來生理狀態 insight</text>
+<rect x="32" y="189" width="124" height="60" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="63" y="231.0" font-size="34" font-weight="700" fill="#10253f" text-anchor="middle" >A</text>
+<text x="90" y="228.0" font-size="24" font-weight="700" fill="#10253f" text-anchor="start" >解法</text>
+<line x1="170" y1="186" x2="702.0" y2="186" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="190" y="229.0" font-size="28" font-weight="700" fill="#111111" text-anchor="start" >UNO＋Pi＋手錶，同一條時間軸</text>
+<line x1="716.0" y1="186" x2="1248.0" y2="186" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="736.0" y="229.0" font-size="28" font-weight="700" fill="#111111" text-anchor="start" >個人化 RHR 分布預測與特徵歸因</text>
+<rect x="32" y="255" width="124" height="60" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="63" y="297.0" font-size="34" font-weight="700" fill="#44566d" text-anchor="middle" >B</text>
+<text x="90" y="294.0" font-size="24" font-weight="400" fill="#44566d" text-anchor="start" >效益</text>
+<line x1="170" y1="252" x2="702.0" y2="252" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="190" y="295.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="start" >環境和身體一頁看完</text>
+<line x1="716.0" y1="252" x2="1248.0" y2="252" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="736.0" y="295.0" font-size="28" font-weight="400" fill="#44566d" text-anchor="start" >提前一天留意</text>
+<rect x="32" y="321" width="124" height="92" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="63" y="379.0" font-size="34" font-weight="700" fill="#10253f" text-anchor="middle" >C</text>
+<text x="90" y="376.0" font-size="24" font-weight="700" fill="#10253f" text-anchor="start" >競爭</text>
+<line x1="170" y1="318" x2="702.0" y2="318" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="190" y="356.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="start" >空品計、HeatSuite 較準，但要自己對齊或換錶</text>
+<text x="190" y="394.0" font-size="26" font-weight="700" fill="#111111" text-anchor="start" >我們接研究已在用的 Garmin，自動疊圖</text>
+<line x1="716.0" y1="318" x2="1248.0" y2="318" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="736.0" y="356.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="start" >替代做法：只用今天的心率推估明天</text>
+<text x="736.0" y="394.0" font-size="26" font-weight="700" fill="#111111" text-anchor="start" >相較單變量回歸，分布預測誤差降低 6.3%</text>
+<rect x="32" y="419" width="124" height="92" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="63" y="477.0" font-size="34" font-weight="700" fill="#44566d" text-anchor="middle" >D</text>
+<text x="90" y="474.0" font-size="24" font-weight="400" fill="#44566d" text-anchor="start" >設計</text>
+<line x1="170" y1="416" x2="702.0" y2="416" stroke="#5f9a70" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="190" y="454.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="start" >UNO → Pi → AWS → Grafana</text>
+<text x="190" y="492.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >兩組實機已連續運作一週</text>
+<line x1="716.0" y1="416" x2="1248.0" y2="416" stroke="#c4903f" stroke-width="0.7" stroke-linecap="butt"/>
+<text x="736.0" y="454.0" font-size="23" font-weight="400" fill="#44566d" text-anchor="start" >LightGBM，87 位台北高齡者的紀錄</text>
+<text x="736.0" y="492.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >模型已上線，測試平均誤差約 2 bpm</text>
+<rect x="32" y="524" width="124" height="96" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="63" y="584.0" font-size="34" font-weight="700" fill="#44566d" text-anchor="middle" >R</text>
+<text x="90" y="581.0" font-size="24" font-weight="400" fill="#44566d" text-anchor="start" >資源</text>
+<rect x="170" y="524" width="1078" height="96" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="190" y="562.2" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >器材借自課程，手錶 Vivosmart 5 向合作業師借用</text>
+<text x="190" y="600.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >另買麥克風、MQ-7 各 2 個，約 NT$300；AWS 抵免後 US$0</text>
+<rect x="32" y="630" width="124" height="62" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="63" y="673.0" font-size="34" font-weight="700" fill="#44566d" text-anchor="middle" >V</text>
+<text x="90" y="670.0" font-size="24" font-weight="400" fill="#44566d" text-anchor="start" >估值</text>
+<rect x="170" y="630" width="1078" height="62" rx="3" fill="#ffffff" stroke="#c9ced6" stroke-width="1.1"/>
+<text x="190" y="670.1" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >Labfront 程式取資料 US$4,000 起，我們自建接收</text>
+</svg>

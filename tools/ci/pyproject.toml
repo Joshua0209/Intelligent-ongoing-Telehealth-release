@@ -1,0 +1,4 @@
+# Only configures pytest for the CI helpers; they are scripts, not an installable package.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

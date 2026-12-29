@@ -1,0 +1,71 @@
+name: 'Track A v2: boot line, sample lines, temperature, humidity, light, dust, CO and sound'
+version: 1
+author: 'Track A PoC'
+
+# Run from track-a/firmware after `pio run -e uno-fast` and `./chips/build.sh`:
+#   wokwi-cli . --scenario scenarios/sensor-changes.yaml --timeout 60000
+# Needs WOKWI_CLI_TOKEN. uno-fast samples every 5 s.
+#
+# Dust is the six-pin custom chip in chips/: its Vo is 0 V unless the firmware
+# pulses D2 low, so a wrong D2 wire or polarity shows up as "dust_raw":0. On the
+# UNO's 5 V ADC reference outputVolts 2.5 reads 512, 5 reads 1023, 0 reads 0.
+#
+# CO is Wokwi's MQ2 module standing in for the MQ-7 (same four pins). At its
+# default 400 ppm it reads 907; that number belongs to the MQ2 model, not to an
+# MQ-7, so every dust sample line below ends with "co_raw":907,"sound_raw":0}.
+#
+# Sound is the three-pin custom chip in chips/ (a stand-in for a MAX4466
+# breakout): OUT is a 2.5 V bias (VCC/2 on the 5 V rail) plus a 1 kHz square
+# wave of peak amplitudeVolts. The firmware window RMS is about amplitudeVolts / 5 * 1023
+# counts, so the default 0 reads exactly 0 and 1 V reads about 205. The
+# 1 V check is a prefix ("sound_raw":20 is 200-209) because wait-serial only
+# matches text; the window is not a whole number of square-wave periods.
+#
+# wait-serial only matches text, so the light check is a prefix. On the Wokwi
+# photoresistor model a darker scene gives a larger ADC value (1 lux is about
+# 985); a real Grove light sensor may run the other way.
+steps:
+  - wait-serial: '{"type":"boot","firmware_version":"0.5.1","sensor_revision":"dht22-ldr-gp2y-mq7-max4466-r5","interval_ms":5000}'
+  - wait-serial: '{"type":"sample","seq":0,'
+  - wait-serial: '"temp_c":28.0,"rh_pct":65.0'
+  - wait-serial: '"dust_raw":512,"co_raw":907,"sound_raw":0}'
+
+  - set-control:
+      part-id: dht
+      name: temperature
+      value: 35
+  - set-control:
+      part-id: dht
+      name: humidity
+      value: 40
+  - wait-serial: '"temp_c":35.0,"rh_pct":40.0'
+
+  - set-control:
+      part-id: light
+      name: lux
+      value: 1
+  - wait-serial: '"light_raw":98'
+
+  - set-control:
+      part-id: dust
+      name: outputVolts
+      value: 5
+  - wait-serial: '"dust_raw":1023,"co_raw":907,"sound_raw":0}'
+
+  - set-control:
+      part-id: dust
+      name: outputVolts
+      value: 0
+  - wait-serial: '"dust_raw":0,"co_raw":907,"sound_raw":0}'
+
+  - set-control:
+      part-id: mic
+      name: amplitudeVolts
+      value: 1
+  - wait-serial: '"sound_raw":20'
+
+  - set-control:
+      part-id: mic
+      name: amplitudeVolts
+      value: 0
+  - wait-serial: '"sound_raw":0}'

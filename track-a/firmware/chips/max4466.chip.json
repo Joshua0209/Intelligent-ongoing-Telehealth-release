@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "MAX4466 mic amplifier",
+  "author": "Track A PoC",
+  "pins": ["VCC", "GND", "OUT", "", "", ""],
+  "controls": [
+    {
+      "id": "amplitudeVolts",
+      "label": "OUT square-wave peak amplitude (V)",
+      "type": "range",
+      "min": 0,
+      "max": 2.5,
+      "step": 0.01
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[wokwi]
+version = 1
+firmware = '.pio/build/uno-fast/firmware.hex'
+elf = '.pio/build/uno-fast/firmware.elf'
+
+# Serial port of the simulated UNO, readable with pyserial:
+#   serial_for_url('rfc2217://localhost:4000', baudrate=115200)
+rfc2217ServerPort = 4000
+
+# The 6-pin dust sensor Wokwi does not have. Build all chips first: ./chips/build.sh
+[[chip]]
+name = 'gp2y1010'
+binary = 'chips/gp2y1010.chip.wasm'
+
+# The MAX4466 microphone amplifier Wokwi does not have (output only: 2.5 V bias plus a 1 kHz square wave).
+[[chip]]
+name = 'max4466'
+binary = 'chips/max4466.chip.wasm'
+
+# The 220 uF capacitor on the dust sensor's LED supply. Wokwi does not simulate capacitors, so this chip does nothing; it only draws the part and its polarity.
+[[chip]]
+name = 'cap-220uf'
+binary = 'chips/cap-220uf.chip.wasm'

@@ -1,0 +1,7757 @@
+{
+  "protocol_version": "1.1",
+  "status": "complete",
+  "exploratory": false,
+  "window": {
+    "first_day": "2026-12-14",
+    "last_day": "2026-12-20",
+    "stamps": 168
+  },
+  "devices": {
+    "uno-01": {
+      "burst_hours": 72,
+      "primary_temp_hours": 167,
+      "primary_rh_hours": 167
+    },
+    "uno-002": {
+      "burst_hours": 0,
+      "primary_temp_hours": 146,
+      "primary_rh_hours": 146
+    }
+  },
+  "stations": {
+    "466920": {
+      "valid_temp_share": 1.0,
+      "valid_rh_share": 1.0,
+      "used": true
+    },
+    "C0AH10": {
+      "valid_temp_share": 0.9405,
+      "valid_rh_share": 0.9405,
+      "used": true
+    },
+    "C0AC70": {
+      "valid_temp_share": 0.9881,
+      "valid_rh_share": 0.9881,
+      "used": true
+    },
+    "C0AC80": {
+      "valid_temp_share": 0.9345,
+      "valid_rh_share": 0.9345,
+      "used": true
+    },
+    "C0AH70": {
+      "valid_temp_share": 1.0,
+      "valid_rh_share": 1.0,
+      "used": true
+    }
+  },
+  "station_spread": {
+    "temp_c": {
+      "versus_primary": {
+        "C0AH10": {
+          "n": 158,
+          "median_abs": 0.5,
+          "p90_abs": 1.0
+        },
+        "C0AC70": {
+          "n": 166,
+          "median_abs": 0.2,
+          "p90_abs": 0.6
+        },
+        "C0AC80": {
+          "n": 157,
+          "median_abs": 0.7,
+          "p90_abs": 1.4
+        },
+        "C0AH70": {
+          "n": 168,
+          "median_abs": 0.4,
+          "p90_abs": 0.7
+        }
+      },
+      "across": {
+        "n": 168,
+        "median_range": 0.9,
+        "p90_range": 1.6
+      }
+    },
+    "rh_pct": {
+      "versus_primary": {
+        "C0AH10": {
+          "n": 158,
+          "median_abs": 3.0,
+          "p90_abs": 6.0
+        },
+        "C0AC70": {
+          "n": 166,
+          "median_abs": 2.0,
+          "p90_abs": 5.0
+        },
+        "C0AC80": {
+          "n": 157,
+          "median_abs": 8.0,
+          "p90_abs": 16.0
+        },
+        "C0AH70": {
+          "n": 168,
+          "median_abs": 6.0,
+          "p90_abs": 8.0
+        }
+      },
+      "across": {
+        "n": 168,
+        "median_range": 10.0,
+        "p90_range": 16.0
+      }
+    }
+  },
+  "primary_cells_released": 6,
+  "primary_cells_total": 6,
+  "cells": [
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 167,
+      "days": 7,
+      "bias": 5.5436,
+      "median_diff": 5.1933,
+      "sd_diff": 3.1905,
+      "loa_low": -0.7097,
+      "loa_high": 11.7968,
+      "mae": 5.75,
+      "rmse": 6.3913,
+      "pearson_r": 0.1031,
+      "spearman_rho": 0.1006,
+      "slope": 0.0651,
+      "intercept": 23.5068,
+      "share_within_tight": 0.0359,
+      "share_within_loose": 0.0778,
+      "share_beyond_far": 0.8383,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.69,
+          7.5186
+        ],
+        "mae": [
+          4.0688,
+          7.5898
+        ],
+        "rmse": [
+          4.5001,
+          8.0413
+        ],
+        "pearson_r": [
+          -0.188,
+          0.4399
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.3057,
+          "mae": 6.3057
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.4659,
+          "mae": 7.4659
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.0116,
+          "mae": 4.72
+        },
+        "evening": {
+          "n": 42,
+          "bias": 4.7959,
+          "mae": 4.9085
+        }
+      },
+      "daily_range": {
+        "days": 7,
+        "sensor_range_median": 3.6041,
+        "station_range_median": 4.7,
+        "range_diff_median": 1.1754,
+        "range_ratio_median": 1.3143
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": 5.5228,
+      "median_diff": 5.1742,
+      "sd_diff": 3.1792,
+      "loa_low": -0.7085,
+      "loa_high": 11.754,
+      "mae": 5.7304,
+      "rmse": 6.3677,
+      "pearson_r": 0.1103,
+      "spearman_rho": 0.1141,
+      "slope": 0.069,
+      "intercept": 23.4174,
+      "share_within_tight": 0.0361,
+      "share_within_loose": 0.0783,
+      "share_beyond_far": 0.8434,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.7155,
+          7.5146
+        ],
+        "mae": [
+          4.1922,
+          7.6183
+        ],
+        "rmse": [
+          4.6179,
+          8.0153
+        ],
+        "pearson_r": [
+          -0.146,
+          0.4619
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.2885,
+          "mae": 6.2885
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.4571,
+          "mae": 7.4571
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.0302,
+          "mae": 4.7371
+        },
+        "evening": {
+          "n": 41,
+          "bias": 4.7034,
+          "mae": 4.8199
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": 6.4218,
+      "median_diff": 6.7058,
+      "sd_diff": 3.0838,
+      "loa_low": 0.3776,
+      "loa_high": 12.4659,
+      "mae": 6.4218,
+      "rmse": 7.1168,
+      "pearson_r": 0.2571,
+      "spearman_rho": 0.1772,
+      "slope": 0.1905,
+      "intercept": 21.457,
+      "share_within_tight": 0.0421,
+      "share_within_loose": 0.0842,
+      "share_beyond_far": 0.8632,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          3.6687,
+          8.6014
+        ],
+        "mae": [
+          3.6687,
+          8.6014
+        ],
+        "rmse": [
+          4.1084,
+          9.0406
+        ],
+        "pearson_r": [
+          -0.237,
+          0.7208
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": 6.9066,
+          "mae": 6.9066
+        },
+        "morning": {
+          "n": 16,
+          "bias": 8.3445,
+          "mae": 8.3445
+        },
+        "midday": {
+          "n": 26,
+          "bias": 5.368,
+          "mae": 5.368
+        },
+        "evening": {
+          "n": 24,
+          "bias": 5.6956,
+          "mae": 5.6956
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 167,
+      "days": 7,
+      "bias": -35.7763,
+      "median_diff": -35.5292,
+      "sd_diff": 6.7882,
+      "loa_low": -49.0813,
+      "loa_high": -22.4713,
+      "mae": 35.7763,
+      "rmse": 36.4108,
+      "pearson_r": 0.4403,
+      "spearman_rho": 0.4303,
+      "slope": 0.266,
+      "intercept": 26.1956,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.994,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.6434,
+          -32.9187
+        ],
+        "mae": [
+          32.9187,
+          38.6434
+        ],
+        "rmse": [
+          33.4724,
+          39.1607
+        ],
+        "pearson_r": [
+          0.1655,
+          0.6044
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -34.9286,
+          "mae": 34.9286
+        },
+        "morning": {
+          "n": 28,
+          "bias": -35.7605,
+          "mae": 35.7605
+        },
+        "midday": {
+          "n": 42,
+          "bias": -34.5737,
+          "mae": 34.5737
+        },
+        "evening": {
+          "n": 42,
+          "bias": -38.0995,
+          "mae": 38.0995
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -35.7393,
+      "median_diff": -35.5604,
+      "sd_diff": 6.7678,
+      "loa_low": -49.0042,
+      "loa_high": -22.4745,
+      "mae": 35.7393,
+      "rmse": 36.3707,
+      "pearson_r": 0.4443,
+      "spearman_rho": 0.4344,
+      "slope": 0.2648,
+      "intercept": 26.3552,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.994,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.6395,
+          -32.7927
+        ],
+        "mae": [
+          32.7927,
+          38.6395
+        ],
+        "rmse": [
+          33.3541,
+          39.202
+        ],
+        "pearson_r": [
+          0.1656,
+          0.5964
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -34.8689,
+          "mae": 34.8689
+        },
+        "morning": {
+          "n": 28,
+          "bias": -35.627,
+          "mae": 35.627
+        },
+        "midday": {
+          "n": 42,
+          "bias": -34.6253,
+          "mae": 34.6253
+        },
+        "evening": {
+          "n": 41,
+          "bias": -38.125,
+          "mae": 38.125
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -37.0333,
+      "median_diff": -37.6508,
+      "sd_diff": 6.3387,
+      "loa_low": -49.4571,
+      "loa_high": -24.6094,
+      "mae": 37.0333,
+      "rmse": 37.5662,
+      "pearson_r": 0.4796,
+      "spearman_rho": 0.3963,
+      "slope": 0.3495,
+      "intercept": 19.0115,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -38.8635,
+          -34.0782
+        ],
+        "mae": [
+          34.0782,
+          38.8635
+        ],
+        "rmse": [
+          34.7533,
+          39.4124
+        ],
+        "pearson_r": [
+          -0.1145,
+          0.7807
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -35.2962,
+          "mae": 35.2962
+        },
+        "morning": {
+          "n": 16,
+          "bias": -38.7397,
+          "mae": 38.7397
+        },
+        "midday": {
+          "n": 26,
+          "bias": -37.8543,
+          "mae": 37.8543
+        },
+        "evening": {
+          "n": 24,
+          "bias": -37.1052,
+          "mae": 37.1052
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 167,
+      "days": 7,
+      "bias": -3.3067,
+      "median_diff": -3.2106,
+      "sd_diff": 3.0676,
+      "loa_low": -9.3191,
+      "loa_high": 2.7057,
+      "mae": 3.7472,
+      "rmse": 4.5042,
+      "pearson_r": 0.1949,
+      "spearman_rho": 0.1876,
+      "slope": 0.1555,
+      "intercept": 10.5923,
+      "share_within_tight": 0.1617,
+      "share_within_loose": 0.2934,
+      "share_beyond_far": 0.5329,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9263,
+          -1.5184
+        ],
+        "mae": [
+          2.4928,
+          5.0193
+        ],
+        "rmse": [
+          3.148,
+          5.6451
+        ],
+        "pearson_r": [
+          -0.1113,
+          0.4552
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.0624,
+          "mae": 2.9352
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.2461,
+          "mae": 2.049
+        },
+        "midday": {
+          "n": 42,
+          "bias": -4.8711,
+          "mae": 4.8711
+        },
+        "evening": {
+          "n": 42,
+          "bias": -4.7455,
+          "mae": 4.8186
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -3.3086,
+      "median_diff": -3.2317,
+      "sd_diff": 3.0591,
+      "loa_low": -9.3045,
+      "loa_high": 2.6873,
+      "mae": 3.746,
+      "rmse": 4.4999,
+      "pearson_r": 0.1981,
+      "spearman_rho": 0.1868,
+      "slope": 0.157,
+      "intercept": 10.5748,
+      "share_within_tight": 0.1747,
+      "share_within_loose": 0.2952,
+      "share_beyond_far": 0.5361,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9586,
+          -1.5724
+        ],
+        "mae": [
+          2.5323,
+          4.9995
+        ],
+        "rmse": [
+          3.1539,
+          5.6038
+        ],
+        "pearson_r": [
+          -0.0958,
+          0.4588
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.0557,
+          "mae": 2.9085
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.211,
+          "mae": 2.0156
+        },
+        "midday": {
+          "n": 42,
+          "bias": -4.8719,
+          "mae": 4.8719
+        },
+        "evening": {
+          "n": 41,
+          "bias": -4.8204,
+          "mae": 4.898
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -2.6664,
+      "median_diff": -2.4597,
+      "sd_diff": 2.9386,
+      "loa_low": -8.426,
+      "loa_high": 3.0933,
+      "mae": 3.2473,
+      "rmse": 3.9565,
+      "pearson_r": 0.3766,
+      "spearman_rho": 0.3898,
+      "slope": 0.2891,
+      "intercept": 8.8237,
+      "share_within_tight": 0.2211,
+      "share_within_loose": 0.3368,
+      "share_beyond_far": 0.4316,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -4.8699,
+          -0.7224
+        ],
+        "mae": [
+          1.9339,
+          4.8699
+        ],
+        "rmse": [
+          2.3752,
+          5.2936
+        ],
+        "pearson_r": [
+          -0.0761,
+          0.7344
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -1.4567,
+          "mae": 2.6708
+        },
+        "morning": {
+          "n": 16,
+          "bias": -0.8444,
+          "mae": 1.9014
+        },
+        "midday": {
+          "n": 26,
+          "bias": -4.2374,
+          "mae": 4.2374
+        },
+        "evening": {
+          "n": 24,
+          "bias": -3.6407,
+          "mae": 3.7688
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 157,
+      "days": 7,
+      "bias": 6.0886,
+      "median_diff": 5.9908,
+      "sd_diff": 3.235,
+      "loa_low": -0.252,
+      "loa_high": 12.4292,
+      "mae": 6.2955,
+      "rmse": 6.8898,
+      "pearson_r": 0.045,
+      "spearman_rho": 0.0447,
+      "slope": 0.0289,
+      "intercept": 24.1767,
+      "share_within_tight": 0.0255,
+      "share_within_loose": 0.0828,
+      "share_beyond_far": 0.879,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.0935,
+          7.9709
+        ],
+        "mae": [
+          4.5939,
+          8.0398
+        ],
+        "rmse": [
+          5.0043,
+          8.4178
+        ],
+        "pearson_r": [
+          -0.2311,
+          0.4094
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": 6.6918,
+          "mae": 6.6918
+        },
+        "morning": {
+          "n": 24,
+          "bias": 8.728,
+          "mae": 8.728
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.5259,
+          "mae": 5.2105
+        },
+        "evening": {
+          "n": 40,
+          "bias": 5.3766,
+          "mae": 5.4698
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 3.652,
+        "station_range_median": 3.9,
+        "range_diff_median": 0.8577,
+        "range_ratio_median": 1.1899
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": 6.0641,
+      "median_diff": 5.9763,
+      "sd_diff": 3.2213,
+      "loa_low": -0.2497,
+      "loa_high": 12.3779,
+      "mae": 6.272,
+      "rmse": 6.8618,
+      "pearson_r": 0.0529,
+      "spearman_rho": 0.0577,
+      "slope": 0.0336,
+      "intercept": 24.0729,
+      "share_within_tight": 0.0192,
+      "share_within_loose": 0.0769,
+      "share_beyond_far": 0.8782,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.2047,
+          7.959
+        ],
+        "mae": [
+          4.6757,
+          8.0483
+        ],
+        "rmse": [
+          5.1432,
+          8.3934
+        ],
+        "pearson_r": [
+          -0.2114,
+          0.4086
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": 6.671,
+          "mae": 6.671
+        },
+        "morning": {
+          "n": 24,
+          "bias": 8.7136,
+          "mae": 8.7136
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.5445,
+          "mae": 5.2276
+        },
+        "evening": {
+          "n": 39,
+          "bias": 5.2766,
+          "mae": 5.3726
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 93,
+      "days": 5,
+      "bias": 6.7799,
+      "median_diff": 7.2725,
+      "sd_diff": 3.0691,
+      "loa_low": 0.7645,
+      "loa_high": 12.7953,
+      "mae": 6.7799,
+      "rmse": 7.4354,
+      "pearson_r": 0.1812,
+      "spearman_rho": 0.0828,
+      "slope": 0.1409,
+      "intercept": 22.3908,
+      "share_within_tight": 0.0323,
+      "share_within_loose": 0.086,
+      "share_beyond_far": 0.871,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          4.1234,
+          8.7846
+        ],
+        "mae": [
+          4.1234,
+          8.7846
+        ],
+        "rmse": [
+          4.6031,
+          9.1277
+        ],
+        "pearson_r": [
+          -0.3452,
+          0.6105
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": 7.0874,
+          "mae": 7.0874
+        },
+        "morning": {
+          "n": 16,
+          "bias": 9.0258,
+          "mae": 9.0258
+        },
+        "midday": {
+          "n": 26,
+          "bias": 5.8487,
+          "mae": 5.8487
+        },
+        "evening": {
+          "n": 24,
+          "bias": 5.9456,
+          "mae": 5.9456
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 157,
+      "days": 7,
+      "bias": -38.3308,
+      "median_diff": -38.3721,
+      "sd_diff": 5.843,
+      "loa_low": -49.7831,
+      "loa_high": -26.8785,
+      "mae": 38.3308,
+      "rmse": 38.7708,
+      "pearson_r": 0.4304,
+      "spearman_rho": 0.4052,
+      "slope": 0.3092,
+      "intercept": 21.6334,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.2258,
+          -35.9533
+        ],
+        "mae": [
+          35.9533,
+          40.2258
+        ],
+        "rmse": [
+          36.4428,
+          40.5395
+        ],
+        "pearson_r": [
+          0.1787,
+          0.5956
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": -37.4591,
+          "mae": 37.4591
+        },
+        "morning": {
+          "n": 24,
+          "bias": -38.6477,
+          "mae": 38.6477
+        },
+        "midday": {
+          "n": 42,
+          "bias": -37.0737,
+          "mae": 37.0737
+        },
+        "evening": {
+          "n": 40,
+          "bias": -40.5721,
+          "mae": 40.5721
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -38.2767,
+      "median_diff": -38.301,
+      "sd_diff": 5.803,
+      "loa_low": -49.6506,
+      "loa_high": -26.9028,
+      "mae": 38.2767,
+      "rmse": 38.7113,
+      "pearson_r": 0.4381,
+      "spearman_rho": 0.4077,
+      "slope": 0.3111,
+      "intercept": 21.5449,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.1761,
+          -36.0331
+        ],
+        "mae": [
+          36.0331,
+          40.1761
+        ],
+        "rmse": [
+          36.4887,
+          40.5027
+        ],
+        "pearson_r": [
+          0.208,
+          0.6044
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": -37.3864,
+          "mae": 37.3864
+        },
+        "morning": {
+          "n": 24,
+          "bias": -38.4733,
+          "mae": 38.4733
+        },
+        "midday": {
+          "n": 42,
+          "bias": -37.1253,
+          "mae": 37.1253
+        },
+        "evening": {
+          "n": 39,
+          "bias": -40.5598,
+          "mae": 40.5598
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 93,
+      "days": 5,
+      "bias": -38.909,
+      "median_diff": -39.0208,
+      "sd_diff": 5.4776,
+      "loa_low": -49.645,
+      "loa_high": -28.1729,
+      "mae": 38.909,
+      "rmse": 39.2885,
+      "pearson_r": 0.4797,
+      "spearman_rho": 0.3722,
+      "slope": 0.4291,
+      "intercept": 11.3034,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -40.9187,
+          -36.143
+        ],
+        "mae": [
+          36.143,
+          40.9187
+        ],
+        "rmse": [
+          36.4804,
+          41.1743
+        ],
+        "pearson_r": [
+          -0.0186,
+          0.7598
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": -37.2949,
+          "mae": 37.2949
+        },
+        "morning": {
+          "n": 16,
+          "bias": -39.4897,
+          "mae": 39.4897
+        },
+        "midday": {
+          "n": 26,
+          "bias": -39.9696,
+          "mae": 39.9696
+        },
+        "evening": {
+          "n": 24,
+          "bias": -39.1885,
+          "mae": 39.1885
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 157,
+      "days": 7,
+      "bias": -3.2795,
+      "median_diff": -3.0229,
+      "sd_diff": 2.9915,
+      "loa_low": -9.1429,
+      "loa_high": 2.5839,
+      "mae": 3.5997,
+      "rmse": 4.4326,
+      "pearson_r": 0.1642,
+      "spearman_rho": 0.1958,
+      "slope": 0.1372,
+      "intercept": 10.8163,
+      "share_within_tight": 0.2038,
+      "share_within_loose": 0.2994,
+      "share_beyond_far": 0.5223,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.7475,
+          -1.5601
+        ],
+        "mae": [
+          2.3992,
+          4.8748
+        ],
+        "rmse": [
+          3.0506,
+          5.6054
+        ],
+        "pearson_r": [
+          -0.1582,
+          0.4567
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": -2.1742,
+          "mae": 2.7086
+        },
+        "morning": {
+          "n": 24,
+          "bias": -0.5628,
+          "mae": 1.5022
+        },
+        "midday": {
+          "n": 42,
+          "bias": -4.8742,
+          "mae": 4.8853
+        },
+        "evening": {
+          "n": 40,
+          "bias": -4.6445,
+          "mae": 4.6445
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -3.2806,
+      "median_diff": -3.0439,
+      "sd_diff": 2.9846,
+      "loa_low": -9.1303,
+      "loa_high": 2.5692,
+      "mae": 3.5948,
+      "rmse": 4.4286,
+      "pearson_r": 0.167,
+      "spearman_rho": 0.1947,
+      "slope": 0.1388,
+      "intercept": 10.799,
+      "share_within_tight": 0.2051,
+      "share_within_loose": 0.2949,
+      "share_beyond_far": 0.5192,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.8526,
+          -1.6674
+        ],
+        "mae": [
+          2.4613,
+          4.9397
+        ],
+        "rmse": [
+          3.1533,
+          5.654
+        ],
+        "pearson_r": [
+          -0.173,
+          0.4713
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 51,
+          "bias": -2.1667,
+          "mae": 2.6815
+        },
+        "morning": {
+          "n": 24,
+          "bias": -0.5209,
+          "mae": 1.4472
+        },
+        "midday": {
+          "n": 42,
+          "bias": -4.8749,
+          "mae": 4.8867
+        },
+        "evening": {
+          "n": 39,
+          "bias": -4.7184,
+          "mae": 4.7196
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 93,
+      "days": 5,
+      "bias": -2.6788,
+      "median_diff": -2.5231,
+      "sd_diff": 2.8534,
+      "loa_low": -8.2715,
+      "loa_high": 2.9139,
+      "mae": 3.1903,
+      "rmse": 3.9026,
+      "pearson_r": 0.3386,
+      "spearman_rho": 0.3435,
+      "slope": 0.277,
+      "intercept": 8.9669,
+      "share_within_tight": 0.2366,
+      "share_within_loose": 0.3333,
+      "share_beyond_far": 0.4516,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -4.6592,
+          -0.6661
+        ],
+        "mae": [
+          1.9326,
+          4.6772
+        ],
+        "rmse": [
+          2.4081,
+          5.1139
+        ],
+        "pearson_r": [
+          -0.0926,
+          0.663
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": -1.642,
+          "mae": 2.5879
+        },
+        "morning": {
+          "n": 16,
+          "bias": -0.3118,
+          "mae": 1.6598
+        },
+        "midday": {
+          "n": 26,
+          "bias": -4.1771,
+          "mae": 4.1951
+        },
+        "evening": {
+          "n": 24,
+          "bias": -3.7999,
+          "mae": 3.7999
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 165,
+      "days": 7,
+      "bias": 5.5811,
+      "median_diff": 5.5908,
+      "sd_diff": 3.2216,
+      "loa_low": -0.7332,
+      "loa_high": 11.8953,
+      "mae": 5.8264,
+      "rmse": 6.4393,
+      "pearson_r": 0.0745,
+      "spearman_rho": 0.0728,
+      "slope": 0.0475,
+      "intercept": 23.8591,
+      "share_within_tight": 0.0424,
+      "share_within_loose": 0.0788,
+      "share_beyond_far": 0.8364,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.763,
+          7.5992
+        ],
+        "mae": [
+          4.2757,
+          7.6255
+        ],
+        "rmse": [
+          4.768,
+          8.0141
+        ],
+        "pearson_r": [
+          -0.2031,
+          0.4294
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.4075,
+          "mae": 6.4075
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.6301,
+          "mae": 7.6301
+        },
+        "midday": {
+          "n": 41,
+          "bias": 4.0523,
+          "mae": 4.8805
+        },
+        "evening": {
+          "n": 41,
+          "bias": 4.6018,
+          "mae": 4.761
+        }
+      },
+      "daily_range": {
+        "days": 7,
+        "sensor_range_median": 3.6041,
+        "station_range_median": 2.9,
+        "range_diff_median": 1.0754,
+        "range_ratio_median": 1.288
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 164,
+      "days": 7,
+      "bias": 5.5596,
+      "median_diff": 5.5208,
+      "sd_diff": 3.2081,
+      "loa_low": -0.7284,
+      "loa_high": 11.8476,
+      "mae": 5.8063,
+      "rmse": 6.4139,
+      "pearson_r": 0.083,
+      "spearman_rho": 0.0876,
+      "slope": 0.0524,
+      "intercept": 23.7502,
+      "share_within_tight": 0.0366,
+      "share_within_loose": 0.0793,
+      "share_beyond_far": 0.8354,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.6817,
+          7.5123
+        ],
+        "mae": [
+          4.241,
+          7.582
+        ],
+        "rmse": [
+          4.6737,
+          7.9859
+        ],
+        "pearson_r": [
+          -0.1769,
+          0.4753
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.3903,
+          "mae": 6.3903
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.6214,
+          "mae": 7.6214
+        },
+        "midday": {
+          "n": 41,
+          "bias": 4.0715,
+          "mae": 4.898
+        },
+        "evening": {
+          "n": 40,
+          "bias": 4.4994,
+          "mae": 4.6638
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 94,
+      "days": 5,
+      "bias": 6.3905,
+      "median_diff": 6.6392,
+      "sd_diff": 2.9851,
+      "loa_low": 0.5398,
+      "loa_high": 12.2413,
+      "mae": 6.3905,
+      "rmse": 7.0466,
+      "pearson_r": 0.2417,
+      "spearman_rho": 0.1749,
+      "slope": 0.1909,
+      "intercept": 21.4602,
+      "share_within_tight": 0.0532,
+      "share_within_loose": 0.0851,
+      "share_beyond_far": 0.8617,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          3.742,
+          8.4887
+        ],
+        "mae": [
+          3.742,
+          8.4887
+        ],
+        "rmse": [
+          4.1914,
+          8.7164
+        ],
+        "pearson_r": [
+          -0.308,
+          0.6613
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": 6.8653,
+          "mae": 6.8653
+        },
+        "morning": {
+          "n": 16,
+          "bias": 8.4195,
+          "mae": 8.4195
+        },
+        "midday": {
+          "n": 26,
+          "bias": 5.4026,
+          "mae": 5.4026
+        },
+        "evening": {
+          "n": 23,
+          "bias": 5.4973,
+          "mae": 5.4973
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 165,
+      "days": 7,
+      "bias": -35.9151,
+      "median_diff": -36.0095,
+      "sd_diff": 6.4983,
+      "loa_low": -48.6518,
+      "loa_high": -23.1784,
+      "mae": 35.9151,
+      "rmse": 36.4948,
+      "pearson_r": 0.4551,
+      "spearman_rho": 0.4729,
+      "slope": 0.287,
+      "intercept": 24.3991,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9879,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.7743,
+          -33.0739
+        ],
+        "mae": [
+          33.0739,
+          38.7743
+        ],
+        "rmse": [
+          33.6695,
+          39.209
+        ],
+        "pearson_r": [
+          0.2068,
+          0.6155
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -35.3286,
+          "mae": 35.3286
+        },
+        "morning": {
+          "n": 28,
+          "bias": -36.4033,
+          "mae": 36.4033
+        },
+        "midday": {
+          "n": 41,
+          "bias": -34.24,
+          "mae": 34.24
+        },
+        "evening": {
+          "n": 41,
+          "bias": -38.0436,
+          "mae": 38.0436
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 164,
+      "days": 7,
+      "bias": -35.8861,
+      "median_diff": -35.9466,
+      "sd_diff": 6.4538,
+      "loa_low": -48.5356,
+      "loa_high": -23.2365,
+      "mae": 35.8861,
+      "rmse": 36.4583,
+      "pearson_r": 0.4626,
+      "spearman_rho": 0.4809,
+      "slope": 0.2881,
+      "intercept": 24.3634,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9878,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.895,
+          -33.1127
+        ],
+        "mae": [
+          33.1127,
+          38.895
+        ],
+        "rmse": [
+          33.6803,
+          39.3214
+        ],
+        "pearson_r": [
+          0.218,
+          0.6126
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -35.2689,
+          "mae": 35.2689
+        },
+        "morning": {
+          "n": 28,
+          "bias": -36.2699,
+          "mae": 36.2699
+        },
+        "midday": {
+          "n": 41,
+          "bias": -34.2967,
+          "mae": 34.2967
+        },
+        "evening": {
+          "n": 40,
+          "bias": -38.0951,
+          "mae": 38.0951
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 94,
+      "days": 5,
+      "bias": -36.6572,
+      "median_diff": -36.7854,
+      "sd_diff": 6.1233,
+      "loa_low": -48.6589,
+      "loa_high": -24.6554,
+      "mae": 36.6572,
+      "rmse": 37.1597,
+      "pearson_r": 0.4723,
+      "spearman_rho": 0.4229,
+      "slope": 0.3653,
+      "intercept": 17.8057,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -39.5387,
+          -33.1788
+        ],
+        "mae": [
+          33.1788,
+          39.5387
+        ],
+        "rmse": [
+          33.6617,
+          39.8156
+        ],
+        "pearson_r": [
+          -0.0448,
+          0.7727
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -35.1238,
+          "mae": 35.1238
+        },
+        "morning": {
+          "n": 16,
+          "bias": -37.9272,
+          "mae": 37.9272
+        },
+        "midday": {
+          "n": 26,
+          "bias": -37.0081,
+          "mae": 37.0081
+        },
+        "evening": {
+          "n": 23,
+          "bias": -37.3103,
+          "mae": 37.3103
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 165,
+      "days": 7,
+      "bias": -3.2981,
+      "median_diff": -3.2895,
+      "sd_diff": 3.1062,
+      "loa_low": -9.3862,
+      "loa_high": 2.79,
+      "mae": 3.7957,
+      "rmse": 4.5241,
+      "pearson_r": 0.1763,
+      "spearman_rho": 0.1882,
+      "slope": 0.1408,
+      "intercept": 10.8516,
+      "share_within_tight": 0.1636,
+      "share_within_loose": 0.2727,
+      "share_beyond_far": 0.5818,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.8203,
+          -1.5131
+        ],
+        "mae": [
+          2.5785,
+          4.9247
+        ],
+        "rmse": [
+          3.2436,
+          5.5437
+        ],
+        "pearson_r": [
+          -0.0411,
+          0.405
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.0428,
+          "mae": 2.907
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.2214,
+          "mae": 2.2425
+        },
+        "midday": {
+          "n": 41,
+          "bias": -4.7643,
+          "mae": 4.8131
+        },
+        "evening": {
+          "n": 41,
+          "bias": -4.934,
+          "mae": 5.0311
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 164,
+      "days": 7,
+      "bias": -3.3022,
+      "median_diff": -3.3604,
+      "sd_diff": 3.0966,
+      "loa_low": -9.3716,
+      "loa_high": 2.7672,
+      "mae": 3.7959,
+      "rmse": 4.5206,
+      "pearson_r": 0.1795,
+      "spearman_rho": 0.189,
+      "slope": 0.1426,
+      "intercept": 10.8304,
+      "share_within_tight": 0.1646,
+      "share_within_loose": 0.2744,
+      "share_beyond_far": 0.5793,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.803,
+          -1.4605
+        ],
+        "mae": [
+          2.5806,
+          4.8724
+        ],
+        "rmse": [
+          3.2238,
+          5.4723
+        ],
+        "pearson_r": [
+          -0.0381,
+          0.4142
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.0361,
+          "mae": 2.8824
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.1862,
+          "mae": 2.1961
+        },
+        "midday": {
+          "n": 41,
+          "bias": -4.7664,
+          "mae": 4.8145
+        },
+        "evening": {
+          "n": 40,
+          "bias": -5.0237,
+          "mae": 5.1278
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 94,
+      "days": 5,
+      "bias": -2.6372,
+      "median_diff": -2.6147,
+      "sd_diff": 3.0719,
+      "loa_low": -8.6581,
+      "loa_high": 3.3837,
+      "mae": 3.3465,
+      "rmse": 4.0362,
+      "pearson_r": 0.3359,
+      "spearman_rho": 0.3824,
+      "slope": 0.2521,
+      "intercept": 9.4484,
+      "share_within_tight": 0.2021,
+      "share_within_loose": 0.2979,
+      "share_beyond_far": 0.5106,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -4.839,
+          -0.2621
+        ],
+        "mae": [
+          2.0945,
+          4.839
+        ],
+        "rmse": [
+          2.6644,
+          5.2851
+        ],
+        "pearson_r": [
+          0.0524,
+          0.6603
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -1.471,
+          "mae": 2.7216
+        },
+        "morning": {
+          "n": 16,
+          "bias": -0.6397,
+          "mae": 2.1665
+        },
+        "midday": {
+          "n": 26,
+          "bias": -4.0556,
+          "mae": 4.1325
+        },
+        "evening": {
+          "n": 23,
+          "bias": -3.8937,
+          "mae": 4.0667
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": 6.0836,
+      "median_diff": 5.9812,
+      "sd_diff": 3.3838,
+      "loa_low": -0.5487,
+      "loa_high": 12.7158,
+      "mae": 6.2905,
+      "rmse": 6.956,
+      "pearson_r": 0.0745,
+      "spearman_rho": 0.0626,
+      "slope": 0.045,
+      "intercept": 23.9079,
+      "share_within_tight": 0.0128,
+      "share_within_loose": 0.0705,
+      "share_beyond_far": 0.859,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.06,
+          8.316
+        ],
+        "mae": [
+          4.5047,
+          8.3332
+        ],
+        "rmse": [
+          4.9627,
+          8.7168
+        ],
+        "pearson_r": [
+          -0.2117,
+          0.4438
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": 6.9084,
+          "mae": 6.9084
+        },
+        "morning": {
+          "n": 25,
+          "bias": 8.0019,
+          "mae": 8.0019
+        },
+        "midday": {
+          "n": 40,
+          "bias": 4.7335,
+          "mae": 5.3924
+        },
+        "evening": {
+          "n": 39,
+          "bias": 5.1388,
+          "mae": 5.2908
+        }
+      },
+      "daily_range": {
+        "days": 7,
+        "sensor_range_median": 3.5242,
+        "station_range_median": 2.8,
+        "range_diff_median": 0.9242,
+        "range_ratio_median": 1.2385
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": 6.0798,
+      "median_diff": 5.9638,
+      "sd_diff": 3.3726,
+      "loa_low": -0.5305,
+      "loa_high": 12.6901,
+      "mae": 6.2866,
+      "rmse": 6.9474,
+      "pearson_r": 0.0782,
+      "spearman_rho": 0.0644,
+      "slope": 0.047,
+      "intercept": 23.8676,
+      "share_within_tight": 0.0128,
+      "share_within_loose": 0.0705,
+      "share_beyond_far": 0.859,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.9149,
+          8.2712
+        ],
+        "mae": [
+          4.4399,
+          8.282
+        ],
+        "rmse": [
+          4.8703,
+          8.7025
+        ],
+        "pearson_r": [
+          -0.1917,
+          0.4554
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": 6.8937,
+          "mae": 6.8937
+        },
+        "morning": {
+          "n": 25,
+          "bias": 7.9944,
+          "mae": 7.9944
+        },
+        "midday": {
+          "n": 40,
+          "bias": 4.7495,
+          "mae": 5.4066
+        },
+        "evening": {
+          "n": 39,
+          "bias": 5.1318,
+          "mae": 5.285
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 86,
+      "days": 5,
+      "bias": 7.0261,
+      "median_diff": 7.2025,
+      "sd_diff": 3.1353,
+      "loa_low": 0.881,
+      "loa_high": 13.1712,
+      "mae": 7.0261,
+      "rmse": 7.6864,
+      "pearson_r": 0.2348,
+      "spearman_rho": 0.1309,
+      "slope": 0.1809,
+      "intercept": 21.7285,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0465,
+      "share_beyond_far": 0.8605,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          4.0563,
+          9.341
+        ],
+        "mae": [
+          4.0563,
+          9.341
+        ],
+        "rmse": [
+          4.4078,
+          9.5427
+        ],
+        "pearson_r": [
+          -0.2569,
+          0.7313
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": 7.4868,
+          "mae": 7.4868
+        },
+        "morning": {
+          "n": 13,
+          "bias": 9.2012,
+          "mae": 9.2012
+        },
+        "midday": {
+          "n": 25,
+          "bias": 6.0562,
+          "mae": 6.0562
+        },
+        "evening": {
+          "n": 21,
+          "bias": 6.2419,
+          "mae": 6.2419
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -43.3705,
+      "median_diff": -44.08,
+      "sd_diff": 5.4764,
+      "loa_low": -54.1042,
+      "loa_high": -32.6368,
+      "mae": 43.3705,
+      "rmse": 43.7127,
+      "pearson_r": 0.2228,
+      "spearman_rho": 0.2387,
+      "slope": 0.2303,
+      "intercept": 27.4393,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -45.8252,
+          -40.9911
+        ],
+        "mae": [
+          40.9911,
+          45.8252
+        ],
+        "rmse": [
+          41.3232,
+          46.11
+        ],
+        "pearson_r": [
+          -0.0114,
+          0.425
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": -42.241,
+          "mae": 42.241
+        },
+        "morning": {
+          "n": 25,
+          "bias": -41.2484,
+          "mae": 41.2484
+        },
+        "midday": {
+          "n": 40,
+          "bias": -43.6763,
+          "mae": 43.6763
+        },
+        "evening": {
+          "n": 39,
+          "bias": -45.9232,
+          "mae": 45.9232
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -43.3404,
+      "median_diff": -44.141,
+      "sd_diff": 5.4226,
+      "loa_low": -53.9687,
+      "loa_high": -32.712,
+      "mae": 43.3404,
+      "rmse": 43.6761,
+      "pearson_r": 0.2261,
+      "spearman_rho": 0.2453,
+      "slope": 0.2304,
+      "intercept": 27.466,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -45.7609,
+          -40.9755
+        ],
+        "mae": [
+          40.9755,
+          45.7609
+        ],
+        "rmse": [
+          41.3246,
+          46.0754
+        ],
+        "pearson_r": [
+          0.0259,
+          0.4416
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": -42.2056,
+          "mae": 42.2056
+        },
+        "morning": {
+          "n": 25,
+          "bias": -41.1657,
+          "mae": 41.1657
+        },
+        "midday": {
+          "n": 40,
+          "bias": -43.6989,
+          "mae": 43.6989
+        },
+        "evening": {
+          "n": 39,
+          "bias": -45.8796,
+          "mae": 45.8796
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 86,
+      "days": 5,
+      "bias": -44.0021,
+      "median_diff": -44.5112,
+      "sd_diff": 5.5992,
+      "loa_low": -54.9765,
+      "loa_high": -33.0278,
+      "mae": 44.0021,
+      "rmse": 44.3528,
+      "pearson_r": 0.0723,
+      "spearman_rho": 0.0303,
+      "slope": 0.1289,
+      "intercept": 37.0869,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -47.1267,
+          -40.442
+        ],
+        "mae": [
+          40.442,
+          47.1267
+        ],
+        "rmse": [
+          40.6281,
+          47.4423
+        ],
+        "pearson_r": [
+          -0.208,
+          0.3204
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": -41.5562,
+          "mae": 41.5562
+        },
+        "morning": {
+          "n": 13,
+          "bias": -41.5195,
+          "mae": 41.5195
+        },
+        "midday": {
+          "n": 25,
+          "bias": -46.1624,
+          "mae": 46.1624
+        },
+        "evening": {
+          "n": 21,
+          "bias": -46.1121,
+          "mae": 46.1121
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -4.1734,
+      "median_diff": -4.3537,
+      "sd_diff": 3.0898,
+      "loa_low": -10.2294,
+      "loa_high": 1.8826,
+      "mae": 4.4062,
+      "rmse": 5.1868,
+      "pearson_r": 0.1208,
+      "spearman_rho": 0.178,
+      "slope": 0.1036,
+      "intercept": 11.3421,
+      "share_within_tight": 0.1282,
+      "share_within_loose": 0.2308,
+      "share_beyond_far": 0.6346,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.7416,
+          -2.4368
+        ],
+        "mae": [
+          3.0478,
+          5.7728
+        ],
+        "rmse": [
+          3.7312,
+          6.4942
+        ],
+        "pearson_r": [
+          -0.176,
+          0.4066
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": -2.7752,
+          "mae": 3.1825
+        },
+        "morning": {
+          "n": 25,
+          "bias": -1.734,
+          "mae": 2.3399
+        },
+        "midday": {
+          "n": 40,
+          "bias": -5.9352,
+          "mae": 5.9352
+        },
+        "evening": {
+          "n": 39,
+          "bias": -5.7943,
+          "mae": 5.7943
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 156,
+      "days": 7,
+      "bias": -4.1657,
+      "median_diff": -4.3738,
+      "sd_diff": 3.0762,
+      "loa_low": -10.195,
+      "loa_high": 1.8635,
+      "mae": 4.3959,
+      "rmse": 5.1725,
+      "pearson_r": 0.1226,
+      "spearman_rho": 0.1707,
+      "slope": 0.1043,
+      "intercept": 11.3391,
+      "share_within_tight": 0.1346,
+      "share_within_loose": 0.2308,
+      "share_beyond_far": 0.6346,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.6616,
+          -2.5922
+        ],
+        "mae": [
+          3.1646,
+          5.6931
+        ],
+        "rmse": [
+          3.8249,
+          6.4018
+        ],
+        "pearson_r": [
+          -0.1739,
+          0.4064
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 52,
+          "bias": -2.7733,
+          "mae": 3.1791
+        },
+        "morning": {
+          "n": 25,
+          "bias": -1.7129,
+          "mae": 2.3051
+        },
+        "midday": {
+          "n": 40,
+          "bias": -5.9293,
+          "mae": 5.9293
+        },
+        "evening": {
+          "n": 39,
+          "bias": -5.7858,
+          "mae": 5.7858
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 86,
+      "days": 5,
+      "bias": -3.3353,
+      "median_diff": -3.5489,
+      "sd_diff": 2.9126,
+      "loa_low": -9.044,
+      "loa_high": 2.3735,
+      "mae": 3.7365,
+      "rmse": 4.4169,
+      "pearson_r": 0.2965,
+      "spearman_rho": 0.3879,
+      "slope": 0.2601,
+      "intercept": 9.0977,
+      "share_within_tight": 0.1395,
+      "share_within_loose": 0.314,
+      "share_beyond_far": 0.5349,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -5.2588,
+          -1.4026
+        ],
+        "mae": [
+          2.4464,
+          5.2588
+        ],
+        "rmse": [
+          2.9011,
+          5.6615
+        ],
+        "pearson_r": [
+          -0.1758,
+          0.5997
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 27,
+          "bias": -2.0174,
+          "mae": 2.8017
+        },
+        "morning": {
+          "n": 13,
+          "bias": -0.5149,
+          "mae": 1.5405
+        },
+        "midday": {
+          "n": 25,
+          "bias": -5.1215,
+          "mae": 5.1215
+        },
+        "evening": {
+          "n": 21,
+          "bias": -4.6492,
+          "mae": 4.6492
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": 5.8807,
+      "median_diff": 5.5933,
+      "sd_diff": 3.1731,
+      "loa_low": -0.3386,
+      "loa_high": 12.0999,
+      "mae": 6.0752,
+      "rmse": 6.6776,
+      "pearson_r": 0.0826,
+      "spearman_rho": 0.0823,
+      "slope": 0.0532,
+      "intercept": 23.7519,
+      "share_within_tight": 0.018,
+      "share_within_loose": 0.0778,
+      "share_beyond_far": 0.8683,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.0949,
+          7.8666
+        ],
+        "mae": [
+          4.5093,
+          7.8786
+        ],
+        "rmse": [
+          4.9222,
+          8.2623
+        ],
+        "pearson_r": [
+          -0.1928,
+          0.4459
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.6294,
+          "mae": 6.6294
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.9051,
+          "mae": 7.9051
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.3544,
+          "mae": 5.0343
+        },
+        "evening": {
+          "n": 42,
+          "bias": 5.0769,
+          "mae": 5.1704
+        }
+      },
+      "daily_range": {
+        "days": 7,
+        "sensor_range_median": 3.6041,
+        "station_range_median": 3.6,
+        "range_diff_median": 1.0754,
+        "range_ratio_median": 1.3143
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": 5.8589,
+      "median_diff": 5.5864,
+      "sd_diff": 3.1605,
+      "loa_low": -0.3358,
+      "loa_high": 12.0536,
+      "mae": 6.0545,
+      "rmse": 6.6525,
+      "pearson_r": 0.0902,
+      "spearman_rho": 0.0971,
+      "slope": 0.0576,
+      "intercept": 23.6545,
+      "share_within_tight": 0.012,
+      "share_within_loose": 0.0663,
+      "share_beyond_far": 0.8554,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.9955,
+          7.7527
+        ],
+        "mae": [
+          4.4312,
+          7.8406
+        ],
+        "rmse": [
+          4.8521,
+          8.2441
+        ],
+        "pearson_r": [
+          -0.1821,
+          0.4209
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.6122,
+          "mae": 6.6122
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.8964,
+          "mae": 7.8964
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.3731,
+          "mae": 5.0514
+        },
+        "evening": {
+          "n": 41,
+          "bias": 4.9791,
+          "mae": 5.076
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": 6.7597,
+      "median_diff": 6.9725,
+      "sd_diff": 2.9424,
+      "loa_low": 0.9926,
+      "loa_high": 12.5267,
+      "mae": 6.7597,
+      "rmse": 7.3661,
+      "pearson_r": 0.2533,
+      "spearman_rho": 0.1883,
+      "slope": 0.202,
+      "intercept": 21.3117,
+      "share_within_tight": 0.0105,
+      "share_within_loose": 0.0526,
+      "share_beyond_far": 0.8947,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          4.1167,
+          8.8395
+        ],
+        "mae": [
+          4.1167,
+          8.8395
+        ],
+        "rmse": [
+          4.4975,
+          9.0966
+        ],
+        "pearson_r": [
+          -0.2512,
+          0.6673
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": 7.2032,
+          "mae": 7.2032
+        },
+        "morning": {
+          "n": 16,
+          "bias": 8.7445,
+          "mae": 8.7445
+        },
+        "midday": {
+          "n": 26,
+          "bias": 5.718,
+          "mae": 5.718
+        },
+        "evening": {
+          "n": 24,
+          "bias": 6.0289,
+          "mae": 6.0289
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": -40.7404,
+      "median_diff": -40.9392,
+      "sd_diff": 6.8639,
+      "loa_low": -54.1935,
+      "loa_high": -27.2872,
+      "mae": 40.7404,
+      "rmse": 41.3111,
+      "pearson_r": 0.4882,
+      "spearman_rho": 0.4974,
+      "slope": 0.2803,
+      "intercept": 23.5983,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.994,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -43.9903,
+          -37.8627
+        ],
+        "mae": [
+          37.8627,
+          43.9903
+        ],
+        "rmse": [
+          38.3025,
+          44.4814
+        ],
+        "pearson_r": [
+          0.2674,
+          0.6291
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -40.3104,
+          "mae": 40.3104
+        },
+        "morning": {
+          "n": 28,
+          "bias": -41.6176,
+          "mae": 41.6176
+        },
+        "midday": {
+          "n": 42,
+          "bias": -38.4785,
+          "mae": 38.4785
+        },
+        "evening": {
+          "n": 42,
+          "bias": -42.9804,
+          "mae": 42.9804
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -40.7032,
+      "median_diff": -40.9602,
+      "sd_diff": 6.8476,
+      "loa_low": -54.1245,
+      "loa_high": -27.2819,
+      "mae": 40.7032,
+      "rmse": 41.2718,
+      "pearson_r": 0.4925,
+      "spearman_rho": 0.5031,
+      "slope": 0.2789,
+      "intercept": 23.7836,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.994,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -43.896,
+          -37.8497
+        ],
+        "mae": [
+          37.8497,
+          43.896
+        ],
+        "rmse": [
+          38.3196,
+          44.3378
+        ],
+        "pearson_r": [
+          0.2714,
+          0.6419
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -40.2507,
+          "mae": 40.2507
+        },
+        "morning": {
+          "n": 28,
+          "bias": -41.4842,
+          "mae": 41.4842
+        },
+        "midday": {
+          "n": 42,
+          "bias": -38.53,
+          "mae": 38.53
+        },
+        "evening": {
+          "n": 41,
+          "bias": -43.003,
+          "mae": 43.003
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -41.7175,
+      "median_diff": -42.3358,
+      "sd_diff": 6.3307,
+      "loa_low": -54.1257,
+      "loa_high": -29.3093,
+      "mae": 41.7175,
+      "rmse": 42.1901,
+      "pearson_r": 0.5319,
+      "spearman_rho": 0.4889,
+      "slope": 0.3664,
+      "intercept": 15.8356,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -44.673,
+          -38.4119
+        ],
+        "mae": [
+          38.4119,
+          44.673
+        ],
+        "rmse": [
+          38.9029,
+          44.9487
+        ],
+        "pearson_r": [
+          0.0894,
+          0.8038
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -40.3307,
+          "mae": 40.3307
+        },
+        "morning": {
+          "n": 16,
+          "bias": -44.0522,
+          "mae": 44.0522
+        },
+        "midday": {
+          "n": 26,
+          "bias": -41.4696,
+          "mae": 41.4696
+        },
+        "evening": {
+          "n": 24,
+          "bias": -42.1052,
+          "mae": 42.1052
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": -3.8786,
+      "median_diff": -3.8101,
+      "sd_diff": 3.096,
+      "loa_low": -9.9468,
+      "loa_high": 2.1895,
+      "mae": 4.168,
+      "rmse": 4.957,
+      "pearson_r": 0.206,
+      "spearman_rho": 0.224,
+      "slope": 0.1602,
+      "intercept": 10.4218,
+      "share_within_tight": 0.1497,
+      "share_within_loose": 0.2575,
+      "share_beyond_far": 0.6347,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.4879,
+          -1.9876
+        ],
+        "mae": [
+          2.6858,
+          5.5193
+        ],
+        "rmse": [
+          3.5023,
+          6.0672
+        ],
+        "pearson_r": [
+          -0.0093,
+          0.4589
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.6962,
+          "mae": 3.2778
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.852,
+          "mae": 2.4333
+        },
+        "midday": {
+          "n": 42,
+          "bias": -5.2963,
+          "mae": 5.2977
+        },
+        "evening": {
+          "n": 42,
+          "bias": -5.3605,
+          "mae": 5.3607
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -3.8812,
+      "median_diff": -3.819,
+      "sd_diff": 3.0881,
+      "loa_low": -9.9339,
+      "loa_high": 2.1715,
+      "mae": 4.1647,
+      "rmse": 4.9541,
+      "pearson_r": 0.2087,
+      "spearman_rho": 0.2245,
+      "slope": 0.1615,
+      "intercept": 10.4088,
+      "share_within_tight": 0.1566,
+      "share_within_loose": 0.253,
+      "share_beyond_far": 0.6325,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.5275,
+          -1.9831
+        ],
+        "mae": [
+          2.7391,
+          5.5428
+        ],
+        "rmse": [
+          3.515,
+          6.088
+        ],
+        "pearson_r": [
+          -0.0264,
+          0.4406
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.6895,
+          "mae": 3.251
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.8169,
+          "mae": 2.3879
+        },
+        "midday": {
+          "n": 42,
+          "bias": -5.2971,
+          "mae": 5.2991
+        },
+        "evening": {
+          "n": 41,
+          "bias": -5.4392,
+          "mae": 5.4416
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -3.1739,
+      "median_diff": -3.1348,
+      "sd_diff": 3.0419,
+      "loa_low": -9.136,
+      "loa_high": 2.7882,
+      "mae": 3.6363,
+      "rmse": 4.3851,
+      "pearson_r": 0.3803,
+      "spearman_rho": 0.4424,
+      "slope": 0.2772,
+      "intercept": 8.8749,
+      "share_within_tight": 0.1684,
+      "share_within_loose": 0.3053,
+      "share_beyond_far": 0.5474,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -5.5077,
+          -0.8512
+        ],
+        "mae": [
+          1.9672,
+          5.5077
+        ],
+        "rmse": [
+          2.6548,
+          5.8547
+        ],
+        "pearson_r": [
+          0.064,
+          0.713
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -2.0384,
+          "mae": 3.0177
+        },
+        "morning": {
+          "n": 16,
+          "bias": -1.3519,
+          "mae": 2.3183
+        },
+        "midday": {
+          "n": 26,
+          "bias": -4.5864,
+          "mae": 4.5887
+        },
+        "evening": {
+          "n": 24,
+          "bias": -4.2305,
+          "mae": 4.2308
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": 5.8136,
+      "median_diff": 5.5933,
+      "sd_diff": 3.2114,
+      "loa_low": -0.4808,
+      "loa_high": 12.108,
+      "mae": 6.0195,
+      "rmse": 6.637,
+      "pearson_r": 0.0778,
+      "spearman_rho": 0.081,
+      "slope": 0.0495,
+      "intercept": 23.8193,
+      "share_within_tight": 0.0299,
+      "share_within_loose": 0.0898,
+      "share_beyond_far": 0.8443,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.9301,
+          7.8153
+        ],
+        "mae": [
+          4.4292,
+          7.8376
+        ],
+        "rmse": [
+          4.8182,
+          8.2393
+        ],
+        "pearson_r": [
+          -0.2064,
+          0.4174
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.5766,
+          "mae": 6.5766
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.8016,
+          "mae": 7.8016
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.3175,
+          "mae": 5.0117
+        },
+        "evening": {
+          "n": 42,
+          "bias": 4.9852,
+          "mae": 5.1097
+        }
+      },
+      "daily_range": {
+        "days": 7,
+        "sensor_range_median": 3.6041,
+        "station_range_median": 3.6,
+        "range_diff_median": 0.9754,
+        "range_ratio_median": 1.288
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": 5.7926,
+      "median_diff": 5.5969,
+      "sd_diff": 3.1992,
+      "loa_low": -0.4777,
+      "loa_high": 12.063,
+      "mae": 5.9996,
+      "rmse": 6.6127,
+      "pearson_r": 0.0855,
+      "spearman_rho": 0.0953,
+      "slope": 0.0539,
+      "intercept": 23.7211,
+      "share_within_tight": 0.0241,
+      "share_within_loose": 0.0843,
+      "share_beyond_far": 0.8554,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.8996,
+          7.6872
+        ],
+        "mae": [
+          4.3835,
+          7.6879
+        ],
+        "rmse": [
+          4.7962,
+          8.1855
+        ],
+        "pearson_r": [
+          -0.182,
+          0.4254
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": 6.5594,
+          "mae": 6.5594
+        },
+        "morning": {
+          "n": 28,
+          "bias": 7.7928,
+          "mae": 7.7928
+        },
+        "midday": {
+          "n": 42,
+          "bias": 4.3362,
+          "mae": 5.0287
+        },
+        "evening": {
+          "n": 41,
+          "bias": 4.89,
+          "mae": 5.0187
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": 6.6823,
+      "median_diff": 6.8025,
+      "sd_diff": 3.0096,
+      "loa_low": 0.7834,
+      "loa_high": 12.5811,
+      "mae": 6.6823,
+      "rmse": 7.3223,
+      "pearson_r": 0.2393,
+      "spearman_rho": 0.1759,
+      "slope": 0.1869,
+      "intercept": 21.5726,
+      "share_within_tight": 0.0316,
+      "share_within_loose": 0.0842,
+      "share_beyond_far": 0.8632,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          4.0787,
+          8.79
+        ],
+        "mae": [
+          4.0787,
+          8.79
+        ],
+        "rmse": [
+          4.433,
+          9.1305
+        ],
+        "pearson_r": [
+          -0.2561,
+          0.6612
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": 7.1394,
+          "mae": 7.1394
+        },
+        "morning": {
+          "n": 16,
+          "bias": 8.6476,
+          "mae": 8.6476
+        },
+        "midday": {
+          "n": 26,
+          "bias": 5.6814,
+          "mae": 5.6814
+        },
+        "evening": {
+          "n": 24,
+          "bias": 5.9039,
+          "mae": 5.9039
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": -38.1206,
+      "median_diff": -38.1777,
+      "sd_diff": 5.7538,
+      "loa_low": -49.3981,
+      "loa_high": -26.8431,
+      "mae": 38.1206,
+      "rmse": 38.5498,
+      "pearson_r": 0.4681,
+      "spearman_rho": 0.4706,
+      "slope": 0.3356,
+      "intercept": 19.5307,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.2834,
+          -35.8172
+        ],
+        "mae": [
+          35.8172,
+          40.2834
+        ],
+        "rmse": [
+          36.2546,
+          40.6142
+        ],
+        "pearson_r": [
+          0.2263,
+          0.6128
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -37.4104,
+          "mae": 37.4104
+        },
+        "morning": {
+          "n": 28,
+          "bias": -38.3855,
+          "mae": 38.3855
+        },
+        "midday": {
+          "n": 42,
+          "bias": -36.788,
+          "mae": 36.788
+        },
+        "evening": {
+          "n": 42,
+          "bias": -40.2066,
+          "mae": 40.2066
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -38.0857,
+      "median_diff": -38.2531,
+      "sd_diff": 5.7069,
+      "loa_low": -49.2713,
+      "loa_high": -26.9001,
+      "mae": 38.0857,
+      "rmse": 38.5084,
+      "pearson_r": 0.4753,
+      "spearman_rho": 0.477,
+      "slope": 0.3365,
+      "intercept": 19.5123,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.2913,
+          -35.6492
+        ],
+        "mae": [
+          35.6492,
+          40.2913
+        ],
+        "rmse": [
+          36.058,
+          40.6349
+        ],
+        "pearson_r": [
+          0.2436,
+          0.6177
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -37.3507,
+          "mae": 37.3507
+        },
+        "morning": {
+          "n": 28,
+          "bias": -38.252,
+          "mae": 38.252
+        },
+        "midday": {
+          "n": 42,
+          "bias": -36.8395,
+          "mae": 36.8395
+        },
+        "evening": {
+          "n": 41,
+          "bias": -40.2347,
+          "mae": 40.2347
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -38.9333,
+      "median_diff": -38.7842,
+      "sd_diff": 5.3305,
+      "loa_low": -49.381,
+      "loa_high": -28.4855,
+      "mae": 38.9333,
+      "rmse": 39.2927,
+      "pearson_r": 0.5105,
+      "spearman_rho": 0.4377,
+      "slope": 0.4568,
+      "intercept": 8.9001,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -41.0047,
+          -36.283
+        ],
+        "mae": [
+          36.283,
+          41.0047
+        ],
+        "rmse": [
+          36.6114,
+          41.2306
+        ],
+        "pearson_r": [
+          0.035,
+          0.7899
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -37.3652,
+          "mae": 37.3652
+        },
+        "morning": {
+          "n": 16,
+          "bias": -39.9272,
+          "mae": 39.9272
+        },
+        "midday": {
+          "n": 26,
+          "bias": -39.835,
+          "mae": 39.835
+        },
+        "evening": {
+          "n": 24,
+          "bias": -39.1885,
+          "mae": 39.1885
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 167,
+      "days": 7,
+      "bias": -3.5152,
+      "median_diff": -3.3409,
+      "sd_diff": 3.0264,
+      "loa_low": -9.447,
+      "loa_high": 2.4166,
+      "mae": 3.8473,
+      "rmse": 4.6326,
+      "pearson_r": 0.1893,
+      "spearman_rho": 0.2072,
+      "slope": 0.155,
+      "intercept": 10.5668,
+      "share_within_tight": 0.1737,
+      "share_within_loose": 0.2814,
+      "share_beyond_far": 0.5808,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9925,
+          -1.8132
+        ],
+        "mae": [
+          2.5894,
+          5.0635
+        ],
+        "rmse": [
+          3.2974,
+          5.731
+        ],
+        "pearson_r": [
+          -0.0648,
+          0.4635
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.2814,
+          "mae": 2.9142
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.4022,
+          "mae": 2.1399
+        },
+        "midday": {
+          "n": 42,
+          "bias": -5.0679,
+          "mae": 5.0679
+        },
+        "evening": {
+          "n": 42,
+          "bias": -4.9869,
+          "mae": 4.9869
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 166,
+      "days": 7,
+      "bias": -3.5181,
+      "median_diff": -3.3894,
+      "sd_diff": 3.0173,
+      "loa_low": -9.432,
+      "loa_high": 2.3958,
+      "mae": 3.8439,
+      "rmse": 4.6289,
+      "pearson_r": 0.1923,
+      "spearman_rho": 0.2076,
+      "slope": 0.1566,
+      "intercept": 10.5485,
+      "share_within_tight": 0.1807,
+      "share_within_loose": 0.2771,
+      "share_beyond_far": 0.5783,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.0703,
+          -1.811
+        ],
+        "mae": [
+          2.5472,
+          5.1093
+        ],
+        "rmse": [
+          3.2652,
+          5.7467
+        ],
+        "pearson_r": [
+          -0.0796,
+          0.4658
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 55,
+          "bias": -2.2748,
+          "mae": 2.8874
+        },
+        "morning": {
+          "n": 28,
+          "bias": -1.367,
+          "mae": 2.0935
+        },
+        "midday": {
+          "n": 42,
+          "bias": -5.0687,
+          "mae": 5.0687
+        },
+        "evening": {
+          "n": 41,
+          "bias": -5.0667,
+          "mae": 5.0678
+        }
+      }
+    },
+    {
+      "device": "uno-01",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 95,
+      "days": 5,
+      "bias": -2.8119,
+      "median_diff": -2.7213,
+      "sd_diff": 2.9131,
+      "loa_low": -8.5216,
+      "loa_high": 2.8978,
+      "mae": 3.3342,
+      "rmse": 4.0378,
+      "pearson_r": 0.3617,
+      "spearman_rho": 0.4075,
+      "slope": 0.2858,
+      "intercept": 8.835,
+      "share_within_tight": 0.2,
+      "share_within_loose": 0.3263,
+      "share_beyond_far": 0.4737,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 5,
+        "repetitions": 2000,
+        "bias": [
+          -4.966,
+          -0.6792
+        ],
+        "mae": [
+          2.003,
+          4.966
+        ],
+        "rmse": [
+          2.4959,
+          5.3235
+        ],
+        "pearson_r": [
+          0.0038,
+          0.6742
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 29,
+          "bias": -1.62,
+          "mae": 2.6964
+        },
+        "morning": {
+          "n": 16,
+          "bias": -0.795,
+          "mae": 1.9449
+        },
+        "midday": {
+          "n": 26,
+          "bias": -4.3624,
+          "mae": 4.3624
+        },
+        "evening": {
+          "n": 24,
+          "bias": -3.917,
+          "mae": 3.917
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 146,
+      "days": 7,
+      "bias": 4.9438,
+      "median_diff": 5.1208,
+      "sd_diff": 2.3667,
+      "loa_low": 0.3052,
+      "loa_high": 9.5824,
+      "mae": 5.0844,
+      "rmse": 5.4776,
+      "pearson_r": 0.6141,
+      "spearman_rho": 0.5633,
+      "slope": 0.3334,
+      "intercept": 17.7169,
+      "share_within_tight": 0.0205,
+      "share_within_loose": 0.1096,
+      "share_beyond_far": 0.8425,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.6003,
+          6.2794
+        ],
+        "mae": [
+          3.9468,
+          6.2829
+        ],
+        "rmse": [
+          4.3379,
+          6.6134
+        ],
+        "pearson_r": [
+          0.1111,
+          0.768
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 5.7526,
+          "mae": 5.7526
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.4931,
+          "mae": 4.5063
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.4597,
+          "mae": 4.0
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.6049,
+          "mae": 5.6262
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 4.1341,
+        "station_range_median": 3.4,
+        "range_diff_median": -0.1759,
+        "range_ratio_median": 1.0255
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": 4.9679,
+      "median_diff": 5.1662,
+      "sd_diff": 2.3077,
+      "loa_low": 0.4448,
+      "loa_high": 9.491,
+      "mae": 5.0813,
+      "rmse": 5.4744,
+      "pearson_r": 0.6534,
+      "spearman_rho": 0.5798,
+      "slope": 0.3392,
+      "intercept": 17.6442,
+      "share_within_tight": 0.0278,
+      "share_within_loose": 0.0972,
+      "share_beyond_far": 0.8472,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          3.6964,
+          6.2968
+        ],
+        "mae": [
+          3.9235,
+          6.33
+        ],
+        "rmse": [
+          4.3458,
+          6.6053
+        ],
+        "pearson_r": [
+          0.1361,
+          0.791
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": 5.7836,
+          "mae": 5.7836
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.5184,
+          "mae": 4.5313
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.5199,
+          "mae": 3.9444
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.628,
+          "mae": 5.6486
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": 4.9438,
+      "median_diff": 5.1208,
+      "sd_diff": 2.3667,
+      "loa_low": 0.3052,
+      "loa_high": 9.5824,
+      "mae": 5.0844,
+      "rmse": 5.4776,
+      "pearson_r": 0.6141,
+      "spearman_rho": 0.5633,
+      "slope": 0.3334,
+      "intercept": 17.7169,
+      "share_within_tight": 0.0205,
+      "share_within_loose": 0.1096,
+      "share_beyond_far": 0.8425,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.6862,
+          6.3347
+        ],
+        "mae": [
+          3.9879,
+          6.3575
+        ],
+        "rmse": [
+          4.3763,
+          6.6384
+        ],
+        "pearson_r": [
+          0.1065,
+          0.7708
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 5.7526,
+          "mae": 5.7526
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.4931,
+          "mae": 4.5063
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.4597,
+          "mae": 4.0
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.6049,
+          "mae": 5.6262
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 146,
+      "days": 7,
+      "bias": -35.6258,
+      "median_diff": -35.7183,
+      "sd_diff": 7.3907,
+      "loa_low": -50.1116,
+      "loa_high": -21.1401,
+      "mae": 35.6258,
+      "rmse": 36.3792,
+      "pearson_r": 0.4374,
+      "spearman_rho": 0.4776,
+      "slope": 0.3622,
+      "intercept": 18.4683,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0068,
+      "share_beyond_far": 0.9589,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.4285,
+          -32.9182
+        ],
+        "mae": [
+          32.9182,
+          38.4285
+        ],
+        "rmse": [
+          33.9826,
+          38.9396
+        ],
+        "pearson_r": [
+          0.1143,
+          0.7068
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -37.1323,
+          "mae": 37.1323
+        },
+        "morning": {
+          "n": 24,
+          "bias": -32.9071,
+          "mae": 32.9071
+        },
+        "midday": {
+          "n": 36,
+          "bias": -32.2891,
+          "mae": 32.2891
+        },
+        "evening": {
+          "n": 36,
+          "bias": -38.6827,
+          "mae": 38.6827
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -35.4916,
+      "median_diff": -35.6787,
+      "sd_diff": 7.3131,
+      "loa_low": -49.8253,
+      "loa_high": -21.1579,
+      "mae": 35.4916,
+      "rmse": 36.232,
+      "pearson_r": 0.4346,
+      "spearman_rho": 0.4725,
+      "slope": 0.3442,
+      "intercept": 20.1958,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0139,
+      "share_beyond_far": 0.9583,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -38.2826,
+          -32.5142
+        ],
+        "mae": [
+          32.5142,
+          38.2826
+        ],
+        "rmse": [
+          33.591,
+          38.7594
+        ],
+        "pearson_r": [
+          0.0821,
+          0.7163
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -36.9638,
+          "mae": 36.9638
+        },
+        "morning": {
+          "n": 24,
+          "bias": -32.98,
+          "mae": 32.98
+        },
+        "midday": {
+          "n": 36,
+          "bias": -32.0913,
+          "mae": 32.0913
+        },
+        "evening": {
+          "n": 36,
+          "bias": -38.6031,
+          "mae": 38.6031
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -35.6258,
+      "median_diff": -35.7183,
+      "sd_diff": 7.3907,
+      "loa_low": -50.1116,
+      "loa_high": -21.1401,
+      "mae": 35.6258,
+      "rmse": 36.3792,
+      "pearson_r": 0.4374,
+      "spearman_rho": 0.4776,
+      "slope": 0.3622,
+      "intercept": 18.4683,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0068,
+      "share_beyond_far": 0.9589,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.4294,
+          -32.9591
+        ],
+        "mae": [
+          32.9591,
+          38.4294
+        ],
+        "rmse": [
+          33.9828,
+          38.9169
+        ],
+        "pearson_r": [
+          0.1123,
+          0.7016
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -37.1323,
+          "mae": 37.1323
+        },
+        "morning": {
+          "n": 24,
+          "bias": -32.9071,
+          "mae": 32.9071
+        },
+        "midday": {
+          "n": 36,
+          "bias": -32.2891,
+          "mae": 32.2891
+        },
+        "evening": {
+          "n": 36,
+          "bias": -38.6827,
+          "mae": 38.6827
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "primary",
+      "primary": true,
+      "n": 146,
+      "days": 7,
+      "bias": -3.8061,
+      "median_diff": -3.9415,
+      "sd_diff": 1.921,
+      "loa_low": -7.5713,
+      "loa_high": -0.0409,
+      "mae": 3.8075,
+      "rmse": 4.2605,
+      "pearson_r": 0.7369,
+      "spearman_rho": 0.7628,
+      "slope": 0.6703,
+      "intercept": 1.6254,
+      "share_within_tight": 0.0548,
+      "share_within_loose": 0.1712,
+      "share_beyond_far": 0.6644,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9392,
+          -2.622
+        ],
+        "mae": [
+          2.6243,
+          4.9392
+        ],
+        "rmse": [
+          3.0324,
+          5.2558
+        ],
+        "pearson_r": [
+          0.368,
+          0.8909
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.2552,
+          "mae": 3.2591
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2289,
+          "mae": 3.2289
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.6357,
+          "mae": 4.6357
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.1265,
+          "mae": 4.1265
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -3.7189,
+      "median_diff": -3.8004,
+      "sd_diff": 1.8563,
+      "loa_low": -7.3572,
+      "loa_high": -0.0805,
+      "mae": 3.7197,
+      "rmse": 4.1535,
+      "pearson_r": 0.7499,
+      "spearman_rho": 0.7565,
+      "slope": 0.6603,
+      "intercept": 1.8903,
+      "share_within_tight": 0.0625,
+      "share_within_loose": 0.1875,
+      "share_beyond_far": 0.6667,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -4.8367,
+          -2.5576
+        ],
+        "mae": [
+          2.5602,
+          4.8367
+        ],
+        "rmse": [
+          2.8999,
+          5.134
+        ],
+        "pearson_r": [
+          0.3616,
+          0.9065
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -3.1038,
+          "mae": 3.1063
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2271,
+          "mae": 3.2271
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.5076,
+          "mae": 4.5076
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.0781,
+          "mae": 4.0781
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "466920",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -3.8061,
+      "median_diff": -3.9415,
+      "sd_diff": 1.921,
+      "loa_low": -7.5713,
+      "loa_high": -0.0409,
+      "mae": 3.8075,
+      "rmse": 4.2605,
+      "pearson_r": 0.7369,
+      "spearman_rho": 0.7628,
+      "slope": 0.6703,
+      "intercept": 1.6254,
+      "share_within_tight": 0.0548,
+      "share_within_loose": 0.1712,
+      "share_beyond_far": 0.6644,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9428,
+          -2.7003
+        ],
+        "mae": [
+          2.703,
+          4.9428
+        ],
+        "rmse": [
+          3.0741,
+          5.2556
+        ],
+        "pearson_r": [
+          0.3972,
+          0.8882
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.2552,
+          "mae": 3.2591
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2289,
+          "mae": 3.2289
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.6357,
+          "mae": 4.6357
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.1265,
+          "mae": 4.1265
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": 5.5133,
+      "median_diff": 5.8067,
+      "sd_diff": 2.3349,
+      "loa_low": 0.9369,
+      "loa_high": 10.0897,
+      "mae": 5.6521,
+      "rmse": 5.984,
+      "pearson_r": 0.6078,
+      "spearman_rho": 0.603,
+      "slope": 0.3435,
+      "intercept": 17.7186,
+      "share_within_tight": 0.0146,
+      "share_within_loose": 0.0876,
+      "share_beyond_far": 0.8905,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.2784,
+          6.6304
+        ],
+        "mae": [
+          4.6379,
+          6.6568
+        ],
+        "rmse": [
+          4.9979,
+          6.9141
+        ],
+        "pearson_r": [
+          0.1458,
+          0.7533
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": 6.1281,
+          "mae": 6.1281
+        },
+        "morning": {
+          "n": 20,
+          "bias": 5.7974,
+          "mae": 5.7974
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.9597,
+          "mae": 4.4555
+        },
+        "evening": {
+          "n": 34,
+          "bias": 6.1412,
+          "mae": 6.1755
+        }
+      },
+      "daily_range": {
+        "days": 5,
+        "sensor_range_median": 3.8708,
+        "station_range_median": 3.0,
+        "range_diff_median": -0.4225,
+        "range_ratio_median": 0.8592
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": 5.5412,
+      "median_diff": 5.8799,
+      "sd_diff": 2.2634,
+      "loa_low": 1.105,
+      "loa_high": 9.9774,
+      "mae": 5.6614,
+      "rmse": 5.9824,
+      "pearson_r": 0.6519,
+      "spearman_rho": 0.6251,
+      "slope": 0.3519,
+      "intercept": 17.6027,
+      "share_within_tight": 0.0148,
+      "share_within_loose": 0.0815,
+      "share_beyond_far": 0.8889,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          4.2994,
+          6.6376
+        ],
+        "mae": [
+          4.595,
+          6.6778
+        ],
+        "rmse": [
+          4.9383,
+          6.8993
+        ],
+        "pearson_r": [
+          0.1897,
+          0.7753
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": 6.1561,
+          "mae": 6.1561
+        },
+        "morning": {
+          "n": 20,
+          "bias": 5.8297,
+          "mae": 5.8297
+        },
+        "midday": {
+          "n": 36,
+          "bias": 4.0199,
+          "mae": 4.4389
+        },
+        "evening": {
+          "n": 34,
+          "bias": 6.1683,
+          "mae": 6.2019
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": 5.5133,
+      "median_diff": 5.8067,
+      "sd_diff": 2.3349,
+      "loa_low": 0.9369,
+      "loa_high": 10.0897,
+      "mae": 5.6521,
+      "rmse": 5.984,
+      "pearson_r": 0.6078,
+      "spearman_rho": 0.603,
+      "slope": 0.3435,
+      "intercept": 17.7186,
+      "share_within_tight": 0.0146,
+      "share_within_loose": 0.0876,
+      "share_beyond_far": 0.8905,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          4.2864,
+          6.6612
+        ],
+        "mae": [
+          4.6001,
+          6.692
+        ],
+        "rmse": [
+          4.9577,
+          6.9484
+        ],
+        "pearson_r": [
+          0.1468,
+          0.7563
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": 6.1281,
+          "mae": 6.1281
+        },
+        "morning": {
+          "n": 20,
+          "bias": 5.7974,
+          "mae": 5.7974
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.9597,
+          "mae": 4.4555
+        },
+        "evening": {
+          "n": 34,
+          "bias": 6.1412,
+          "mae": 6.1755
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -38.2175,
+      "median_diff": -38.1833,
+      "sd_diff": 6.8995,
+      "loa_low": -51.7405,
+      "loa_high": -24.6946,
+      "mae": 38.2175,
+      "rmse": 38.8308,
+      "pearson_r": 0.3678,
+      "spearman_rho": 0.4478,
+      "slope": 0.3626,
+      "intercept": 17.3266,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9708,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.1674,
+          -35.9039
+        ],
+        "mae": [
+          35.9039,
+          40.1674
+        ],
+        "rmse": [
+          36.8726,
+          40.4887
+        ],
+        "pearson_r": [
+          -0.0649,
+          0.6907
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -39.286,
+          "mae": 39.286
+        },
+        "morning": {
+          "n": 20,
+          "bias": -37.3825,
+          "mae": 37.3825
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.8447,
+          "mae": 34.8447
+        },
+        "evening": {
+          "n": 34,
+          "bias": -40.803,
+          "mae": 40.803
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": -38.0074,
+      "median_diff": -38.4736,
+      "sd_diff": 6.7509,
+      "loa_low": -51.2392,
+      "loa_high": -24.7757,
+      "mae": 38.0074,
+      "rmse": 38.598,
+      "pearson_r": 0.3722,
+      "spearman_rho": 0.4398,
+      "slope": 0.3478,
+      "intercept": 18.8387,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.963,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -39.9219,
+          -35.4786
+        ],
+        "mae": [
+          35.4786,
+          39.9219
+        ],
+        "rmse": [
+          36.6089,
+          40.1819
+        ],
+        "pearson_r": [
+          -0.081,
+          0.7175
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": -38.8775,
+          "mae": 38.8775
+        },
+        "morning": {
+          "n": 20,
+          "bias": -37.4739,
+          "mae": 37.4739
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.6469,
+          "mae": 34.6469
+        },
+        "evening": {
+          "n": 34,
+          "bias": -40.7279,
+          "mae": 40.7279
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -38.2175,
+      "median_diff": -38.1833,
+      "sd_diff": 6.8995,
+      "loa_low": -51.7405,
+      "loa_high": -24.6946,
+      "mae": 38.2175,
+      "rmse": 38.8308,
+      "pearson_r": 0.3678,
+      "spearman_rho": 0.4478,
+      "slope": 0.3626,
+      "intercept": 17.3266,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9708,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.1671,
+          -35.9625
+        ],
+        "mae": [
+          35.9625,
+          40.1671
+        ],
+        "rmse": [
+          37.015,
+          40.4886
+        ],
+        "pearson_r": [
+          -0.0772,
+          0.6989
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -39.286,
+          "mae": 39.286
+        },
+        "morning": {
+          "n": 20,
+          "bias": -37.3825,
+          "mae": 37.3825
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.8447,
+          "mae": 34.8447
+        },
+        "evening": {
+          "n": 34,
+          "bias": -40.803,
+          "mae": 40.803
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -3.771,
+      "median_diff": -3.6673,
+      "sd_diff": 2.0568,
+      "loa_low": -7.8023,
+      "loa_high": 0.2602,
+      "mae": 3.7867,
+      "rmse": 4.2919,
+      "pearson_r": 0.6797,
+      "spearman_rho": 0.6845,
+      "slope": 0.6634,
+      "intercept": 1.7352,
+      "share_within_tight": 0.0657,
+      "share_within_loose": 0.1752,
+      "share_beyond_far": 0.6423,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9786,
+          -2.5764
+        ],
+        "mae": [
+          2.61,
+          4.9808
+        ],
+        "rmse": [
+          3.0037,
+          5.3919
+        ],
+        "pearson_r": [
+          0.2501,
+          0.8653
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -3.298,
+          "mae": 3.3437
+        },
+        "morning": {
+          "n": 20,
+          "bias": -2.9155,
+          "mae": 2.9155
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.6642,
+          "mae": 4.6642
+        },
+        "evening": {
+          "n": 34,
+          "bias": -3.9825,
+          "mae": 3.9825
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": -3.6645,
+      "median_diff": -3.6552,
+      "sd_diff": 1.9694,
+      "loa_low": -7.5246,
+      "loa_high": 0.1955,
+      "mae": 3.6795,
+      "rmse": 4.1568,
+      "pearson_r": 0.6997,
+      "spearman_rho": 0.6843,
+      "slope": 0.6587,
+      "intercept": 1.9268,
+      "share_within_tight": 0.0741,
+      "share_within_loose": 0.1556,
+      "share_beyond_far": 0.6148,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -4.8913,
+          -2.5191
+        ],
+        "mae": [
+          2.5367,
+          4.8994
+        ],
+        "rmse": [
+          2.8216,
+          5.331
+        ],
+        "pearson_r": [
+          0.2504,
+          0.8793
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": -3.0992,
+          "mae": 3.1441
+        },
+        "morning": {
+          "n": 20,
+          "bias": -2.9127,
+          "mae": 2.9127
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.5361,
+          "mae": 4.5361
+        },
+        "evening": {
+          "n": 34,
+          "bias": -3.9322,
+          "mae": 3.9322
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH10",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -3.771,
+      "median_diff": -3.6673,
+      "sd_diff": 2.0568,
+      "loa_low": -7.8023,
+      "loa_high": 0.2602,
+      "mae": 3.7867,
+      "rmse": 4.2919,
+      "pearson_r": 0.6797,
+      "spearman_rho": 0.6845,
+      "slope": 0.6634,
+      "intercept": 1.7352,
+      "share_within_tight": 0.0657,
+      "share_within_loose": 0.1752,
+      "share_beyond_far": 0.6423,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.0093,
+          -2.6073
+        ],
+        "mae": [
+          2.635,
+          5.019
+        ],
+        "rmse": [
+          3.0796,
+          5.3919
+        ],
+        "pearson_r": [
+          0.2956,
+          0.8648
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -3.298,
+          "mae": 3.3437
+        },
+        "morning": {
+          "n": 20,
+          "bias": -2.9155,
+          "mae": 2.9155
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.6642,
+          "mae": 4.6642
+        },
+        "evening": {
+          "n": 34,
+          "bias": -3.9825,
+          "mae": 3.9825
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": 4.999,
+      "median_diff": 5.2932,
+      "sd_diff": 2.3487,
+      "loa_low": 0.3956,
+      "loa_high": 9.6024,
+      "mae": 5.1727,
+      "rmse": 5.5198,
+      "pearson_r": 0.6141,
+      "spearman_rho": 0.5924,
+      "slope": 0.333,
+      "intercept": 17.7618,
+      "share_within_tight": 0.0139,
+      "share_within_loose": 0.0833,
+      "share_beyond_far": 0.8611,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.7068,
+          6.3625
+        ],
+        "mae": [
+          4.123,
+          6.3746
+        ],
+        "rmse": [
+          4.5286,
+          6.5952
+        ],
+        "pearson_r": [
+          0.1522,
+          0.7816
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 5.8446,
+          "mae": 5.8446
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.7014,
+          "mae": 4.7014
+        },
+        "midday": {
+          "n": 35,
+          "bias": 3.5414,
+          "mae": 4.1885
+        },
+        "evening": {
+          "n": 35,
+          "bias": 5.4525,
+          "mae": 5.5202
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 4.1341,
+        "station_range_median": 2.55,
+        "range_diff_median": -0.4259,
+        "range_ratio_median": 0.9653
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 142,
+      "days": 6,
+      "bias": 5.016,
+      "median_diff": 5.2465,
+      "sd_diff": 2.2817,
+      "loa_low": 0.5439,
+      "loa_high": 9.4881,
+      "mae": 5.1655,
+      "rmse": 5.5073,
+      "pearson_r": 0.6563,
+      "spearman_rho": 0.6127,
+      "slope": 0.3405,
+      "intercept": 17.6542,
+      "share_within_tight": 0.0141,
+      "share_within_loose": 0.0775,
+      "share_beyond_far": 0.8592,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          3.7059,
+          6.2658
+        ],
+        "mae": [
+          4.075,
+          6.2663
+        ],
+        "rmse": [
+          4.4142,
+          6.5292
+        ],
+        "pearson_r": [
+          0.1945,
+          0.8134
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": 5.8607,
+          "mae": 5.8607
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.7268,
+          "mae": 4.7268
+        },
+        "midday": {
+          "n": 35,
+          "bias": 3.5987,
+          "mae": 4.1382
+        },
+        "evening": {
+          "n": 35,
+          "bias": 5.4733,
+          "mae": 5.5402
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": 4.999,
+      "median_diff": 5.2932,
+      "sd_diff": 2.3487,
+      "loa_low": 0.3956,
+      "loa_high": 9.6024,
+      "mae": 5.1727,
+      "rmse": 5.5198,
+      "pearson_r": 0.6141,
+      "spearman_rho": 0.5924,
+      "slope": 0.333,
+      "intercept": 17.7618,
+      "share_within_tight": 0.0139,
+      "share_within_loose": 0.0833,
+      "share_beyond_far": 0.8611,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.7093,
+          6.328
+        ],
+        "mae": [
+          4.1386,
+          6.3417
+        ],
+        "rmse": [
+          4.4913,
+          6.5681
+        ],
+        "pearson_r": [
+          0.1547,
+          0.7742
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 5.8446,
+          "mae": 5.8446
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.7014,
+          "mae": 4.7014
+        },
+        "midday": {
+          "n": 35,
+          "bias": 3.5414,
+          "mae": 4.1885
+        },
+        "evening": {
+          "n": 35,
+          "bias": 5.4525,
+          "mae": 5.5202
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": -35.7677,
+      "median_diff": -36.3454,
+      "sd_diff": 7.0979,
+      "loa_low": -49.6796,
+      "loa_high": -21.8558,
+      "mae": 35.7677,
+      "rmse": 36.4604,
+      "pearson_r": 0.4662,
+      "spearman_rho": 0.5566,
+      "slope": 0.3987,
+      "intercept": 15.3139,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0139,
+      "share_beyond_far": 0.9653,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.4124,
+          -32.7863
+        ],
+        "mae": [
+          32.7863,
+          38.4124
+        ],
+        "rmse": [
+          34.0819,
+          38.716
+        ],
+        "pearson_r": [
+          0.1768,
+          0.763
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -37.5923,
+          "mae": 37.5923
+        },
+        "morning": {
+          "n": 24,
+          "bias": -34.0738,
+          "mae": 34.0738
+        },
+        "midday": {
+          "n": 35,
+          "bias": -31.8384,
+          "mae": 31.8384
+        },
+        "evening": {
+          "n": 35,
+          "bias": -38.2519,
+          "mae": 38.2519
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 142,
+      "days": 6,
+      "bias": -35.5813,
+      "median_diff": -36.0164,
+      "sd_diff": 6.928,
+      "loa_low": -49.1602,
+      "loa_high": -22.0025,
+      "mae": 35.5813,
+      "rmse": 36.2448,
+      "pearson_r": 0.4812,
+      "spearman_rho": 0.5632,
+      "slope": 0.3919,
+      "intercept": 16.1045,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0211,
+      "share_beyond_far": 0.9648,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -38.2818,
+          -32.3613
+        ],
+        "mae": [
+          32.3613,
+          38.2818
+        ],
+        "rmse": [
+          33.6003,
+          38.518
+        ],
+        "pearson_r": [
+          0.1802,
+          0.7847
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -37.2555,
+          "mae": 37.2555
+        },
+        "morning": {
+          "n": 24,
+          "bias": -34.1467,
+          "mae": 34.1467
+        },
+        "midday": {
+          "n": 35,
+          "bias": -31.6494,
+          "mae": 31.6494
+        },
+        "evening": {
+          "n": 35,
+          "bias": -38.2009,
+          "mae": 38.2009
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": -35.7677,
+      "median_diff": -36.3454,
+      "sd_diff": 7.0979,
+      "loa_low": -49.6796,
+      "loa_high": -21.8558,
+      "mae": 35.7677,
+      "rmse": 36.4604,
+      "pearson_r": 0.4662,
+      "spearman_rho": 0.5566,
+      "slope": 0.3987,
+      "intercept": 15.3139,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0139,
+      "share_beyond_far": 0.9653,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -38.4668,
+          -32.7601
+        ],
+        "mae": [
+          32.7601,
+          38.4668
+        ],
+        "rmse": [
+          34.0126,
+          38.7749
+        ],
+        "pearson_r": [
+          0.1774,
+          0.7574
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -37.5923,
+          "mae": 37.5923
+        },
+        "morning": {
+          "n": 24,
+          "bias": -34.0738,
+          "mae": 34.0738
+        },
+        "midday": {
+          "n": 35,
+          "bias": -31.8384,
+          "mae": 31.8384
+        },
+        "evening": {
+          "n": 35,
+          "bias": -38.2519,
+          "mae": 38.2519
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "primary",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": -3.7846,
+      "median_diff": -3.9329,
+      "sd_diff": 1.9693,
+      "loa_low": -7.6444,
+      "loa_high": 0.0752,
+      "mae": 3.79,
+      "rmse": 4.2631,
+      "pearson_r": 0.7277,
+      "spearman_rho": 0.7525,
+      "slope": 0.6544,
+      "intercept": 1.9106,
+      "share_within_tight": 0.0764,
+      "share_within_loose": 0.2083,
+      "share_beyond_far": 0.6458,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9182,
+          -2.4973
+        ],
+        "mae": [
+          2.5136,
+          4.9182
+        ],
+        "rmse": [
+          3.0003,
+          5.2428
+        ],
+        "pearson_r": [
+          0.3472,
+          0.8854
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.2576,
+          "mae": 3.2576
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2575,
+          "mae": 3.2575
+        },
+        "midday": {
+          "n": 35,
+          "bias": -4.4729,
+          "mae": 4.4729
+        },
+        "evening": {
+          "n": 35,
+          "bias": -4.2105,
+          "mae": 4.2328
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "s1",
+      "primary": false,
+      "n": 142,
+      "days": 6,
+      "bias": -3.695,
+      "median_diff": -3.8987,
+      "sd_diff": 1.9001,
+      "loa_low": -7.4192,
+      "loa_high": 0.0293,
+      "mae": 3.6979,
+      "rmse": 4.1519,
+      "pearson_r": 0.7432,
+      "spearman_rho": 0.7421,
+      "slope": 0.6461,
+      "intercept": 2.1486,
+      "share_within_tight": 0.0775,
+      "share_within_loose": 0.2254,
+      "share_beyond_far": 0.6549,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -4.829,
+          -2.4695
+        ],
+        "mae": [
+          2.4724,
+          4.829
+        ],
+        "rmse": [
+          2.9292,
+          5.1453
+        ],
+        "pearson_r": [
+          0.3585,
+          0.8928
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -3.0886,
+          "mae": 3.0886
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2557,
+          "mae": 3.2557
+        },
+        "midday": {
+          "n": 35,
+          "bias": -4.3498,
+          "mae": 4.3498
+        },
+        "evening": {
+          "n": 35,
+          "bias": -4.173,
+          "mae": 4.1848
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC70",
+      "window": "s2",
+      "primary": false,
+      "n": 144,
+      "days": 7,
+      "bias": -3.7846,
+      "median_diff": -3.9329,
+      "sd_diff": 1.9693,
+      "loa_low": -7.6444,
+      "loa_high": 0.0752,
+      "mae": 3.79,
+      "rmse": 4.2631,
+      "pearson_r": 0.7277,
+      "spearman_rho": 0.7525,
+      "slope": 0.6544,
+      "intercept": 1.9106,
+      "share_within_tight": 0.0764,
+      "share_within_loose": 0.2083,
+      "share_beyond_far": 0.6458,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -4.9928,
+          -2.5892
+        ],
+        "mae": [
+          2.6086,
+          4.9928
+        ],
+        "rmse": [
+          3.075,
+          5.3079
+        ],
+        "pearson_r": [
+          0.3963,
+          0.8768
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.2576,
+          "mae": 3.2576
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.2575,
+          "mae": 3.2575
+        },
+        "midday": {
+          "n": 35,
+          "bias": -4.4729,
+          "mae": 4.4729
+        },
+        "evening": {
+          "n": 35,
+          "bias": -4.2105,
+          "mae": 4.2328
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": 5.4902,
+      "median_diff": 5.8333,
+      "sd_diff": 2.4498,
+      "loa_low": 0.6887,
+      "loa_high": 10.2917,
+      "mae": 5.5864,
+      "rmse": 6.0083,
+      "pearson_r": 0.6409,
+      "spearman_rho": 0.5637,
+      "slope": 0.3288,
+      "intercept": 18.0163,
+      "share_within_tight": 0.0584,
+      "share_within_loose": 0.0876,
+      "share_beyond_far": 0.8613,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.9859,
+          7.001
+        ],
+        "mae": [
+          4.2375,
+          7.001
+        ],
+        "rmse": [
+          4.768,
+          7.1954
+        ],
+        "pearson_r": [
+          0.1199,
+          0.8208
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": 6.3232,
+          "mae": 6.3232
+        },
+        "morning": {
+          "n": 21,
+          "bias": 4.8055,
+          "mae": 4.8682
+        },
+        "midday": {
+          "n": 34,
+          "bias": 4.2036,
+          "mae": 4.5123
+        },
+        "evening": {
+          "n": 35,
+          "bias": 6.0322,
+          "mae": 6.0712
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 3.42,
+        "station_range_median": 2.7,
+        "range_diff_median": -0.4432,
+        "range_ratio_median": 0.8998
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": 5.4868,
+      "median_diff": 5.8263,
+      "sd_diff": 2.427,
+      "loa_low": 0.7299,
+      "loa_high": 10.2437,
+      "mae": 5.5737,
+      "rmse": 5.996,
+      "pearson_r": 0.6618,
+      "spearman_rho": 0.5683,
+      "slope": 0.3269,
+      "intercept": 18.0704,
+      "share_within_tight": 0.0593,
+      "share_within_loose": 0.0889,
+      "share_beyond_far": 0.8593,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          3.8759,
+          6.9859
+        ],
+        "mae": [
+          4.1232,
+          7.0194
+        ],
+        "rmse": [
+          4.673,
+          7.2224
+        ],
+        "pearson_r": [
+          0.1441,
+          0.8436
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": 6.3216,
+          "mae": 6.3216
+        },
+        "morning": {
+          "n": 21,
+          "bias": 4.817,
+          "mae": 4.8794
+        },
+        "midday": {
+          "n": 34,
+          "bias": 4.2179,
+          "mae": 4.4851
+        },
+        "evening": {
+          "n": 35,
+          "bias": 6.0479,
+          "mae": 6.0863
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": 5.4902,
+      "median_diff": 5.8333,
+      "sd_diff": 2.4498,
+      "loa_low": 0.6887,
+      "loa_high": 10.2917,
+      "mae": 5.5864,
+      "rmse": 6.0083,
+      "pearson_r": 0.6409,
+      "spearman_rho": 0.5637,
+      "slope": 0.3288,
+      "intercept": 18.0163,
+      "share_within_tight": 0.0584,
+      "share_within_loose": 0.0876,
+      "share_beyond_far": 0.8613,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.932,
+          7.0449
+        ],
+        "mae": [
+          4.2045,
+          7.0449
+        ],
+        "rmse": [
+          4.7401,
+          7.2426
+        ],
+        "pearson_r": [
+          0.1201,
+          0.8355
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": 6.3232,
+          "mae": 6.3232
+        },
+        "morning": {
+          "n": 21,
+          "bias": 4.8055,
+          "mae": 4.8682
+        },
+        "midday": {
+          "n": 34,
+          "bias": 4.2036,
+          "mae": 4.5123
+        },
+        "evening": {
+          "n": 35,
+          "bias": 6.0322,
+          "mae": 6.0712
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -42.9211,
+      "median_diff": -44.4442,
+      "sd_diff": 7.6647,
+      "loa_low": -57.944,
+      "loa_high": -27.8983,
+      "mae": 42.9211,
+      "rmse": 43.5952,
+      "pearson_r": 0.0011,
+      "spearman_rho": 0.0791,
+      "slope": 0.0015,
+      "intercept": 48.7874,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -46.7661,
+          -38.943
+        ],
+        "mae": [
+          38.943,
+          46.7661
+        ],
+        "rmse": [
+          39.9571,
+          47.0377
+        ],
+        "pearson_r": [
+          -0.2329,
+          0.385
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -44.3157,
+          "mae": 44.3157
+        },
+        "morning": {
+          "n": 21,
+          "bias": -38.9358,
+          "mae": 38.9358
+        },
+        "midday": {
+          "n": 34,
+          "bias": -40.3865,
+          "mae": 40.3865
+        },
+        "evening": {
+          "n": 35,
+          "bias": -45.9018,
+          "mae": 45.9018
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": -42.6215,
+      "median_diff": -44.4736,
+      "sd_diff": 7.4678,
+      "loa_low": -57.2583,
+      "loa_high": -27.9847,
+      "mae": 42.6215,
+      "rmse": 43.266,
+      "pearson_r": 0.0006,
+      "spearman_rho": 0.0806,
+      "slope": 0.0007,
+      "intercept": 49.1245,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9926,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -46.3665,
+          -38.66
+        ],
+        "mae": [
+          38.66,
+          46.3665
+        ],
+        "rmse": [
+          39.486,
+          46.5634
+        ],
+        "pearson_r": [
+          -0.2417,
+          0.4143
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": -43.7417,
+          "mae": 43.7417
+        },
+        "morning": {
+          "n": 21,
+          "bias": -38.9702,
+          "mae": 38.9702
+        },
+        "midday": {
+          "n": 34,
+          "bias": -40.0805,
+          "mae": 40.0805
+        },
+        "evening": {
+          "n": 35,
+          "bias": -45.8403,
+          "mae": 45.8403
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -42.9211,
+      "median_diff": -44.4442,
+      "sd_diff": 7.6647,
+      "loa_low": -57.944,
+      "loa_high": -27.8983,
+      "mae": 42.9211,
+      "rmse": 43.5952,
+      "pearson_r": 0.0011,
+      "spearman_rho": 0.0791,
+      "slope": 0.0015,
+      "intercept": 48.7874,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 1.0,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -46.9999,
+          -39.2754
+        ],
+        "mae": [
+          39.2754,
+          46.9999
+        ],
+        "rmse": [
+          40.1144,
+          47.2483
+        ],
+        "pearson_r": [
+          -0.2378,
+          0.3952
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -44.3157,
+          "mae": 44.3157
+        },
+        "morning": {
+          "n": 21,
+          "bias": -38.9358,
+          "mae": 38.9358
+        },
+        "midday": {
+          "n": 34,
+          "bias": -40.3865,
+          "mae": 40.3865
+        },
+        "evening": {
+          "n": 35,
+          "bias": -45.9018,
+          "mae": 45.9018
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "primary",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -4.6476,
+      "median_diff": -4.8254,
+      "sd_diff": 2.2485,
+      "loa_low": -9.0547,
+      "loa_high": -0.2406,
+      "mae": 4.6476,
+      "rmse": 5.1594,
+      "pearson_r": 0.6139,
+      "spearman_rho": 0.5963,
+      "slope": 0.589,
+      "intercept": 2.4542,
+      "share_within_tight": 0.0292,
+      "share_within_loose": 0.1168,
+      "share_beyond_far": 0.7737,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.9004,
+          -3.2763
+        ],
+        "mae": [
+          3.2763,
+          5.9004
+        ],
+        "rmse": [
+          3.7082,
+          6.284
+        ],
+        "pearson_r": [
+          0.1116,
+          0.8247
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -3.9925,
+          "mae": 3.9925
+        },
+        "morning": {
+          "n": 21,
+          "bias": -4.0321,
+          "mae": 4.0321
+        },
+        "midday": {
+          "n": 34,
+          "bias": -5.5004,
+          "mae": 5.5004
+        },
+        "evening": {
+          "n": 35,
+          "bias": -5.0682,
+          "mae": 5.0682
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "s1",
+      "primary": false,
+      "n": 135,
+      "days": 6,
+      "bias": -4.5514,
+      "median_diff": -4.6856,
+      "sd_diff": 2.2016,
+      "loa_low": -8.8666,
+      "loa_high": -0.2362,
+      "mae": 4.5514,
+      "rmse": 5.0524,
+      "pearson_r": 0.6203,
+      "spearman_rho": 0.5816,
+      "slope": 0.5726,
+      "intercept": 2.8442,
+      "share_within_tight": 0.037,
+      "share_within_loose": 0.1185,
+      "share_beyond_far": 0.7778,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -5.8763,
+          -3.1663
+        ],
+        "mae": [
+          3.1663,
+          5.8763
+        ],
+        "rmse": [
+          3.4903,
+          6.2047
+        ],
+        "pearson_r": [
+          -0.0239,
+          0.849
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 45,
+          "bias": -3.7932,
+          "mae": 3.7932
+        },
+        "morning": {
+          "n": 21,
+          "bias": -4.0328,
+          "mae": 4.0328
+        },
+        "midday": {
+          "n": 34,
+          "bias": -5.3814,
+          "mae": 5.3814
+        },
+        "evening": {
+          "n": 35,
+          "bias": -5.0311,
+          "mae": 5.0311
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AC80",
+      "window": "s2",
+      "primary": false,
+      "n": 137,
+      "days": 7,
+      "bias": -4.6476,
+      "median_diff": -4.8254,
+      "sd_diff": 2.2485,
+      "loa_low": -9.0547,
+      "loa_high": -0.2406,
+      "mae": 4.6476,
+      "rmse": 5.1594,
+      "pearson_r": 0.6139,
+      "spearman_rho": 0.5963,
+      "slope": 0.589,
+      "intercept": 2.4542,
+      "share_within_tight": 0.0292,
+      "share_within_loose": 0.1168,
+      "share_beyond_far": 0.7737,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.9533,
+          -3.2923
+        ],
+        "mae": [
+          3.2923,
+          5.9533
+        ],
+        "rmse": [
+          3.7588,
+          6.2953
+        ],
+        "pearson_r": [
+          0.1024,
+          0.8246
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 47,
+          "bias": -3.9925,
+          "mae": 3.9925
+        },
+        "morning": {
+          "n": 21,
+          "bias": -4.0321,
+          "mae": 4.0321
+        },
+        "midday": {
+          "n": 34,
+          "bias": -5.5004,
+          "mae": 5.5004
+        },
+        "evening": {
+          "n": 35,
+          "bias": -5.0682,
+          "mae": 5.0682
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": 5.265,
+      "median_diff": 5.6744,
+      "sd_diff": 2.3155,
+      "loa_low": 0.7267,
+      "loa_high": 9.8034,
+      "mae": 5.3919,
+      "rmse": 5.7485,
+      "pearson_r": 0.6121,
+      "spearman_rho": 0.5767,
+      "slope": 0.3398,
+      "intercept": 17.7031,
+      "share_within_tight": 0.0342,
+      "share_within_loose": 0.089,
+      "share_beyond_far": 0.8699,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.9187,
+          6.4919
+        ],
+        "mae": [
+          4.2402,
+          6.5126
+        ],
+        "rmse": [
+          4.6414,
+          6.7462
+        ],
+        "pearson_r": [
+          0.1124,
+          0.7699
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 6.0606,
+          "mae": 6.0606
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.9431,
+          "mae": 4.9646
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.7958,
+          "mae": 4.275
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.8438,
+          "mae": 5.8651
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 4.1341,
+        "station_range_median": 2.9,
+        "range_diff_median": -0.0759,
+        "range_ratio_median": 1.0257
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": 5.288,
+      "median_diff": 5.6356,
+      "sd_diff": 2.2513,
+      "loa_low": 0.8754,
+      "loa_high": 9.7007,
+      "mae": 5.3987,
+      "rmse": 5.7443,
+      "pearson_r": 0.6528,
+      "spearman_rho": 0.5939,
+      "slope": 0.3466,
+      "intercept": 17.6121,
+      "share_within_tight": 0.0278,
+      "share_within_loose": 0.0764,
+      "share_beyond_far": 0.8681,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          3.9403,
+          6.5952
+        ],
+        "mae": [
+          4.2034,
+          6.5952
+        ],
+        "rmse": [
+          4.6365,
+          6.8369
+        ],
+        "pearson_r": [
+          0.1623,
+          0.8073
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": 6.0877,
+          "mae": 6.0877
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.9684,
+          "mae": 4.9896
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.8561,
+          "mae": 4.2639
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.8669,
+          "mae": 5.8875
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": 5.265,
+      "median_diff": 5.6744,
+      "sd_diff": 2.3155,
+      "loa_low": 0.7267,
+      "loa_high": 9.8034,
+      "mae": 5.3919,
+      "rmse": 5.7485,
+      "pearson_r": 0.6121,
+      "spearman_rho": 0.5767,
+      "slope": 0.3398,
+      "intercept": 17.7031,
+      "share_within_tight": 0.0342,
+      "share_within_loose": 0.089,
+      "share_beyond_far": 0.8699,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.976,
+          6.5458
+        ],
+        "mae": [
+          4.2964,
+          6.5461
+        ],
+        "rmse": [
+          4.6882,
+          6.8163
+        ],
+        "pearson_r": [
+          0.1315,
+          0.7747
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 6.0606,
+          "mae": 6.0606
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.9431,
+          "mae": 4.9646
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.7958,
+          "mae": 4.275
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.8438,
+          "mae": 5.8651
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -40.5779,
+      "median_diff": -41.5092,
+      "sd_diff": 7.6983,
+      "loa_low": -55.6665,
+      "loa_high": -25.4893,
+      "mae": 40.5779,
+      "rmse": 41.2968,
+      "pearson_r": 0.4399,
+      "spearman_rho": 0.5093,
+      "slope": 0.3423,
+      "intercept": 18.4638,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9658,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -43.4205,
+          -37.496
+        ],
+        "mae": [
+          37.496,
+          43.4205
+        ],
+        "rmse": [
+          38.695,
+          43.8023
+        ],
+        "pearson_r": [
+          0.1382,
+          0.7139
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -42.5123,
+          "mae": 42.5123
+        },
+        "morning": {
+          "n": 24,
+          "bias": -39.1988,
+          "mae": 39.1988
+        },
+        "midday": {
+          "n": 36,
+          "bias": -36.0669,
+          "mae": 36.0669
+        },
+        "evening": {
+          "n": 36,
+          "bias": -43.3216,
+          "mae": 43.3216
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -40.4221,
+      "median_diff": -41.1533,
+      "sd_diff": 7.6405,
+      "loa_low": -55.3974,
+      "loa_high": -25.4468,
+      "mae": 40.4221,
+      "rmse": 41.1329,
+      "pearson_r": 0.4384,
+      "spearman_rho": 0.5031,
+      "slope": 0.3254,
+      "intercept": 20.184,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9653,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -43.3951,
+          -37.052
+        ],
+        "mae": [
+          37.052,
+          43.3951
+        ],
+        "rmse": [
+          38.3091,
+          43.8716
+        ],
+        "pearson_r": [
+          0.1284,
+          0.7246
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -42.2972,
+          "mae": 42.2972
+        },
+        "morning": {
+          "n": 24,
+          "bias": -39.2717,
+          "mae": 39.2717
+        },
+        "midday": {
+          "n": 36,
+          "bias": -35.8691,
+          "mae": 35.8691
+        },
+        "evening": {
+          "n": 36,
+          "bias": -43.242,
+          "mae": 43.242
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -40.5779,
+      "median_diff": -41.5092,
+      "sd_diff": 7.6983,
+      "loa_low": -55.6665,
+      "loa_high": -25.4893,
+      "mae": 40.5779,
+      "rmse": 41.2968,
+      "pearson_r": 0.4399,
+      "spearman_rho": 0.5093,
+      "slope": 0.3423,
+      "intercept": 18.4638,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9658,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -43.7582,
+          -37.3289
+        ],
+        "mae": [
+          37.3289,
+          43.7582
+        ],
+        "rmse": [
+          38.6478,
+          44.1687
+        ],
+        "pearson_r": [
+          0.1322,
+          0.7106
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -42.5123,
+          "mae": 42.5123
+        },
+        "morning": {
+          "n": 24,
+          "bias": -39.1988,
+          "mae": 39.1988
+        },
+        "midday": {
+          "n": 36,
+          "bias": -36.0669,
+          "mae": 36.0669
+        },
+        "evening": {
+          "n": 36,
+          "bias": -43.3216,
+          "mae": 43.3216
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -4.3866,
+      "median_diff": -4.626,
+      "sd_diff": 1.9821,
+      "loa_low": -8.2716,
+      "loa_high": -0.5015,
+      "mae": 4.3866,
+      "rmse": 4.8108,
+      "pearson_r": 0.7308,
+      "spearman_rho": 0.755,
+      "slope": 0.6459,
+      "intercept": 1.6526,
+      "share_within_tight": 0.0274,
+      "share_within_loose": 0.1027,
+      "share_beyond_far": 0.7329,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.548,
+          -3.1263
+        ],
+        "mae": [
+          3.1263,
+          5.548
+        ],
+        "rmse": [
+          3.5357,
+          5.8443
+        ],
+        "pearson_r": [
+          0.3698,
+          0.8857
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.901,
+          "mae": 3.901
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.9062,
+          "mae": 3.9062
+        },
+        "midday": {
+          "n": 36,
+          "bias": -5.0403,
+          "mae": 5.0403
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.7273,
+          "mae": 4.7273
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -4.2956,
+      "median_diff": -4.5108,
+      "sd_diff": 1.9222,
+      "loa_low": -8.0632,
+      "loa_high": -0.5281,
+      "mae": 4.2956,
+      "rmse": 4.7034,
+      "pearson_r": 0.7439,
+      "spearman_rho": 0.7448,
+      "slope": 0.6354,
+      "intercept": 1.9359,
+      "share_within_tight": 0.0278,
+      "share_within_loose": 0.1042,
+      "share_beyond_far": 0.7222,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -5.4591,
+          -2.9822
+        ],
+        "mae": [
+          2.9822,
+          5.4591
+        ],
+        "rmse": [
+          3.4053,
+          5.7262
+        ],
+        "pearson_r": [
+          0.3927,
+          0.9009
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -3.7413,
+          "mae": 3.7413
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.9045,
+          "mae": 3.9045
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.9123,
+          "mae": 4.9123
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.6789,
+          "mae": 4.6789
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "C0AH70",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -4.3866,
+      "median_diff": -4.626,
+      "sd_diff": 1.9821,
+      "loa_low": -8.2716,
+      "loa_high": -0.5015,
+      "mae": 4.3866,
+      "rmse": 4.8108,
+      "pearson_r": 0.7308,
+      "spearman_rho": 0.755,
+      "slope": 0.6459,
+      "intercept": 1.6526,
+      "share_within_tight": 0.0274,
+      "share_within_loose": 0.1027,
+      "share_beyond_far": 0.7329,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.606,
+          -3.1562
+        ],
+        "mae": [
+          3.1562,
+          5.606
+        ],
+        "rmse": [
+          3.5714,
+          5.8857
+        ],
+        "pearson_r": [
+          0.4019,
+          0.8823
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.901,
+          "mae": 3.901
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.9062,
+          "mae": 3.9062
+        },
+        "midday": {
+          "n": 36,
+          "bias": -5.0403,
+          "mae": 5.0403
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.7273,
+          "mae": 4.7273
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": 5.1941,
+      "median_diff": 5.6117,
+      "sd_diff": 2.3531,
+      "loa_low": 0.5821,
+      "loa_high": 9.8062,
+      "mae": 5.3279,
+      "rmse": 5.6989,
+      "pearson_r": 0.6108,
+      "spearman_rho": 0.5643,
+      "slope": 0.3343,
+      "intercept": 17.7833,
+      "share_within_tight": 0.0205,
+      "share_within_loose": 0.1027,
+      "share_beyond_far": 0.8493,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.8631,
+          6.5421
+        ],
+        "mae": [
+          4.1934,
+          6.5493
+        ],
+        "rmse": [
+          4.5944,
+          6.781
+        ],
+        "pearson_r": [
+          0.12,
+          0.7743
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 6.0066,
+          "mae": 6.0066
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.8223,
+          "mae": 4.8396
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.7528,
+          "mae": 4.2513
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.7549,
+          "mae": 5.7873
+        }
+      },
+      "daily_range": {
+        "days": 6,
+        "sensor_range_median": 4.1341,
+        "station_range_median": 2.95,
+        "range_diff_median": -0.3759,
+        "range_ratio_median": 0.9553
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": 5.2155,
+      "median_diff": 5.5689,
+      "sd_diff": 2.2923,
+      "loa_low": 0.7225,
+      "loa_high": 9.7084,
+      "mae": 5.3282,
+      "rmse": 5.6938,
+      "pearson_r": 0.6499,
+      "spearman_rho": 0.5813,
+      "slope": 0.3403,
+      "intercept": 17.7064,
+      "share_within_tight": 0.0208,
+      "share_within_loose": 0.0903,
+      "share_beyond_far": 0.8542,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          3.8557,
+          6.5646
+        ],
+        "mae": [
+          4.1373,
+          6.5646
+        ],
+        "rmse": [
+          4.5556,
+          6.808
+        ],
+        "pearson_r": [
+          0.1397,
+          0.7921
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": 6.0294,
+          "mae": 6.0294
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.8476,
+          "mae": 4.8646
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.813,
+          "mae": 4.2208
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.778,
+          "mae": 5.8097
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "temp_c",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": 5.1941,
+      "median_diff": 5.6117,
+      "sd_diff": 2.3531,
+      "loa_low": 0.5821,
+      "loa_high": 9.8062,
+      "mae": 5.3279,
+      "rmse": 5.6989,
+      "pearson_r": 0.6108,
+      "spearman_rho": 0.5643,
+      "slope": 0.3343,
+      "intercept": 17.7833,
+      "share_within_tight": 0.0205,
+      "share_within_loose": 0.1027,
+      "share_beyond_far": 0.8493,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          3.8301,
+          6.5019
+        ],
+        "mae": [
+          4.1578,
+          6.5347
+        ],
+        "rmse": [
+          4.6081,
+          6.7976
+        ],
+        "pearson_r": [
+          0.1194,
+          0.7743
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": 6.0066,
+          "mae": 6.0066
+        },
+        "morning": {
+          "n": 24,
+          "bias": 4.8223,
+          "mae": 4.8396
+        },
+        "midday": {
+          "n": 36,
+          "bias": 3.7528,
+          "mae": 4.2513
+        },
+        "evening": {
+          "n": 36,
+          "bias": 5.7549,
+          "mae": 5.7873
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -37.8861,
+      "median_diff": -38.1706,
+      "sd_diff": 6.9351,
+      "loa_low": -51.4788,
+      "loa_high": -24.2934,
+      "mae": 37.8861,
+      "rmse": 38.5113,
+      "pearson_r": 0.39,
+      "spearman_rho": 0.4875,
+      "slope": 0.3855,
+      "intercept": 15.624,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9658,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.2403,
+          -35.2222
+        ],
+        "mae": [
+          35.2222,
+          40.2403
+        ],
+        "rmse": [
+          36.2401,
+          40.5253
+        ],
+        "pearson_r": [
+          0.0711,
+          0.7134
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -39.4223,
+          "mae": 39.4223
+        },
+        "morning": {
+          "n": 24,
+          "bias": -35.8863,
+          "mae": 35.8863
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.4558,
+          "mae": 34.4558
+        },
+        "evening": {
+          "n": 36,
+          "bias": -40.516,
+          "mae": 40.516
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -37.6929,
+      "median_diff": -38.1428,
+      "sd_diff": 6.7937,
+      "loa_low": -51.0087,
+      "loa_high": -24.3772,
+      "mae": 37.6929,
+      "rmse": 38.2961,
+      "pearson_r": 0.3939,
+      "spearman_rho": 0.4811,
+      "slope": 0.3707,
+      "intercept": 17.1238,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9653,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -40.0708,
+          -34.8256
+        ],
+        "mae": [
+          34.8256,
+          40.0708
+        ],
+        "rmse": [
+          35.8323,
+          40.3399
+        ],
+        "pearson_r": [
+          0.0607,
+          0.734
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -39.0784,
+          "mae": 39.0784
+        },
+        "morning": {
+          "n": 24,
+          "bias": -35.9592,
+          "mae": 35.9592
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.258,
+          "mae": 34.258
+        },
+        "evening": {
+          "n": 36,
+          "bias": -40.4365,
+          "mae": 40.4365
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "rh_pct",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -37.8861,
+      "median_diff": -38.1706,
+      "sd_diff": 6.9351,
+      "loa_low": -51.4788,
+      "loa_high": -24.2934,
+      "mae": 37.8861,
+      "rmse": 38.5113,
+      "pearson_r": 0.39,
+      "spearman_rho": 0.4875,
+      "slope": 0.3855,
+      "intercept": 15.624,
+      "share_within_tight": 0.0,
+      "share_within_loose": 0.0,
+      "share_beyond_far": 0.9658,
+      "thresholds": {
+        "tight": 5.0,
+        "loose": 10.0,
+        "far": 20.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -40.3766,
+          -35.1684
+        ],
+        "mae": [
+          35.1684,
+          40.3766
+        ],
+        "rmse": [
+          36.3091,
+          40.6676
+        ],
+        "pearson_r": [
+          0.0609,
+          0.7216
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -39.4223,
+          "mae": 39.4223
+        },
+        "morning": {
+          "n": 24,
+          "bias": -35.8863,
+          "mae": 35.8863
+        },
+        "midday": {
+          "n": 36,
+          "bias": -34.4558,
+          "mae": 34.4558
+        },
+        "evening": {
+          "n": 36,
+          "bias": -40.516,
+          "mae": 40.516
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "primary",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -4.013,
+      "median_diff": -4.0422,
+      "sd_diff": 1.9758,
+      "loa_low": -7.8856,
+      "loa_high": -0.1405,
+      "mae": 4.013,
+      "rmse": 4.4701,
+      "pearson_r": 0.7125,
+      "spearman_rho": 0.7398,
+      "slope": 0.6639,
+      "intercept": 1.5933,
+      "share_within_tight": 0.0342,
+      "share_within_loose": 0.1438,
+      "share_beyond_far": 0.6781,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.2316,
+          -2.781
+        ],
+        "mae": [
+          2.781,
+          5.2316
+        ],
+        "rmse": [
+          3.2111,
+          5.5692
+        ],
+        "pearson_r": [
+          0.3354,
+          0.8824
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.4684,
+          "mae": 3.4684
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.4374,
+          "mae": 3.4374
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.8247,
+          "mae": 4.8247
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.3417,
+          "mae": 4.3417
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "s1",
+      "primary": false,
+      "n": 144,
+      "days": 6,
+      "bias": -3.9169,
+      "median_diff": -4.0009,
+      "sd_diff": 1.9004,
+      "loa_low": -7.6417,
+      "loa_high": -0.1922,
+      "mae": 3.9169,
+      "rmse": 4.3507,
+      "pearson_r": 0.7292,
+      "spearman_rho": 0.7325,
+      "slope": 0.6559,
+      "intercept": 1.8336,
+      "share_within_tight": 0.0486,
+      "share_within_loose": 0.1528,
+      "share_beyond_far": 0.6806,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 6,
+        "repetitions": 2000,
+        "bias": [
+          -5.0141,
+          -2.7545
+        ],
+        "mae": [
+          2.7545,
+          5.0141
+        ],
+        "rmse": [
+          3.0706,
+          5.3479
+        ],
+        "pearson_r": [
+          0.305,
+          0.9
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 48,
+          "bias": -3.2906,
+          "mae": 3.2906
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.4356,
+          "mae": 3.4356
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.6966,
+          "mae": 4.6966
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.2932,
+          "mae": 4.2932
+        }
+      }
+    },
+    {
+      "device": "uno-002",
+      "variable": "dew_point_c",
+      "reference": "median5",
+      "window": "s2",
+      "primary": false,
+      "n": 146,
+      "days": 7,
+      "bias": -4.013,
+      "median_diff": -4.0422,
+      "sd_diff": 1.9758,
+      "loa_low": -7.8856,
+      "loa_high": -0.1405,
+      "mae": 4.013,
+      "rmse": 4.4701,
+      "pearson_r": 0.7125,
+      "spearman_rho": 0.7398,
+      "slope": 0.6639,
+      "intercept": 1.5933,
+      "share_within_tight": 0.0342,
+      "share_within_loose": 0.1438,
+      "share_beyond_far": 0.6781,
+      "thresholds": {
+        "tight": 1.0,
+        "loose": 2.0,
+        "far": 3.0
+      },
+      "ci": {
+        "days": 7,
+        "repetitions": 2000,
+        "bias": [
+          -5.1936,
+          -2.8421
+        ],
+        "mae": [
+          2.8421,
+          5.1936
+        ],
+        "rmse": [
+          3.1729,
+          5.4956
+        ],
+        "pearson_r": [
+          0.336,
+          0.8806
+        ]
+      },
+      "bands": {
+        "night": {
+          "n": 50,
+          "bias": -3.4684,
+          "mae": 3.4684
+        },
+        "morning": {
+          "n": 24,
+          "bias": -3.4374,
+          "mae": 3.4374
+        },
+        "midday": {
+          "n": 36,
+          "bias": -4.8247,
+          "mae": 4.8247
+        },
+        "evening": {
+          "n": 36,
+          "bias": -4.3417,
+          "mae": 4.3417
+        }
+      }
+    }
+  ]
+}

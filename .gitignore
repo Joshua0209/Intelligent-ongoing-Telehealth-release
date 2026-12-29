@@ -1,0 +1,44 @@
+# Large or sensitive research datasets
+IOT/
+.private/
+
+# Local secrets
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Generated/local files
+/.agents/skills/
+/.claude/skills/
+__pycache__/
+node_modules/
+.DS_Store
+
+# Build output, virtual environments, local databases
+.pio/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.egg-info/
+/track-a/cloud/build/
+.pytest_cache/
+.ruff_cache/
+
+# Terraform: state and plans hold the generated database passwords; .pki holds the project CA's keys
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+track-a/cloud/deploy/aws/.pki/
+track-a/cloud/deploy/garmin/.build/
+# Backups of .pki (CA keys and passwords) must never be staged either, wherever they were copied to
+track-a/cloud/deploy/aws/.pki.bak*
+track-a/cloud/deploy/aws/.pki-*
+
+# Editor settings
+.vscode/

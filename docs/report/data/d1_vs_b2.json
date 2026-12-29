@@ -1,0 +1,136 @@
+{
+ "sanity_checks": {
+  "primary_D3_vs_B2_2000": {
+   "mine": {
+    "delta": -0.008201431251143337,
+    "ci95_date_block": [
+     -0.009602272462081403,
+     -0.006914031071992054
+    ],
+    "p": 0.0009995002498750624,
+    "favourable": true,
+    "reps": 2000,
+    "relative": -0.061712128143946145,
+    "small_effect": false
+   },
+   "stored": {
+    "delta": -0.008201431132215609,
+    "ci95_date_block": [
+     -0.009602272344856621,
+     -0.006914030959262865
+    ],
+    "p": 0.0009995002498750624,
+    "favourable": true,
+    "reps": 2000,
+    "relative": -0.061712127287406084,
+    "small_effect": false,
+    "p_holm": 0.004997501249375312,
+    "significant": true,
+    "improves": true
+   },
+   "delta_diff": -1.1892772877608593e-10,
+   "delta_ok": true,
+   "ci_ok": true,
+   "p_ok": true
+  },
+  "descriptive_D1_vs_B2_300": {
+   "mine": {
+    "delta": -0.008363957211378642,
+    "ci95_date_block": [
+     -0.009467830752717076,
+     -0.007339697565882525
+    ],
+    "p": 0.006644518272425249,
+    "favourable": true,
+    "reps": 300,
+    "relative": -0.06293506382158909,
+    "small_effect": false
+   },
+   "stored": {
+    "delta": -0.008363957149310847,
+    "ci95_date_block": [
+     -0.009467830670907632,
+     -0.007339697503289894
+    ],
+    "p": 0.006644518272425249,
+    "favourable": true,
+    "reps": 300,
+    "relative": -0.06293506339365453,
+    "small_effect": false
+   },
+   "delta_diff": -6.206779534778661e-11,
+   "delta_ok": true,
+   "ci_ok": true,
+   "p_ok": true
+  }
+ },
+ "sanity_passed": true,
+ "seed": 20261221,
+ "rng_tags": {
+  "2000": "primary",
+  "300": "secondary"
+ },
+ "block_days": 28,
+ "origin": "2020-05-28",
+ "thresholds": [
+  -3,
+  -2,
+  -1,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "rows": 5802,
+ "D1_vs_B2_2000": {
+  "delta": -0.008363957211378642,
+  "ci95_date_block": [
+   -0.009565009990371192,
+   -0.007239751998482533
+  ],
+  "p": 0.0009995002498750624,
+  "favourable": true,
+  "reps": 2000,
+  "relative": -0.06293506382158909,
+  "small_effect": false,
+  "B2_mean_rps": 0.13289820814497197,
+  "D1_mean_rps": 0.12453425093359333,
+  "people": 20,
+  "people_D1_lower": 19
+ },
+ "holm5_D1_in_place_of_D3": {
+  "rps: D1 vs B2": 0.004997501249375312,
+  "all K=3: D_best vs D0": 1.0,
+  "onset K=3: D_best vs D0": 0.424,
+  "all K=5: D_best vs D0": 1.0,
+  "onset K=5: D_best vs D0": 1.0
+ },
+ "holm6_D3_and_D1": {
+  "rps: D3 vs B2": 0.005997001499250375,
+  "rps: D1 vs B2": 0.005997001499250375,
+  "all K=3: D_best vs D0": 1.0,
+  "onset K=3: D_best vs D0": 0.424,
+  "all K=5: D_best vs D0": 1.0,
+  "onset K=5: D_best vs D0": 1.0
+ },
+ "raw_p_inputs": {
+  "five": {
+   "rps: D1 vs B2": 0.0009995002498750624,
+   "all K=3: D_best vs D0": 0.889,
+   "onset K=3: D_best vs D0": 0.106,
+   "all K=5: D_best vs D0": 0.386,
+   "onset K=5: D_best vs D0": 0.838
+  },
+  "six": {
+   "rps: D3 vs B2": 0.0009995002498750624,
+   "rps: D1 vs B2": 0.0009995002498750624,
+   "all K=3: D_best vs D0": 0.889,
+   "onset K=3: D_best vs D0": 0.106,
+   "all K=5: D_best vs D0": 0.386,
+   "onset K=5: D_best vs D0": 0.838
+  }
+ }
+}

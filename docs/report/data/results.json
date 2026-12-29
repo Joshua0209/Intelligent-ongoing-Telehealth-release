@@ -1,0 +1,397 @@
+{
+ "note": "報告引用、但不是由 operations.json、scheduler_sim.json 或 valuation.json 算出的數字。每組列出倉庫內的來源與日期。",
+ "tests": {
+  "source": "GitHub Actions run 52544885478, commit eb72f49 (main), 2026-12-29；各工作的摘要原文在 ci-summary.txt",
+  "passed": {
+   "firmware": 30,
+   "edge": 284,
+   "cloud": 686,
+   "tools": 99,
+   "track_b": 285
+  },
+  "total": 1384,
+  "skipped_cloud": 13,
+  "remark": "edge 的 284 項在 Python 3.11 與 3.12 各跑一次，只計一次；cloud 在 CI 略過的 13 項需要整套容器，在開發電腦跑"
+ },
+ "acceptance_local": {
+  "source": "track-a/cloud/README.md（驗收情境）；開發電腦，真實服務程序加正式版同一個 TimescaleDB 映像，2026-12-08 至 12-10",
+  "parallel_resend_same_batch": "12 條並行：全部 200、同一個 receipt、一份紀錄",
+  "same_key_eight_contents": "恰好一個 200，其餘 409 digest_conflict",
+  "crash": "收件程序在 commit 前後各終止一次：commit 前終止則重送後入庫，commit 後終止則重送取回同一個 receipt",
+  "revocation_s": 60.9,
+  "backfill_samples": 141
+ },
+ "alerts_production": {
+  "source": "Grafana 告警規則狀態，2026-12-25 唯讀查詢，只取 Pi 與 UNO 的規則；12-24 中午以後的狀態變化在 alert-history.json",
+  "rules": 8,
+  "pi_silent": [
+   {
+    "reporter": "rp-002",
+    "last_heartbeat": "2026-12-24T18:22:15+08:00",
+    "firing_at": "2026-12-24T18:27:10+08:00",
+    "minutes": 4.9
+   },
+   {
+    "reporter": "rp-001",
+    "last_heartbeat": "2026-12-24T18:26:45+08:00",
+    "firing_at": "2026-12-24T18:32:10+08:00",
+    "minutes": 5.4
+   }
+  ]
+ },
+ "storage_production": {
+  "source": "遙測庫 chunk_compression_stats，2026-12-25；面板時間取自 track-a/cloud/deploy/aws/README.md，2026-12-20",
+  "first_daily_chunk_bytes": {
+   "before": 20471808,
+   "after": 778240
+  },
+  "telemetry_table_bytes": 4260470784,
+  "dashboard_panel_max_s": 1.1,
+  "query_limit_s": 15
+ },
+ "pi_reported_counts_production": {
+  "source": "控制庫 presence_stream 對遙測庫 stream_watermark，2026-12-25",
+  "streams_reported": 45,
+  "equal": 43,
+  "remaining_two": "雲端較多，差額是最後一次 heartbeat 之後才送出的最後一批"
+ },
+ "certificates_production": {
+  "source": "控制庫 device_presence，2026-12-25；首次配對 2026-12-13",
+  "lifetime_h": 168,
+  "not_after_utc": {
+   "rp-001": "2026-12-30T22:11:50Z",
+   "rp-002": "2026-12-31T05:49:30Z"
+  }
+ },
+ "capacity_local": {
+  "source": "docs/presentation.md（效能估算），2026-12-20，筆電 Docker，TimescaleDB 限 2 核 2 GB，不含 HTTP、mTLS 與儀表板查詢，各跑 20 秒一次",
+  "samples_per_second": {
+   "batch_1": 1300,
+   "batch_12_writers_4": 6268,
+   "batch_12_writers_16": 6891,
+   "batch_12_writers_16_db_4_cores": 10646,
+   "batch_500_writers_4": 13400,
+   "batch_500_writers_16": 7800
+  },
+  "devices_by_20_gib_disk": {
+   "5_s": 40,
+   "60_s": 500
+  }
+ },
+ "forecast": {
+  "source": "docs/presentation.md 第 10 頁與 Track B 備用資料；track-b/rhr_distribution_short v1.1 eval-001，2026-12-23",
+  "cohort": {
+   "people": 87,
+   "years": "2020-2024",
+   "train_until": "2022-12",
+   "validation": "2023-01/2023-06",
+   "test": "2023-07/2024-09",
+   "test_people": 20,
+   "test_person_days": 5802
+  },
+  "rps": {
+   "personal_history": 0.1367,
+   "univariate_regression": 0.1329,
+   "lightgbm": 0.1245
+  },
+  "mae_bpm": {
+   "personal_history": 2.19,
+   "univariate_regression": 2.11,
+   "lightgbm": 2.02
+  },
+  "rps_reduction_vs_regression": {
+   "value": 0.063,
+   "ci95": [
+    0.054,
+    0.072
+   ]
+  },
+  "people_improved": [
+   19,
+   20
+  ],
+  "interval_90": {
+   "coverage": 0.922,
+   "source": "eval-001 的 D1，隨機化 PIT；用於說明超出預期的日子是少數"
+  },
+  "interval_80": {
+   "coverage": 0.831,
+   "mean_width_bpm": 6.81
+  },
+  "mae_by_predicted_spread_bpm": [
+   1.4,
+   1.9,
+   3.06
+  ],
+  "primary_test": {
+   "form": "上線多類別形式（D1）對單變量回歸，2000 次重抽",
+   "rps_reduction": 0.0629,
+   "ci95_relative": [0.054, 0.072],
+   "p_raw": 0.0009995,
+   "p_holm_five_tests": 0.004998,
+   "p_holm_six_tests_with_D3": 0.005997,
+   "family": "計畫書的主要檢定共 5 項（RPS、Brier ≥3 與 ≥5、onset AUROC ≥3 與 ≥5），RPS 一項原訂對象是驗證集選出的分位數形式 D3（RPS 降 6.2%，Holm 後 p=0.005）；這裡改以 D1 取代 D3，其餘 4 項的原始 p 不變：0.889、0.386、0.106、0.838",
+   "source": "terra:/home/WillFu/iot-short5-20261223/experiments/rhr_distribution_short/.private/analysis/d1-vs-b2-001/{d1_vs_b2.py,results.json}，2026-12-27，由 eval-001 的 distributions.npz 重算；點估計與 300 次重抽版的區間、D3 的 2000 次結果都已核對一致"
+  },
+  "remark": "區間以 28 天為區塊重抽日期，沒有重抽人；p 的下限是 2/2001 = 0.001（單項），Holm 乘 5 後為 0.005；涵蓋率以隨機化 PIT 計算；依離散程度分組的誤差相對期望值，MAE 相對中位數"
+ },
+ "environment_test": {
+  "source": "docs/presentation.md 第 11 頁與 Q&A；eval-002，2026-12-23",
+  "rps": {
+   "wearable": 0.1245,
+   "with_station": 0.1243,
+   "relative_change": -0.0018,
+   "ci95": [
+    -0.0053,
+    0.0013
+   ],
+   "p_holm": 0.28
+  },
+  "auroc_ge3": {
+   "wearable": 0.704,
+   "with_station": 0.712,
+   "difference": 0.0079,
+   "ci95": [
+    0.0019,
+    0.0133
+   ],
+   "p_holm": 0.018
+  },
+  "auroc_ge5": {
+   "wearable": 0.795,
+   "with_station": 0.804,
+   "difference": 0.0084,
+   "ci95": [
+    0.0034,
+    0.014
+   ],
+   "p_holm": 0.003
+  },
+  "placebo_differences": {
+   "ge3": [
+    0.0087,
+    0.0113
+   ],
+   "ge5": [
+    0.0089,
+    0.0128
+   ]
+  },
+  "remark": "Holm 校正 3 個檢定；重抽 2,000 次，p 的下限是 3*2/2001 = 0.003"
+ },
+ "station_difference": {
+  "source": "track-b/sensor_station_agreement/reports/REPORT.md，2026-12-14 至 12-20 逐時，分析計畫先定案再執行",
+  "temperature_c": {
+   "uno-01": {
+    "bias": 5.54,
+    "ci95": [
+     3.69,
+     7.52
+    ],
+    "pearson_r": [
+     0.1,
+     [
+      -0.19,
+      0.44
+     ]
+    ]
+   },
+   "uno-002": {
+    "bias": 4.94,
+    "ci95": [
+     3.6,
+     6.28
+    ],
+    "pearson_r": [
+     0.61,
+     [
+      0.11,
+      0.77
+     ]
+    ]
+   },
+   "five_station_range_median": 0.9
+  },
+  "relative_humidity_pct": {
+   "uno-01": {
+    "bias": -35.78,
+    "ci95": [
+     -38.64,
+     -32.92
+    ]
+   },
+   "uno-002": {
+    "bias": -35.63,
+    "ci95": [
+     -38.43,
+     -32.92
+    ]
+   },
+   "five_station_range_median": 10
+  },
+  "dew_point_c": {
+   "uno-01": {
+    "bias": -3.31,
+    "ci95": [
+     -4.93,
+     -1.52
+    ]
+   },
+   "uno-002": {
+    "bias": -3.81,
+    "ci95": [
+     -4.94,
+     -2.62
+    ]
+   }
+  }
+ },
+ "power_loss_2026_12_22": {
+  "source": "uno-01 的 telemetry_point 與裝置事件，2026-12-22（台北）改用行動電源；之後再以行動電源測試運作正常，組員研判當時是電源線鬆脫",
+  "uno_resets": [
+   "01:12:50",
+   "01:27:16"
+  ],
+  "pi_off": [
+   "01:27:27",
+   "02:52:09"
+  ],
+  "runaway_samples_01_20_to_01_30": 2365
+ },
+ "portable_use": {
+  "source": "組員的實際使用經驗：10,000 mAh 為 uno-01（2026-12-24 早上用到傍晚，快沒電），20,000 mAh 為隨身攜帶的 uno-002（可用一整天，8:00 至 24:00 是至少）；每次重新啟動缺少的時間取自 docs/presentation.md，2026-12-20",
+  "power_bank_10000_mah_hours": 9,
+  "average_power_w": 4.1,
+  "average_power_note": "10,000 mAh × 3.7 V ÷ 9 小時，未扣除轉換損失",
+  "power_bank_20000_mah_hours_at_least": 16,
+  "missing_minutes_per_restart": [
+   1,
+   4
+  ]
+ },
+ "self_heating_2026_12_24": {
+  "source": "uno-01 的 telemetry_5m，2026-12-24 13:55 至 14:45（台北）；光線突升推測是紙盒打開",
+  "light_raw": {
+   "13:55": 17,
+   "14:05": 690
+  },
+  "temp_c": {
+   "14:00": 31.0,
+   "14:45": 28.3
+  }
+ },
+ "cost": {
+  "source": "track-a/cloud/deploy/aws/README.md，Cost Explorer 查詢，2026-12-20；自購零件的單價由組員提供，2026-12-27，各買 2 個",
+  "aws_usage_usd_2026_12_11_to_20": 43.42,
+  "aws_usd_per_day_since_12_14": 5.81,
+  "aws_paid_usd": 0,
+  "credit_left_usd": 136.58,
+  "purchased_parts_ntd": {
+   "MAX4466": 80,
+   "MQ-7": 60,
+   "two_of_each": 280
+  }
+ },
+ "effort": {
+  "source": "git log --all --no-merges，2026-11-25 至 12-26，兩位組員合計；用 git-hours 的預設算法：同一人相鄰提交相隔 2 小時內算連續工作，每段開頭另加 2 小時",
+  "commits": 251,
+  "hours": 139.9,
+  "weeks": 5,
+  "work_items": "圖 10 的 16 項"
+ },
+ "before_after": {
+  "source": "docs/track-a/roadmap.md P3，2026-12-20；延遲改用 operations.json 的 12-24 匯出值",
+  "sleep_record_to_cloud_median_h": 0.8,
+  "nights": 15,
+  "labfront_developer_access_usd": 4000,
+  "labfront_update_h": 6
+ },
+ "hardware_prices_ntd": {
+  "source": "iCShop 商品頁當日售價，2026-12-25；MQ-7 與 MAX4466 用實際買到的價格（見 cost）；課程借的記憶卡是 32GB（iCShop 售 NT$490），以價格相近的 64GB（NT$475）計；加總在 valuation.py 的 PARTS_NTD",
+  "product_ids": {
+   "Raspberry Pi 4 4GB": "368030200549",
+   "Arduino UNO R3": "368030500683",
+   "DHT22": "368030200205",
+   "GP2Y1014AU0F": "368030200329",
+   "Grove Light Sensor v1.2": "368030200825",
+   "Pi 電源": "368010800094",
+   "microSD 64GB": "368030501431",
+   "ESP32-DevKitC": "368030501772",
+   "SHT40/SHT41 模組（取上限 NT$200）": "368030501785",
+   "PMS5003": "368030200770",
+   "PMS5003 轉接板": "368030200226",
+   "GY-30 BH1750": "368030500587",
+   "microSD 模組": "368030500699",
+   "microSD 8GB": "388440200013"
+  },
+  "atmotube_pro_2_usd": {
+   "price": 249,
+   "source": "https://store.atmotube.com/products/atmotube-pro-2，2026-12-27"
+  },
+  "airgradient_one_usd": {
+   "assembled": 230,
+   "source": "https://www.airgradient.com/indoor/"
+  },
+  "dfrobot_no2_sen0471_usd": {
+   "price": 152.9,
+   "source": "https://www.dfrobot.com/product-2515.html，2026-12-26"
+  },
+  "vivosmart_5_ntd": {
+   "price": 4690,
+   "source": "Garmin 台灣官網商品頁 https://www.garmin.com.tw/products/wearables/vivosmart-5-white/，2026-12-27"
+  },
+  "power_bank_20000_mah_ntd": {
+   "price": 799,
+   "source": "PChome 24h 商品 DYAO44-A900GLHT5，2026-12-26"
+  },
+  "alphasense_no2_b43f_with_isb_usd": {
+   "price": [
+    250,
+    300
+   ],
+   "source": "Alibaba 上的零售報價（Shenzhen Week Technology），2026-12-26；試算以 NT$10,000 編列"
+  }
+ },
+ "forecast_go_live": {
+  "source": "部署時的指令輸出",
+  "first_run": "2026-12-23T23:53+08:00",
+  "participants": 2,
+  "rows_written": 14,
+  "rows": "12 筆補算 12-18 至 12-23，2 筆預測 12-24；之後每次重算覆寫同一天的舊結果",
+  "schedule": "每天 07:00（台北）",
+  "scheduled_runs": [
+   "2026-12-24T07:02+08:00",
+   "2026-12-25T07:02+08:00"
+  ],
+  "figure_8": {
+   "captured": "2026-12-26，線上網站「RHR 預測」頁，2026-12-24 07:02 的排程結果",
+   "usual_bpm": 46.7,
+   "expected_bpm": 49.3,
+   "interval_80_bpm": [
+    45,
+    53
+   ],
+   "contributions_bpm": {
+    "rhr_2026_12_23": 1.1,
+    "stress": 1.0,
+    "rhr_previous_6_days": 0.6,
+    "sleep": -0.1,
+    "total": 2.5
+   }
+  }
+ },
+ "site": {
+  "source": "Grafana API 唯讀確認，2026-12-25",
+  "shows_until": "2026-12-24T18:00+08:00",
+  "dashboards": 11,
+  "alert_rules": 8
+ },
+ "platform": {
+  "source": "實機與映像的指令輸出（/etc/os-release、uname -srm、python3 --version），2026-12-13；雲端版本取自 track-a/cloud 的 Dockerfile 與 Terraform",
+  "raspberry_pi": "Raspberry Pi 4 Model B Rev 1.5；Raspberry Pi OS，Debian GNU/Linux 13 (trixie)；Linux 6.12.47+rpt-rpi-v8 aarch64；Python 3.13",
+  "containers": "python:3.12-slim，Debian GNU/Linux 13 (trixie)，ARM64",
+  "pm25_sensor": "GP2Y1010 系列，依外觀判讀（docs/track-a/spec.md）",
+  "watch": "Garmin Vivosmart 5：軟體 3.34、感測器 21.90、BLE 0.02；組員由手錶畫面讀取，2026-12-26",
+  "garmin_connect_app": "Android 5.31.1、iOS 5.31.2.2；組員由手機讀取，2026-12-26 與 12-27"
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "GP2Y1010AU0F",
+  "author": "Track A PoC",
+  "pins": ["V-LED", "LED-GND", "LED", "S-GND", "Vo", "Vcc", "", "", "", "", "", ""],
+  "controls": [
+    {
+      "id": "outputVolts",
+      "label": "Vo while the LED is on (V)",
+      "type": "range",
+      "min": 0,
+      "max": 5,
+      "step": 0.01
+    }
+  ]
+}

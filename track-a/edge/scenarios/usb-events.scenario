@@ -1,0 +1,25 @@
+# USB unplug, UNO reset, and a sequence rollback with no boot line.
+# Expect: usb_detached with a truncated half line, a gap of about 6 s, a new stream on
+# reconnect, a second stream after the reset, and an uncertain stream for the rollback.
+{"type":"boot","firmware_version":"0.2.0","sensor_revision":"dht22-ldr-r1","interval_ms":1000}
+{"type":"sample","seq":0,"uptime_ms":1000,"temp_c":25.1,"rh_pct":55.0,"light_raw":281}
+{"type":"sample","seq":1,"uptime_ms":2000,"temp_c":25.1,"rh_pct":55.1,"light_raw":280}
+{"type":"sample","seq":2,"uptime_ms":3000,"temp_c":25.2,"rh_pct":55.0,"light_raw":282}
+{"type":"sample","seq":3,"uptime_ms":4000,"temp_c":25.2,"rh_pct":55.0,"light_raw":281}
+@partial {"type":"sample","seq":4,"uptime_ms":5000,"temp_c":25.
+@unplug
+@sleep 6
+@plug
+# plugging in resets the UNO, so a boot line follows
+{"type":"boot","firmware_version":"0.2.0","sensor_revision":"dht22-ldr-r1","interval_ms":1000}
+{"type":"sample","seq":0,"uptime_ms":1000,"temp_c":25.3,"rh_pct":55.0,"light_raw":281}
+{"type":"sample","seq":1,"uptime_ms":2000,"temp_c":25.3,"rh_pct":55.1,"light_raw":280}
+{"type":"sample","seq":2,"uptime_ms":3000,"temp_c":25.4,"rh_pct":55.0,"light_raw":281}
+# reset button: another boot line, seq starts again at 0
+{"type":"boot","firmware_version":"0.2.0","sensor_revision":"dht22-ldr-r1","interval_ms":1000}
+{"type":"sample","seq":0,"uptime_ms":1000,"temp_c":25.4,"rh_pct":55.0,"light_raw":281}
+{"type":"sample","seq":1,"uptime_ms":2000,"temp_c":25.4,"rh_pct":55.1,"light_raw":280}
+{"type":"sample","seq":2,"uptime_ms":3000,"temp_c":25.5,"rh_pct":55.0,"light_raw":281}
+# seq goes back with no boot line: the Pi cannot tell whether the UNO restarted
+{"type":"sample","seq":0,"uptime_ms":1000,"temp_c":25.5,"rh_pct":55.0,"light_raw":281}
+{"type":"sample","seq":1,"uptime_ms":2000,"temp_c":25.5,"rh_pct":55.1,"light_raw":280}

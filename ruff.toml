@@ -1,0 +1,13 @@
+# Lint only: formatting is not enforced. Applies to every Python file in the repository.
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # the code base keeps long lines; formatting is not enforced
+    "B905",  # zip(rows, rows[1:]) pairs neighbours and is unequal by design
+]
+
+[lint.isort]
+known-first-party = ["telehealth_edge", "telehealth_cloud", "baseline_profile", "changes", "plan", "edge_tests", "check_paths", "check_links"]

@@ -1,0 +1,14 @@
+GitHub Actions run 52544885478: push to main, commit eb72f49, 2026-12-29T14:47:11Z, conclusion success
+Test summary lines copied from `gh run view 52544885478 --log`; the edge suite runs once per Python version and is counted once.
+
+firmware / wokwi project: 30 passed in 0.07s
+edge / tests (python 3.11): 284 passed in 13.44s
+edge / tests (python 3.12): 284 passed in 14.41s
+cloud / tests: 686 passed, 13 skipped, 1 warning in 199.84s
+experiments / tests: Ran 76 tests in 32.973s
+experiments / tests: Ran 2 tests in 11.903s
+experiments / tests: Ran 65 tests in 3.697s
+experiments / tests: Ran 73 tests in 49.760s
+experiments / tests: Ran 59 tests in 96.345s
+experiments / tests: Ran 10 tests in 9.337s
+tools: 99 passed in 2.20s

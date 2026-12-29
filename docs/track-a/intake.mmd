@@ -1,0 +1,67 @@
+---
+config:
+  layout: elk
+  htmlLabels: false
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: LINEAR_SEGMENTS
+---
+flowchart TB
+  subgraph Edge["edge 端 · 本機網路"]
+    Sensors["環境感測器"] --> Uno["Arduino UNO"]
+    Uno -->|"USB serial v2"| Collect["Pi · collect"]
+    Collect --> LocalDb[("Pi · SQLite<br/>樣本、事件、待傳")]
+    LocalDb <-->|"批次狀態"| Uplink["Pi · uplink"]
+    LocalDb <-->|"狀態、配置、回補"| Heartbeat["Pi · heartbeat"]
+    Enroll["Pi · 裝置憑證"]
+  end
+
+  Watch["Garmin Vivosmart 5"] -->|"BLE"| Phone["Garmin Connect App"]
+  Phone -->|"同步"| Garmin["Garmin Connect 雲端"]
+  Participant["授權者的瀏覽器"] -->|"登入並同意"| Garmin
+
+  subgraph PiCloud["Pi 雲端接收與裝置管理"]
+    ALB["ALB · 8444 TLS / 8443 mTLS"]
+    subgraph Fargate["ECS on Fargate"]
+      Provision["Provisioning · 配對與更新"]
+      CA["step-ca · 專案 CA"]
+      Device["Device API · 在線狀態與配置"]
+      Ingest["Ingest · 遙測收件"]
+      Reconciler["Reconciler · 回補比對"]
+    end
+    Control[("RDS PostgreSQL · 裝置控制庫")]
+
+    ALB -->|"配對與更新"| Provision
+    ALB -->|"heartbeat"| Device
+    ALB -->|"遙測批次"| Ingest
+    Provision -->|"簽發憑證"| CA
+    Provision --> Control
+    Device <--> Control
+    Ingest -->|"查裝置授權"| Control
+    Reconciler <-->|"回補請求"| Control
+  end
+
+  subgraph GarminCloud["Garmin 穿戴資料接收與入庫"]
+    API["API Gateway · HTTP API"]
+    API -->|"登錄及回呼"| Callback["Lambda · 同意頁與 OAuth"]
+    API -->|"資料 push"| Receiver["Lambda · push receiver"]
+    Callback -->|"建立授權期間"| Registry[("DynamoDB · 授權名冊")]
+    Receiver <-->|"過濾及更新權限"| Registry
+    Receiver -->|"保存已授權資料"| Raw[("S3 · 原始資料")]
+
+    Scheduler["EventBridge Scheduler"] --> Wearable["Fargate · Garmin 定時任務<br/>每小時入庫、每日更新 token"]
+    Raw -->|"讀原始物件"| Wearable
+    Registry -->|"讀授權期間"| Wearable
+  end
+
+  Telemetry[("EC2 · 共用 TimescaleDB<br/>Pi 遙測表／Garmin 穿戴表")]
+  Ingest -->|"寫入 Pi 遙測"| Telemetry
+  Reconciler -->|"讀遙測筆數"| Telemetry
+  Wearable -->|"寫入穿戴資料"| Telemetry
+
+  Participant -->|"登錄碼與 OAuth 回呼"| API
+  Garmin -->|"Health API push"| API
+  Callback -->|"換 token、查權限"| Garmin
+  Enroll -->|"TLS 配對／mTLS 更新"| ALB
+  Heartbeat -->|"mTLS 狀態與配置"| ALB
+  Uplink -->|"mTLS 上報"| ALB

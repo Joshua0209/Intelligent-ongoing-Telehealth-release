@@ -1,0 +1,27 @@
+% 其他頁面的面板截圖（captures/）；標題由這裡重排，單位 1 是一張面板的寬度
+\begin{tikzpicture}[font=\figfont,x=0.3253\textwidth,y=-0.3253\textwidth]
+  \definecolor{panelbg}{HTML}{181B1F}
+  \newcommand{\panel}[4]{% 左上角 x、y，檔名，標題
+    \node[anchor=north west,inner sep=0] at (#1,#2) {\includegraphics[width=0.3253\textwidth]{figures/captures/#3.png}};
+    \fill[panelbg] ($(#1,#2)+(0.012,0.012)$) rectangle ($(#1,#2)+(0.988,0.125)$);
+    \node[anchor=west,inner sep=0,text=white] at ($(#1,#2)+(0.035,0.062)$) {#4};}
+  \newcommand{\pagename}[2]{\node[anchor=south west,inner sep=0] at (0,#1) {#2};}
+  \pagename{-0.02}{「六項指標」：\texttt{uno-002}（隨身攜帶），12 月 22 日}
+  \panel{0}{0}{metrics-temperature}{溫度（°C）}
+  \panel{1.037}{0}{metrics-humidity}{相對濕度（\%）}
+  \panel{2.074}{0}{metrics-light}{光線（ADC）}
+  \panel{0}{0.51}{metrics-pm25}{PM2.5（ADC）}
+  \panel{1.037}{0.51}{metrics-co}{一氧化碳（ADC）}
+  \panel{2.074}{0.51}{metrics-sound}{聲音（ADC 均方根）}
+  \pagename{1.085}{「Garmin 穿戴」：攜帶者同一天的手錶資料}
+  \panel{0}{1.105}{garmin-heart-rate}{心率（bpm）}
+  \panel{1.037}{1.105}{garmin-stress}{壓力（0 到 100）}
+  \panel{2.074}{1.105}{garmin-body-battery}{Body Battery（0 到 100）}
+  \pagename{1.68}{「資料庫與收件」（左，12 月 24 日）與「艦隊與可靠度」（中、右，12 月 17 日至 24 日）}
+  \panel{0}{1.70}{database-received}{每段時間收到的讀值數}
+  \panel{1.037}{1.70}{fleet-uptime}{UNO 開機後經過的時間}
+  \panel{2.074}{1.70}{fleet-restarts}{UNO 重新啟動與 USB 中斷次數}
+  % 蓋掉右端被 Grafana 切掉一半的時間刻度
+  \foreach \x in {0,1.037,2.074} \foreach \y in {0,0.51,1.105} \fill[panelbg] (\x+0.895,\y+0.428) rectangle (\x+0.985,\y+0.468);
+  \fill[panelbg] (0.905,2.128) rectangle (0.985,2.168);
+\end{tikzpicture}

@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (ignored by Git). Only image_tag has no default.
+region    = "ap-southeast-2"
+image_tag = "replace-with-the-tag-push-image.sh-printed"
+
+# Optional: stable names instead of the load balancer's DNS name. `domain` must equal the --domain given to
+# bootstrap-pki.sh (or renew-server-cert.sh), because the load balancers' certificates are issued for
+# device.<domain>, provision.<domain> and app.<domain> (the Query API).
+# domain          = "example.org"
+# route53_zone_id = "Z0123456789ABCDEFGHIJ"
+
+# Optional: restrict who can reach the device listeners (the Pi's uplink network, for example).
+# allowed_device_cidrs = ["203.0.113.0/24"]
+
+# Optional: restrict who can reach the Query API (:8445). Open by default like the device listeners: every request
+# needs a bearer token. Grafana is not behind this: it is reached through CloudFront and its own login.
+# allowed_query_cidrs = ["203.0.113.0/24"]

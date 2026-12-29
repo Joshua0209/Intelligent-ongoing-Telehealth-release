@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1280 720" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK TC','Noto Sans CJK HK','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>結果一：個人生理預測表現</title>
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="32" y="54" font-size="30" font-weight="700" fill="#111111">結果一：個人生理預測表現</text>
+<rect x="32" y="76" width="1216" height="50" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="52" y="111.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="start" >方法</text>
+<text x="262" y="111.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="start" >預測分布</text>
+<text x="948" y="111.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >RPS ↓</text>
+<text x="1138" y="111.0" font-size="28" font-weight="700" fill="#10253f" text-anchor="middle" >MAE（bpm）↓</text>
+<rect x="32" y="134" width="1216" height="76" rx="3" fill="#f4f7fb" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="182.0" font-size="30" font-weight="700" fill="#111111" text-anchor="start" >個人歷史分布</text>
+<text x="262" y="181.0" font-size="27" font-weight="400" fill="#44566d" text-anchor="start" >個人近 180 天的偏離分布</text>
+<text x="948" y="186.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.1367</text>
+<text x="1138" y="186.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >2.19</text>
+<rect x="32" y="215" width="1216" height="76" rx="3" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="52" y="263.0" font-size="30" font-weight="700" fill="#111111" text-anchor="start" >單變量回歸</text>
+<text x="262" y="262.0" font-size="27" font-weight="400" fill="#44566d" text-anchor="start" >今天偏離的線性回歸</text>
+<text x="948" y="267.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >0.1329</text>
+<text x="1138" y="267.0" font-size="42" font-weight="400" fill="#111111" text-anchor="middle" >2.11</text>
+<rect x="32" y="296" width="1216" height="76" rx="3" fill="#dbe8f8" stroke="#2b5c9a" stroke-width="1.6"/>
+<text x="52" y="344.0" font-size="30" font-weight="700" fill="#10253f" text-anchor="start" >LightGBM</text>
+<text x="262" y="343.0" font-size="27" font-weight="400" fill="#111111" text-anchor="start" >近 7 天完整手錶特徵</text>
+<text x="948" y="348.0" font-size="42" font-weight="700" fill="#10253f" text-anchor="middle" >0.1245</text>
+<text x="1138" y="348.0" font-size="42" font-weight="700" fill="#10253f" text-anchor="middle" >2.02</text>
+<rect x="32" y="394" width="600" height="222" rx="4" fill="#fcefdc" stroke="none" stroke-width="1.5"/>
+<path d="M32,444 V398 Q32,394 36,394 H628 Q632,394 632,398 V444 Z" fill="#f6dbb4"/>
+<line x1="32" y1="444" x2="632" y2="444" stroke="#c4903f" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="32" y="394" width="600" height="222" rx="4" fill="none" stroke="#c4903f" stroke-width="1.5"/>
+<text x="50" y="429.1" font-size="28" font-weight="700" fill="#5a3a08" text-anchor="start" >最終模型比單日回歸好多少（RPS 降幅）</text>
+<text x="332" y="556.0" font-size="118" font-weight="700" fill="#5a3a08" text-anchor="middle" >6.3%</text>
+<text x="332" y="600.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="middle" >0.1329 → 0.1245</text>
+<rect x="648" y="394" width="600" height="222" rx="4" fill="#fcefdc" stroke="none" stroke-width="1.5"/>
+<path d="M648,444 V398 Q648,394 652,394 H1244 Q1248,394 1248,398 V444 Z" fill="#f6dbb4"/>
+<line x1="648" y1="444" x2="1248" y2="444" stroke="#c4903f" stroke-width="0.8" stroke-linecap="butt"/>
+<rect x="648" y="394" width="600" height="222" rx="4" fill="none" stroke="#c4903f" stroke-width="1.5"/>
+<text x="666" y="429.1" font-size="28" font-weight="700" fill="#5a3a08" text-anchor="start" >多少人用最終模型預測得更準</text>
+<text x="948" y="556.0" font-size="118" font-weight="700" fill="#5a3a08" text-anchor="middle" >19/20</text>
+<text x="948" y="600.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="middle" >20 人中有 19 人，和單日回歸相比</text>
+<text x="32" y="656.0" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >測試集：20 位台北高齡者，5,802 個人日</text>
+<text x="32" y="692.4" font-size="26" font-weight="400" fill="#44566d" text-anchor="start" >RPS：預測分布的誤差，越低越好　　MAE：預測中位數的平均絕對誤差</text>
+</svg>

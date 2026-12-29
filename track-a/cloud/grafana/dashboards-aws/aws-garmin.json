@@ -1,0 +1,1326 @@
+{
+  "uid": "telehealth-aws-garmin",
+  "title": "AWS Garmin 穿戴管線",
+  "tags": [
+    "track-a",
+    "aws"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "5m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "服務與日誌",
+      "type": "link",
+      "url": "/d/telehealth-aws-service",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "includeVars": true,
+      "keepTime": true
+    },
+    {
+      "title": "基礎設施",
+      "type": "link",
+      "url": "/d/telehealth-aws-infra",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "includeVars": true,
+      "keepTime": true
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "閘道 5xx 警報",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "enable": true,
+        "iconColor": "red",
+        "target": {
+          "refId": "annotationQuery",
+          "queryMode": "Annotations",
+          "region": "default",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "5xx",
+          "statistic": "Sum",
+          "period": "300",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "prefixMatching": false
+        }
+      },
+      {
+        "name": "Garmin push 警報",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "enable": true,
+        "iconColor": "red",
+        "target": {
+          "refId": "annotationQuery",
+          "queryMode": "Annotations",
+          "region": "default",
+          "namespace": "Telehealth/Garmin",
+          "metricName": "PushAlarm",
+          "statistic": "Sum",
+          "period": "300",
+          "dimensions": {},
+          "prefixMatching": false
+        }
+      },
+      {
+        "name": "Garmin loader 警報",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "enable": true,
+        "iconColor": "red",
+        "target": {
+          "refId": "annotationQuery",
+          "queryMode": "Annotations",
+          "region": "default",
+          "namespace": "Telehealth/Garmin",
+          "metricName": "WearableAlarm",
+          "statistic": "Sum",
+          "period": "3600",
+          "dimensions": {},
+          "prefixMatching": false
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "name",
+        "label": "Terraform name",
+        "type": "textbox",
+        "query": "telehealth",
+        "current": {
+          "text": "telehealth",
+          "value": "telehealth",
+          "selected": false
+        },
+        "options": [
+          {
+            "text": "telehealth",
+            "value": "telehealth",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "api",
+        "label": "HTTP API",
+        "description": "清單來自 CloudWatch（AWS/ApiGateway 的 Count，依 ApiId 維度）。這個帳號只有 Garmin 的 HTTP API；選單裡沒有時，直接輸入 API ID。",
+        "type": "query",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "query": {
+          "refId": "api",
+          "queryType": "dimensionValues",
+          "region": "default",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "Count",
+          "dimensionKey": "ApiId",
+          "dimensionFilters": {}
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": true,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "bucket",
+        "label": "Garmin 原始資料桶",
+        "description": "清單來自 CloudWatch（AWS/S3 的 BucketSizeBytes），只留名稱含 garmin-raw 的桶，tfstate 與其他桶不會出現。S3 儲存量指標每天只有一筆，新桶要隔天才會出現。",
+        "type": "query",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "query": {
+          "refId": "bucket",
+          "queryType": "dimensionValues",
+          "region": "default",
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "dimensionKey": "BucketName",
+          "dimensionFilters": {}
+        },
+        "regex": "/garmin-raw/",
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": true,
+        "current": {},
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Garmin Lambda 呼叫",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Invocations",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "呼叫 receiver"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Invocations",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "呼叫 callback"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "receiver 收 Garmin 的 push，callback 處理授權回呼。依函式名稱 `<name>-garmin-receiver` 與 `<name>-garmin-callback` 精確指定。沒有資料點就是這段時間沒被呼叫。"
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Garmin Lambda 錯誤",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Errors",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "錯誤 receiver"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Errors",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "錯誤 callback"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "函式執行失敗的次數（未捕捉的例外、逾時）。receiver 刻意拒收的請求回應 4xx，不算在這裡，要看警報指標與日誌。"
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Garmin 警報指標",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "Telehealth/Garmin",
+          "metricName": "PushAlarm",
+          "statistic": "Sum",
+          "dimensions": {},
+          "id": "",
+          "expression": "",
+          "label": "push 被拒或壞掉"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "Telehealth/Garmin",
+          "metricName": "WearableAlarm",
+          "statistic": "Sum",
+          "dimensions": {},
+          "id": "",
+          "expression": "",
+          "label": "loader 拒收或讀不了"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "有值代表 receiver 或 loader 記了 ALARM，值得去看日誌。沒有資料點就是沒有警報。"
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "近期錯誤日誌（Logs Insights）",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 10
+      },
+      "description": "查 /$name 與兩個 Garmin Lambda 的日誌，只列含 error、exception、traceback、alarm 的行，最多 100 筆。時間範圍內的日誌量小，掃描費用可忽略。",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Logs",
+          "logGroupNames": [
+            "/$name",
+            "/aws/lambda/$name-garmin-receiver",
+            "/aws/lambda/$name-garmin-callback"
+          ],
+          "id": "",
+          "expression": "fields @timestamp, @log, @message\n| filter @message like /(?i)(error|exception|traceback|alarm)/\n| sort @timestamp desc\n| limit 100"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Garmin Lambda 執行時間",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Duration",
+          "statistic": "Average",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "平均 receiver"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Duration",
+          "statistic": "Average",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "平均 callback"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Duration",
+          "statistic": "p99",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "p99 receiver"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Duration",
+          "statistic": "p99",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "p99 callback"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "兩個函式每次執行的時間（毫秒）。平均看常態，p99 看最慢的那 1%。receiver 平均約 1 秒；接近函式逾時設定就會出錯。沒有資料點就是這段時間沒被呼叫。"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Garmin Lambda 被節流",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Throttles",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "節流 receiver"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "Throttles",
+          "statistic": "Sum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "節流 callback"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "因並行上限被拒絕的呼叫次數。有值代表請求被擋在函式外，Garmin 會重送，但值得查並行設定。沒有資料點就是沒被節流。"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Garmin Lambda 並行數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 26,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "ConcurrentExecutions",
+          "statistic": "Maximum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-receiver"
+          },
+          "id": "",
+          "expression": "",
+          "label": "最大並行 receiver"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Lambda",
+          "metricName": "ConcurrentExecutions",
+          "statistic": "Maximum",
+          "dimensions": {
+            "FunctionName": "$name-garmin-callback"
+          },
+          "id": "",
+          "expression": "",
+          "label": "最大並行 callback"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "同一時間正在執行的函式實例數（每個週期取最大值）。與節流一起看，才知道有沒有逼近並行上限。"
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Garmin API Gateway 請求與錯誤",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "Count",
+          "statistic": "Sum",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "請求數"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "4xx",
+          "statistic": "Sum",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "4xx"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "5xx",
+          "statistic": "Sum",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "5xx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Garmin push 進來的 HTTP API（依 ApiId 維度，Stage 不限）。4xx 多半是 receiver 刻意拒收，5xx 是閘道或後端出錯（警報 `$name-garmin-gateway-5xx` 看的就是這條）。沒有資料點就是這段時間沒有請求。"
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Garmin API Gateway 延遲",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "Latency",
+          "statistic": "Average",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "平均 延遲（端到端）"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "Latency",
+          "statistic": "p99",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "p99 延遲（端到端）"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "IntegrationLatency",
+          "statistic": "Average",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "平均 後端整合"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/ApiGateway",
+          "metricName": "IntegrationLatency",
+          "statistic": "p99",
+          "dimensions": {
+            "ApiId": "$api"
+          },
+          "id": "",
+          "expression": "",
+          "label": "p99 後端整合"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "毫秒。Latency 是閘道收到請求到回應的總時間，IntegrationLatency 只算後端（Lambda）那段；兩者的差是閘道自己的開銷。"
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Garmin 綁定表 DynamoDB 讀寫量",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/DynamoDB",
+          "metricName": "ConsumedReadCapacityUnits",
+          "statistic": "Sum",
+          "dimensions": {
+            "TableName": "$name-garmin-link"
+          },
+          "id": "",
+          "expression": "",
+          "label": "讀取容量單位"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/DynamoDB",
+          "metricName": "ConsumedWriteCapacityUnits",
+          "statistic": "Sum",
+          "dimensions": {
+            "TableName": "$name-garmin-link"
+          },
+          "id": "",
+          "expression": "",
+          "label": "寫入容量單位"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "資料表 `<name>-garmin-link`（使用者與 Garmin 帳號的綁定）每個週期消耗的讀寫容量單位總和。沒有資料點就是沒有讀寫。"
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Garmin 綁定表 DynamoDB 延遲",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 42,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/DynamoDB",
+          "metricName": "SuccessfulRequestLatency",
+          "statistic": "Average",
+          "dimensions": {
+            "TableName": "$name-garmin-link",
+            "Operation": "GetItem"
+          },
+          "id": "",
+          "expression": "",
+          "label": "GetItem"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/DynamoDB",
+          "metricName": "SuccessfulRequestLatency",
+          "statistic": "Average",
+          "dimensions": {
+            "TableName": "$name-garmin-link",
+            "Operation": "PutItem"
+          },
+          "id": "",
+          "expression": "",
+          "label": "PutItem"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/DynamoDB",
+          "metricName": "SuccessfulRequestLatency",
+          "statistic": "Average",
+          "dimensions": {
+            "TableName": "$name-garmin-link",
+            "Operation": "Query"
+          },
+          "id": "",
+          "expression": "",
+          "label": "Query"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "成功請求的平均延遲（毫秒），依操作分線：GetItem、PutItem、Query。沒有資料點就是這段時間沒有該操作。"
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Garmin loader 排程觸發",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 42,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "",
+          "namespace": "AWS/Scheduler",
+          "metricName": "InvocationAttemptCount",
+          "statistic": "Sum",
+          "dimensions": {
+            "ScheduleGroup": "default"
+          },
+          "id": "",
+          "expression": "",
+          "label": "觸發嘗試次數"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "EventBridge Scheduler（排程群組 default）每個週期嘗試觸發 Garmin loader 的次數。這是 Scheduler 唯一有資料的指標；觸發成功與否看 loader 日誌。"
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Garmin 原始資料桶大小",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "86400",
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "statistic": "Average",
+          "dimensions": {
+            "BucketName": "$bucket",
+            "StorageType": "StandardStorage"
+          },
+          "id": "",
+          "expression": "",
+          "label": "標準儲存大小"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "S3 儲存量指標每天只有一筆資料點（週期 1 天），所以這個面板固定回看 7 天，不跟著頁面的時間範圍；只有一筆時圖上就是一個點。桶由變數 `bucket` 指定（名稱含 garmin-raw）。",
+      "timeFrom": "7d"
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Garmin 原始資料桶物件數",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "region": "default",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "matchExact": true,
+          "period": "86400",
+          "namespace": "AWS/S3",
+          "metricName": "NumberOfObjects",
+          "statistic": "Average",
+          "dimensions": {
+            "BucketName": "$bucket",
+            "StorageType": "AllStorageTypes"
+          },
+          "id": "",
+          "expression": "",
+          "label": "物件數"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "S3 儲存量指標每天只有一筆資料點（週期 1 天），所以這個面板固定回看 7 天，不跟著頁面的時間範圍。桶由變數 `bucket` 指定（名稱含 garmin-raw）。",
+      "timeFrom": "7d"
+    }
+  ]
+}

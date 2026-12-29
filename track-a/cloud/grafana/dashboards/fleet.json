@@ -1,0 +1,269 @@
+{
+  "uid": "telehealth-fleet",
+  "title": "Track A 艦隊與可靠度",
+  "tags": ["track-a"],
+  "description": "一個部署裡所有 UNO 並排：同一指標的比較、缺測比例、重啟與 USB 中斷、時間基準。單台 UNO 的細節在「六項指標」與「裝置時間軸」。",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "links": [
+    { "title": "總覽", "type": "link", "url": "/d/telehealth-overview", "icon": "dashboard", "targetBlank": false },
+    { "title": "六項指標", "type": "link", "url": "/d/telehealth-metrics", "icon": "dashboard", "targetBlank": false },
+    { "title": "裝置時間軸", "type": "link", "url": "/d/telehealth-device", "icon": "dashboard", "targetBlank": false }
+  ],
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "deployment",
+        "label": "部署",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "control" },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT deployment_id AS __value, name || ' (' || deployment_id || ')' AS __text FROM deployment ORDER BY deployment_id"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "time_basis",
+        "label": "時間基準",
+        "type": "custom",
+        "query": "edge_received,cloud_received",
+        "options": [
+          { "text": "edge_received", "value": "edge_received", "selected": true },
+          { "text": "cloud_received", "value": "cloud_received", "selected": false }
+        ],
+        "current": { "text": "edge_received", "value": "edge_received", "selected": true },
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "metric",
+        "label": "指標",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT metric_id AS __value, name || ' [' || unit || ']' AS __text FROM metric_catalog ORDER BY metric_id"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": { "text": "Temperature [degC]", "value": "temp_c", "selected": true }
+      },
+      {
+        "name": "min_interval",
+        "label": "時間桶下限",
+        "description": "範圍超過 6 小時時圖讀 5 分鐘彙整，時間桶不能比 5 分鐘細，否則彙整的點之間會被補上空值而畫成散點；6 小時以內讀原始樣本，下限 5 秒。",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT CASE WHEN ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' THEN '5m' ELSE '5s' END"
+        },
+        "current": {
+          "text": "5s",
+          "value": "5s",
+          "selected": true
+        },
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "怎麼讀這些圖",
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "所選部署裡**所有 UNO** 並排。每個點依樣本時間（`timeline_at`）排列：`time_basis=edge_received` 是 Pi 收到樣本的時間，沒有 Pi 時鐘的樣本退回雲端第一次收到它的時間（`cloud_received`），所以時間基準要選對才看得到。缺測處斷線、不補零。ADC 指標（光線、粉塵、CO、聲音）是**未校正的原始計數**，不是 lux、µg/m³、ppm 或 dB；比較不同 UNO 的 ADC 值前先確認感測器版本相同。事件表與事件圖不依時間基準過濾。\n\n範圍超過 6 小時時，各 UNO 的圖與品質、時間基準統計讀 5 分鐘彙整（`telemetry_5m`，背景工作每 10 分鐘重算一次，所以最新約 10 分鐘還沒計入；一個點是 5 分鐘的平均），6 小時以內讀原始樣本。原始樣本一天約兩百萬列，拉長範圍直接讀原始樣本會逾時。"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "各 UNO 的 ${metric:text}",
+      "description": "所選指標在同一部署的每台 UNO 各一條線，依時間範圍自動分桶取平均，只計有效讀值（quality = valid）。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 3 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL), device_id AS metric, avg(value) AS value\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = ${metric:sqlstring} AND quality = 'valid'\nGROUP BY 1, 2\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL), device_id AS metric, sum(value_sum) / nullif(sum(value_n), 0) AS value\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND metric_id = ${metric:sqlstring} AND quality = 'valid'\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "auto", "spanNulls": false } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "無效與缺測比例 (%)",
+      "description": "每個時間桶內非有效讀值（invalid 或 missing）佔該指標讀值的百分比。只畫時間範圍內出現過非有效讀值的 UNO 與指標，所以空白表示全部有效；DHT22 讀不到時溫度與濕度會一起缺測。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 11 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL), device_id || ' ' || metric_id AS metric,\n       100.0 * avg((quality <> 'valid')::int) AS value\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND (device_id, metric_id) IN (\n    SELECT device_id, metric_id FROM telemetry_point\n    WHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n      AND quality <> 'valid')\nGROUP BY 1, 2\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL), device_id || ' ' || metric_id AS metric,\n       100.0 * sum(n) FILTER (WHERE quality <> 'valid') / sum(n) AS value\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n  AND (device_id, metric_id) IN (\n    SELECT device_id, metric_id FROM telemetry_5m\n    WHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\n      AND quality <> 'valid')\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100, "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "auto", "spanNulls": false } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "UNO 開機後經過的時間（分鐘）",
+      "description": "UNO 每筆樣本帶的 uptime_ms，每個時間桶取最大值。線掉回接近 0 表示 UNO 重新開機（USB 重新供電或程式重啟），斜率固定上升表示一直連續運轉。",
+      "interval": "${min_interval}",
+      "maxDataPoints": 1200,
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 11 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, NULL), device_id AS metric, max(uptime_ms) / 60000.0 AS value\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\nGROUP BY 1, 2\nUNION ALL\nSELECT $__timeGroupAlias(bucket, $__interval, NULL), device_id AS metric, max(uptime_max_ms) / 60000.0 AS value\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "m", "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "spanNulls": false } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "UNO 重啟與 USB 中斷（次）",
+      "description": "device_boot（UNO 回報開機）、usb_detached（USB 掛接中斷）與 seq_rollback（序號倒退，通常是 UNO 重啟後沒有收到 boot 行）的次數。依事件時間（timeline_at）分桶，不依上方的時間基準過濾。",
+      "interval": "5s",
+      "maxDataPoints": 1200,
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 19 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timeline_at, $__interval, 0), device_id || ' ' || event_type AS metric, count(*) AS value\nFROM device_event\nWHERE $__timeFilter(timeline_at) AND deployment_id = ${deployment:sqlstring}\n  AND event_type IN ('device_boot', 'usb_detached', 'seq_rollback')\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "decimals": 0, "custom": { "drawStyle": "bars", "fillOpacity": 60, "lineWidth": 1, "spanNulls": false } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "各 UNO 與指標的品質統計",
+      "description": "時間範圍內所選時間基準的讀值，依 UNO 與指標統計有效、無效、缺測筆數與非有效比例。",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 19 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT device_id AS \"UNO\", metric_id AS \"指標\",\n       count(*) FILTER (WHERE quality = 'valid') AS \"有效\",\n       count(*) FILTER (WHERE quality = 'invalid') AS \"無效\",\n       count(*) FILTER (WHERE quality = 'missing') AS \"缺測\",\n       round(100.0 * count(*) FILTER (WHERE quality <> 'valid') / count(*), 1) AS \"非有效 %\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\nGROUP BY device_id, metric_id\nUNION ALL\nSELECT device_id AS \"UNO\", metric_id AS \"指標\",\n       coalesce(sum(n) FILTER (WHERE quality = 'valid'), 0)::bigint AS \"有效\",\n       coalesce(sum(n) FILTER (WHERE quality = 'invalid'), 0)::bigint AS \"無效\",\n       coalesce(sum(n) FILTER (WHERE quality = 'missing'), 0)::bigint AS \"缺測\",\n       round(100.0 * coalesce(sum(n) FILTER (WHERE quality <> 'valid'), 0) / sum(n), 1) AS \"非有效 %\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND time_basis = ${time_basis:sqlstring}\nGROUP BY device_id, metric_id\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "裝置事件統計",
+      "description": "時間範圍內各 UNO 每種事件的次數與最近一次發生的時間。time_quality 為 unsynced 的事件發生在 Pi 時鐘不可信時，事件時間是雲端收到的時間。collector_start、collector_stop 是 Pi 上收集程式的啟停，usb_attached、usb_detached 是 USB 掛接，clock_synced、clock_unsynced 是 Pi 時鐘是否同步。",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 27 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT device_id AS \"UNO\", event_type AS \"事件\", time_quality AS \"時間品質\", count(*) AS \"次數\", max(timeline_at) AS \"最近一次\"\nFROM device_event\nWHERE $__timeFilter(timeline_at) AND deployment_id = ${deployment:sqlstring}\nGROUP BY device_id, event_type, time_quality\nORDER BY device_id, event_type, time_quality"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "時間基準：Pi 時鐘不可信的樣本比例",
+      "description": "時間範圍內各 UNO 的樣本數，依樣本時間的基準拆開。cloud_received 是 Pi 時鐘還沒同步時存下的樣本，它們的時間是雲端收到的時間，不是 Pi 收到的時間。每個樣本數一次（以溫度那一列代表）。",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 27 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "telemetry" },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT device_id AS \"UNO\",\n       count(*) FILTER (WHERE time_basis = 'edge_received') AS \"edge_received 樣本\",\n       count(*) FILTER (WHERE time_basis = 'cloud_received') AS \"cloud_received 樣本\",\n       round(100.0 * count(*) FILTER (WHERE time_basis = 'cloud_received') / count(*), 1) AS \"cloud_received %\"\nFROM telemetry_point\nWHERE $__timeFilter(timeline_at) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) <= interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND metric_id = 'temp_c'\nGROUP BY device_id\nUNION ALL\nSELECT device_id AS \"UNO\",\n       coalesce(sum(n) FILTER (WHERE time_basis = 'edge_received'), 0)::bigint AS \"edge_received 樣本\",\n       coalesce(sum(n) FILTER (WHERE time_basis = 'cloud_received'), 0)::bigint AS \"cloud_received 樣本\",\n       round(100.0 * coalesce(sum(n) FILTER (WHERE time_basis = 'cloud_received'), 0) / sum(n), 1) AS \"cloud_received %\"\nFROM telemetry_5m\nWHERE $__timeFilter(bucket) AND ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) > interval '6 hours' AND deployment_id = ${deployment:sqlstring} AND metric_id = 'temp_c'\nGROUP BY device_id\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    }
+  ]
+}

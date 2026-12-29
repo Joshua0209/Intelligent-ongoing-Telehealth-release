@@ -1,0 +1,300 @@
+apiVersion: 1
+
+# Alert rules for what the dashboards already show. Every query returns one row per thing watched (a Pi, a UNO, a
+# participant) with its name in a text column and the number to compare in `value`, so one rule raises one alert per
+# thing. The two PostgreSQL data sources are read through the read-only role, like the dashboards.
+#
+# There is no contact point here: Grafana's default policy sends to its default email receiver, which has no SMTP
+# server configured, so a firing rule shows in Alerting > Alert rules and nowhere else until a contact point and a
+# policy are added (they hold addresses or webhooks, so they do not belong in a public repository).
+#
+# A rule whose query returns no rows is Normal (noDataState: OK): a Pi that never reported or a store with no data
+# has nothing to compare, and the dashboards show that case. Every rule has one condition and one `for`, in minutes,
+# long enough to skip one late heartbeat or one batch period.
+groups:
+  - orgId: 1
+    name: pi-and-uplink
+    folder: Track A
+    interval: 1m
+    rules:
+      - uid: telehealth-pi-silent
+        title: Pi 失聯（超過 3 個 heartbeat 週期沒有 heartbeat）
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: edge
+        annotations:
+          summary: "{{ $labels.reporter }} 已超過 3 個 heartbeat 週期沒有 heartbeat"
+          description: "value 是距離最後一次 heartbeat 經過的週期數。Pi 掉線、斷電或網路不通；總覽的「Pi 在線狀態」會顯示 STALE。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: control
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: control }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT r.reporter_id AS reporter,
+                       CASE WHEN p.reporter_id IS NULL THEN 1000
+                            ELSE extract(epoch FROM now() - p.last_seen_at) / p.heartbeat_period_s END AS value
+                FROM reporter r LEFT JOIN device_presence p USING (reporter_id)
+                WHERE r.status = 'active'
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [3] }
+
+      - uid: telehealth-pi-backlog
+        title: Pi 待傳批次堆積（超過 10 批）
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: uplink
+        annotations:
+          summary: "{{ $labels.reporter }} 有 {{ $values.A.Value }} 批資料送不出去"
+          description: "批次每 60 秒一批，雲端不可達、憑證失效或雲端拒收時會堆積。總覽的「Pi 在線狀態」有最舊待傳的時間。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: control
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: control }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT reporter_id AS reporter, pending_batches AS value FROM device_presence
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+
+      - uid: telehealth-pi-certificate
+        title: Pi 憑證 24 小時內到期
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: edge
+        annotations:
+          summary: "{{ $labels.reporter }} 的憑證不到 24 小時就到期"
+          description: "Pi 在憑證有效期的一半時自己換新憑證；剩不到 24 小時還沒換，代表換證失敗或 Pi 離線太久。value 是剩餘小時數。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: control
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: control }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT reporter_id AS reporter, extract(epoch FROM certificate_not_after - now()) / 3600 AS value
+                FROM device_presence WHERE certificate_not_after IS NOT NULL
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: lt, params: [24] }
+
+      - uid: telehealth-pi-config-error
+        title: Pi 拒絕套用期望配置
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: edge
+        annotations:
+          summary: "{{ $labels.reporter }} 拒絕了期望配置"
+          description: "heartbeat 帶回的 config_error 不是空的：Pi 沒有套用雲端給的配置版本。版本與原因在總覽「Pi 在線狀態」的配置錯誤欄。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: control
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: control }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT reporter_id AS reporter, (config_error IS NOT NULL)::int AS value FROM device_presence
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: telehealth-backfill-unmatched
+        title: 回補後仍對不上（資料無法從 Pi 復原）
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: uplink
+        annotations:
+          summary: "{{ $labels.reporter }} 的 {{ $labels.stream }} 回補結束但雲端筆數仍少於 Pi"
+          description: "回補請求以 unmatched 結案：Pi 已重送它保存的全部資料，雲端仍然比 Pi 少，這些筆數無法再從 Pi 復原。value 是過去 24 小時內這樣結案的請求數。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: control
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: control }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT reporter_id AS reporter, stream_id AS stream, count(*) AS value
+                FROM backfill_request
+                WHERE outcome = 'unmatched' AND closed_at > now() - interval '24 hours'
+                GROUP BY reporter_id, stream_id
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+  - orgId: 1
+    name: telemetry-and-wearable
+    folder: Track A
+    interval: 1m
+    rules:
+      - uid: telehealth-uno-silent
+        title: UNO 超過 5 分鐘沒有新樣本
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: telemetry
+        annotations:
+          summary: "{{ $labels.uno }} 已超過 5 分鐘沒有新樣本"
+          description: "value 是最新樣本距今的秒數（樣本時間，不是雲端收件時間）。UNO 斷線、Pi 離線或批次送不出去都會這樣；對照總覽的 USB 掛接與待傳批次。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: telemetry
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: telemetry }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT device_id AS uno, extract(epoch FROM now() - max(timeline_at)) AS value
+                FROM latest_metric GROUP BY device_id
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [300] }
+
+      - uid: telehealth-uno-quality
+        title: UNO 讀值一小時內超過兩成非有效
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: telemetry
+        annotations:
+          summary: "{{ $labels.uno }} 的 {{ $labels.metric }} 過去一小時有 {{ printf \"%.0f\" $values.A.Value }}% 非有效讀值"
+          description: "invalid 或 missing 的比例。DHT22 讀不到時溫度與濕度會一起缺測，通常是接線或感測器問題。「艦隊與可靠度」有各 UNO 的缺測趨勢。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: telemetry
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: telemetry }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT device_id AS uno, metric_id AS metric, 100.0 * avg((quality <> 'valid')::int) AS value
+                FROM telemetry_point
+                WHERE timeline_at > now() - interval '1 hour'
+                GROUP BY device_id, metric_id
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [20] }
+
+      - uid: telehealth-garmin-stale
+        title: Garmin 資料超過 24 小時沒有更新
+        condition: B
+        for: 1h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          area: wearable
+        annotations:
+          summary: "參與者 {{ $labels.participant }} 的 Garmin 資料已超過 24 小時沒有新的有效讀值"
+          description: "value 是最新有效讀值距今的小時數（手錶量測時間）。通常是手機沒有同步，或授權被撤回；loader 本身的狀況看 AWS Garmin 穿戴管線。"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: telemetry
+            model:
+              refId: A
+              datasource: { type: grafana-postgresql-datasource, uid: telemetry }
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT participant_id AS participant, extract(epoch FROM now() - max(sample_at)) / 3600 AS value
+                FROM wearable_sample_attributed WHERE quality = 'valid' GROUP BY participant_id
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource: { type: __expr__, uid: __expr__ }
+              conditions:
+                - evaluator: { type: gt, params: [24] }

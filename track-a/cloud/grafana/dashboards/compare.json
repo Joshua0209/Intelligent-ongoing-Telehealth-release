@@ -1,0 +1,554 @@
+{
+  "uid": "telehealth-compare",
+  "title": "自由比較",
+  "description": "選 UNO（Pi）、參與者（手錶）和指標，疊在一起或並排看，也能和前幾期比。Pi 與手錶由你各自選，系統不把人和 Pi 配對（兩台 Pi 同一個部署，手錶的部署也各自不同）。只讀 insight_series_5m、insight_metric、insight_sleep 三個視圖（Pi 以五分鐘為單位）與兩個標註來源：Pi 只取 Pi 時鐘的有效樣本（cloud_received 不畫），手錶只取授權期間內的有效讀值。這張儀表板不可編輯，自由設定只存在網址裡：要收藏或分享就存網址。上方的按鈕是預設，只換指標、尺度、週期和時間，沿用目前選的 UNO 與參與者。隨身 Pi 沒有 RTC，離線重開機後的樣本是 cloud_received，沒辦法和手錶對齊，覆蓋率會反映這件事；體溫與口袋會影響溫度和光線，衣物摩擦會影響聲音。",
+  "tags": [
+    "track-a",
+    "insight"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "Asia/Taipei",
+  "graphTooltip": 1,
+  "refresh": "",
+  "time": {
+    "from": "now/d",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "呼吸 × 聲音",
+      "type": "link",
+      "url": "/d/telehealth-compare?orgId=1&${uno:queryparam}&${participant:queryparam}&var-metric=resp_bpm&var-metric=sound_raw&var-scale=z&var-period=1%20day&var-back=0&from=now%2Fd&to=now",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "心率 × 溫度",
+      "type": "link",
+      "url": "/d/telehealth-compare?orgId=1&${uno:queryparam}&${participant:queryparam}&var-metric=hr_bpm&var-metric=temp_c&var-scale=z&var-period=1%20day&var-back=0&from=now%2Fd&to=now",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "兩台 Pi 的溫濕度",
+      "type": "link",
+      "url": "/d/telehealth-compare?orgId=1&${uno:queryparam}&${participant:queryparam}&var-metric=temp_c&var-metric=rh_pct&var-scale=raw&var-period=1%20day&var-back=0&from=now%2Fd&to=now",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "今天 vs 昨天",
+      "type": "link",
+      "url": "/d/telehealth-compare?orgId=1&${uno:queryparam}&${participant:queryparam}&${metric:queryparam}&var-scale=raw&var-period=1%20day&var-back=1&from=now%2Fd&to=now",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "睡眠那一晚",
+      "type": "link",
+      "url": "/d/telehealth-compare?orgId=1&${uno:queryparam}&${participant:queryparam}&${metric:queryparam}&${scale:queryparam}&var-period=1%20day&var-back=0&from=now-1d%2Fd%2B18h&to=now%2Fd-14h",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "每日脈絡",
+      "type": "link",
+      "url": "/d/telehealth-insight",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "總覽",
+      "type": "link",
+      "url": "/d/telehealth-overview",
+      "icon": "dashboard",
+      "targetBlank": false
+    },
+    {
+      "title": "Garmin 穿戴",
+      "type": "link",
+      "url": "/d/telehealth-garmin",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "睡眠",
+        "enable": true,
+        "iconColor": "purple",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "target": {
+          "refId": "Anno",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT sleep_start AS time, sleep_end AS timeend, participant_id || ' 睡眠 ' || round(sleep_h::numeric, 1) || ' 小時' AS text, 'sleep' AS tags\nFROM insight_sleep\nWHERE sleep_end >= $__timeFrom()::timestamptz AND sleep_start <= $__timeTo()::timestamptz AND participant_id IN (${participant:sqlstring})"
+        }
+      },
+      {
+        "name": "Move IQ 活動",
+        "enable": false,
+        "iconColor": "green",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "target": {
+          "refId": "Anno",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT start_time AS time, start_time + make_interval(secs => duration_s) AS timeend, participant_id || ' ' || (record ->> 'activityType') AS text, 'moveiq' AS tags\nFROM wearable_summary_attributed\nWHERE summary_type = 'moveIQActivities' AND start_time + make_interval(secs => duration_s) >= $__timeFrom()::timestamptz\n  AND start_time <= $__timeTo()::timestamptz AND participant_id IN (${participant:sqlstring})"
+        }
+      },
+      {
+        "name": "Pi 事件",
+        "enable": false,
+        "iconColor": "orange",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "target": {
+          "refId": "Anno",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT timeline_at AS time, device_id || ' ' || event_type AS text, event_type AS tags\nFROM device_event\nWHERE $__timeFilter(timeline_at) AND device_id IN (${uno:sqlstring}) AND event_type IN ('device_boot', 'usb_detached', 'seq_rollback')"
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "uno",
+        "label": "UNO（Pi）",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT device_id FROM latest_metric ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "participant",
+        "label": "參與者（手錶）",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT DISTINCT participant_id FROM wearable_sample_attributed ORDER BY 1"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "metric",
+        "label": "指標",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "telemetry"
+        },
+        "query": {
+          "refId": "tempvar",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT metric_id AS __value, CASE source WHEN 'pi' THEN 'Pi：' ELSE '手錶：' END || display AS __text\nFROM insight_metric ORDER BY source, sort_order, metric_id"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": [
+            "手錶：呼吸",
+            "Pi：環境聲音（ADC，不可跨 Pi 比）"
+          ],
+          "value": [
+            "resp_bpm",
+            "sound_raw"
+          ]
+        }
+      },
+      {
+        "name": "scale",
+        "label": "尺度",
+        "type": "custom",
+        "multi": false,
+        "includeAll": false,
+        "query": "原始值 : raw,標準化（z） : z,相對自己的中位數 : ratio",
+        "current": {
+          "selected": true,
+          "text": "標準化（z）",
+          "value": "z"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "原始值",
+            "value": "raw"
+          },
+          {
+            "selected": true,
+            "text": "標準化（z）",
+            "value": "z"
+          },
+          {
+            "selected": false,
+            "text": "相對自己的中位數",
+            "value": "ratio"
+          }
+        ]
+      },
+      {
+        "name": "period",
+        "label": "週期",
+        "type": "textbox",
+        "query": "1 day",
+        "current": {
+          "selected": false,
+          "text": "1 day",
+          "value": "1 day"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "1 day",
+            "value": "1 day"
+          }
+        ]
+      },
+      {
+        "name": "back",
+        "label": "往前幾期",
+        "type": "custom",
+        "multi": false,
+        "includeAll": false,
+        "query": "0,1,2,3,4,5,6,7",
+        "current": {
+          "selected": true,
+          "text": "1",
+          "value": "1"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "0",
+            "value": "0"
+          },
+          {
+            "selected": true,
+            "text": "1",
+            "value": "1"
+          },
+          {
+            "selected": false,
+            "text": "2",
+            "value": "2"
+          },
+          {
+            "selected": false,
+            "text": "3",
+            "value": "3"
+          },
+          {
+            "selected": false,
+            "text": "4",
+            "value": "4"
+          },
+          {
+            "selected": false,
+            "text": "5",
+            "value": "5"
+          },
+          {
+            "selected": false,
+            "text": "6",
+            "value": "6"
+          },
+          {
+            "selected": false,
+            "text": "7",
+            "value": "7"
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "疊圖：第一個指標左軸，其餘右軸（虛線是前期，平移到同一條時間軸）",
+      "description": "一個圖放所有選到的對象與指標。第一個指標畫在左軸，其餘在右軸；實線是這段時間，虛線是往前第 k 期的資料平移過來。「標準化」與「相對中位數」在所有期共用同一組平均、標準差、中位數（每個樣本只算一次，期與期重疊的部分不重複計），所以會隨選的時間範圍改變。UNO 與參與者由你各自選，配對是你的判斷，系統不會提醒配錯。睡眠區間等標註畫在實際時間上，不會跟著前期平移。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "interval": "5m",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*（右軸）"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* · 前\\d+期.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH picked AS (\n  SELECT metric_id, label, unit, agg, coverage_bucket_s, metric_id <> (ARRAY[${metric:sqlstring}])[1] AS right_axis\n  FROM insight_metric\n  WHERE metric_id IN (${metric:sqlstring})\n),\nraw AS (\n  SELECT s.source, s.subject_id, s.metric_id, k.k, s.at, s.at + k.k * ${period:sqlstring}::interval AS shifted_at, s.value, s.w, s.n\n  FROM insight_series_5m s, LATERAL generate_series(0, LEAST(GREATEST(${back:sqlstring}::int, 0), 7)) AS k (k)\n  WHERE s.at BETWEEN $__timeFrom()::timestamptz - LEAST(GREATEST(${back:sqlstring}::int, 0), 7) * ${period:sqlstring}::interval AND $__timeTo()::timestamptz\n    AND s.at BETWEEN $__timeFrom()::timestamptz - k.k * ${period:sqlstring}::interval\n                 AND $__timeTo()::timestamptz - k.k * ${period:sqlstring}::interval\n    AND s.metric_id IN (${metric:sqlstring})\n    AND ((s.source = 'pi' AND s.subject_id IN (${uno:sqlstring}))\n      OR (s.source = 'watch' AND s.subject_id IN (${participant:sqlstring})))\n),\nbucketed AS (\n  SELECT r.source, r.subject_id, r.metric_id, r.k,\n         floor(extract(epoch FROM shifted_at) * 1000 / ${__interval_ms}) * ${__interval_ms} / 1000 AS t,\n         CASE WHEN p.agg = 'sum' THEN sum(r.value) ELSE sum(r.value * r.w) / NULLIF(sum(r.w), 0) END AS v\n  FROM raw r JOIN picked p ON p.metric_id = r.metric_id\n  GROUP BY 1, 2, 3, 4, 5, p.agg\n),\nonce AS (\n  SELECT DISTINCT source, subject_id, metric_id, at, value, w FROM raw\n),\nstats AS (\n  SELECT source, subject_id, metric_id, avg(v) AS mean, stddev_samp(v) AS sd, percentile_cont(0.5) WITHIN GROUP (ORDER BY v) AS med\n  FROM (\n    SELECT o.source, o.subject_id, o.metric_id,\n           floor(extract(epoch FROM o.at) * 1000 / ${__interval_ms}) AS slot,\n           CASE WHEN p.agg = 'sum' THEN sum(o.value) ELSE sum(o.value * o.w) / NULLIF(sum(o.w), 0) END AS v\n    FROM once o JOIN picked p ON p.metric_id = o.metric_id\n    GROUP BY 1, 2, 3, 4, p.agg\n  ) u\n  GROUP BY 1, 2, 3\n)\nSELECT to_timestamp(b.t) AS time,\n       p.label || ' · ' || b.subject_id || CASE WHEN b.k > 0 THEN ' · 前' || b.k || '期' ELSE '' END || CASE WHEN p.right_axis THEN '（右軸）' ELSE '' END AS metric,\n       CASE ${scale:sqlstring}\n         WHEN 'z' THEN (b.v - st.mean) / NULLIF(st.sd, 0)\n         WHEN 'ratio' THEN b.v / NULLIF(st.med, 0)\n         ELSE b.v\n       END AS value\nFROM bucketed b\nJOIN stats st ON st.source = b.source AND st.subject_id = b.subject_id AND st.metric_id = b.metric_id\nJOIN picked p ON p.metric_id = b.metric_id\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "摘要：本期與前期",
+      "description": "每個「對象 · 指標」的本期與前期（往前一期）。數值一律是原始值，不受上面的尺度影響；步數類是加總，其餘是平均。覆蓋率是有值的 5 分鐘桶（每日值以日計，步數、血氧與 HRV 以 15 分鐘計）佔時間範圍的比例。沒有算相關係數：兩條線疊在一起看起來有關，不代表有關。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "樣本數"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "覆蓋率 %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "差 %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH picked AS (\n  SELECT metric_id, label, unit, agg, coverage_bucket_s, metric_id <> (ARRAY[${metric:sqlstring}])[1] AS right_axis\n  FROM insight_metric\n  WHERE metric_id IN (${metric:sqlstring})\n),\nraw AS (\n  SELECT s.source, s.subject_id, s.metric_id, k.k, s.at, s.at + k.k * ${period:sqlstring}::interval AS shifted_at, s.value, s.w, s.n\n  FROM insight_series_5m s, LATERAL generate_series(0, LEAST(GREATEST(${back:sqlstring}::int, 0), 1)) AS k (k)\n  WHERE s.at BETWEEN $__timeFrom()::timestamptz - LEAST(GREATEST(${back:sqlstring}::int, 0), 1) * ${period:sqlstring}::interval AND $__timeTo()::timestamptz\n    AND s.at BETWEEN $__timeFrom()::timestamptz - k.k * ${period:sqlstring}::interval\n                 AND $__timeTo()::timestamptz - k.k * ${period:sqlstring}::interval\n    AND s.metric_id IN (${metric:sqlstring})\n    AND ((s.source = 'pi' AND s.subject_id IN (${uno:sqlstring}))\n      OR (s.source = 'watch' AND s.subject_id IN (${participant:sqlstring})))\n),\nagg AS (\n  SELECT r.source, r.subject_id, r.metric_id, r.k, p.label, p.unit,\n         CASE WHEN p.agg = 'sum' THEN sum(r.value) ELSE sum(r.value * r.w) / NULLIF(sum(r.w), 0) END AS v,\n         sum(r.n)::bigint AS n,\n         count(DISTINCT floor(extract(epoch FROM r.at) / p.coverage_bucket_s)) AS buckets,\n         ceil(extract(epoch FROM ($__timeTo()::timestamptz - $__timeFrom()::timestamptz)) / p.coverage_bucket_s) AS expected\n  FROM raw r JOIN picked p ON p.metric_id = r.metric_id\n  GROUP BY r.source, r.subject_id, r.metric_id, r.k, p.label, p.unit, p.agg, p.coverage_bucket_s\n)\nSELECT c.subject_id AS \"對象\", c.label AS \"指標\", c.unit AS \"單位\",\n       c.v AS \"本期\", pr.v AS \"前期\", c.v - pr.v AS \"差\",\n       100 * (c.v - pr.v) / NULLIF(abs(pr.v), 0) AS \"差 %\",\n       c.n AS \"樣本數\",\n       100 * LEAST(1, c.buckets / NULLIF(c.expected, 0)) AS \"覆蓋率 %\"\nFROM agg c\nLEFT JOIN agg pr ON pr.source = c.source AND pr.subject_id = c.subject_id AND pr.metric_id = c.metric_id AND pr.k = 1\nWHERE c.k = 0\nORDER BY c.metric_id, c.subject_id"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "並排：${metric:text}",
+      "repeat": "metric",
+      "repeatDirection": "v",
+      "description": "每個指標一張圖，同一指標的所有對象畫在同一張，圖與圖的時間軸對齊。尺度與前期設定同上。",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry"
+      },
+      "interval": "5m",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 1,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* · 前\\d+期.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH picked AS (\n  SELECT metric_id, label, unit, agg, coverage_bucket_s, metric_id <> (ARRAY[${metric:sqlstring}])[1] AS right_axis\n  FROM insight_metric\n  WHERE metric_id IN (${metric:sqlstring})\n),\nraw AS (\n  SELECT s.source, s.subject_id, s.metric_id, k.k, s.at, s.at + k.k * ${period:sqlstring}::interval AS shifted_at, s.value, s.w, s.n\n  FROM insight_series_5m s, LATERAL generate_series(0, LEAST(GREATEST(${back:sqlstring}::int, 0), 7)) AS k (k)\n  WHERE s.at BETWEEN $__timeFrom()::timestamptz - LEAST(GREATEST(${back:sqlstring}::int, 0), 7) * ${period:sqlstring}::interval AND $__timeTo()::timestamptz\n    AND s.at BETWEEN $__timeFrom()::timestamptz - k.k * ${period:sqlstring}::interval\n                 AND $__timeTo()::timestamptz - k.k * ${period:sqlstring}::interval\n    AND s.metric_id IN (${metric:sqlstring})\n    AND ((s.source = 'pi' AND s.subject_id IN (${uno:sqlstring}))\n      OR (s.source = 'watch' AND s.subject_id IN (${participant:sqlstring})))\n),\nbucketed AS (\n  SELECT r.source, r.subject_id, r.metric_id, r.k,\n         floor(extract(epoch FROM shifted_at) * 1000 / ${__interval_ms}) * ${__interval_ms} / 1000 AS t,\n         CASE WHEN p.agg = 'sum' THEN sum(r.value) ELSE sum(r.value * r.w) / NULLIF(sum(r.w), 0) END AS v\n  FROM raw r JOIN picked p ON p.metric_id = r.metric_id\n  GROUP BY 1, 2, 3, 4, 5, p.agg\n),\nonce AS (\n  SELECT DISTINCT source, subject_id, metric_id, at, value, w FROM raw\n),\nstats AS (\n  SELECT source, subject_id, metric_id, avg(v) AS mean, stddev_samp(v) AS sd, percentile_cont(0.5) WITHIN GROUP (ORDER BY v) AS med\n  FROM (\n    SELECT o.source, o.subject_id, o.metric_id,\n           floor(extract(epoch FROM o.at) * 1000 / ${__interval_ms}) AS slot,\n           CASE WHEN p.agg = 'sum' THEN sum(o.value) ELSE sum(o.value * o.w) / NULLIF(sum(o.w), 0) END AS v\n    FROM once o JOIN picked p ON p.metric_id = o.metric_id\n    GROUP BY 1, 2, 3, 4, p.agg\n  ) u\n  GROUP BY 1, 2, 3\n)\nSELECT to_timestamp(b.t) AS time,\n       p.label || ' · ' || b.subject_id || CASE WHEN b.k > 0 THEN ' · 前' || b.k || '期' ELSE '' END AS metric,\n       CASE ${scale:sqlstring}\n         WHEN 'z' THEN (b.v - st.mean) / NULLIF(st.sd, 0)\n         WHEN 'ratio' THEN b.v / NULLIF(st.med, 0)\n         ELSE b.v\n       END AS value\nFROM bucketed b\nJOIN stats st ON st.source = b.source AND st.subject_id = b.subject_id AND st.metric_id = b.metric_id\nJOIN picked p ON p.metric_id = b.metric_id\nORDER BY 1"
+        }
+      ]
+    }
+  ]
+}
